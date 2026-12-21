@@ -5,6 +5,10 @@
  */
 
 import { useState } from "react";
+import useSWR from "swr";
+import userService from "@/services/user.service";
+import { WorkspaceService } from "@/services/workspace.service";
+import { InputField } from "@makeplane/propel/components/input-field";
 import { observer } from "mobx-react";
 // types
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
@@ -33,6 +37,8 @@ import { MembersWorkspaceSettingsHeader } from "./header";
 
 const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsPage({ params }: Route.ComponentProps) {
   // states
+  const [showEmployee, setShowEmployee] = useState(false);
+  const [savingEmployee, setSavingEmployee] = useState(false);
   const [inviteModal, setInviteModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   // router
@@ -40,7 +46,7 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
   // store hooks
   const { workspaceUserInfo, allowPermissions } = useUserPermissions();
   const {
-    workspace: { workspaceMemberIds, inviteMembersToWorkspace, filtersStore },
+    workspace: { workspaceMemberIds, fetchWorkspaceMembers, inviteMembersToWorkspace, filtersStore },
   } = useMember();
   const { currentWorkspace } = useWorkspace();
   const { t } = useTranslation();
@@ -50,6 +56,10 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
   const canPerformWorkspaceMemberActions = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
     EUserPermissionsLevel.WORKSPACE
+  );
+
+  const { data: admin } = useSWR(canPerformWorkspaceAdminActions ? "ycx-instance-admin" : null, () =>
+    userService.currentUserInstanceAdminStatus()
   );
 
   const handleWorkspaceInvite = async (data: IWorkspaceBulkInviteFormData) => {
@@ -138,6 +148,15 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
                 handleUpdate={handleRoleFilterUpdate}
                 memberType="workspace"
               />
+              {canPerformWorkspaceAdminActions && admin?.is_instance_admin && (
+                <Button
+                  variant="secondary"
+                  size="md"
+                  stretch="auto"
+                  label="创建员工账号"
+                  onClick={() => setShowEmployee(true)}
+                />
+              )}
               {canPerformWorkspaceAdminActions && (
                 <Button
                   variant="primary"
@@ -150,6 +169,87 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
             </div>
           }
         />
+        {showEmployee && canPerformWorkspaceAdminActions && admin?.is_instance_admin && (
+          <form
+            className="mb-5 flex flex-col gap-3 rounded-lg border border-subtle p-4"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              if (savingEmployee) return;
+              const fields = new FormData(event.currentTarget);
+              setSavingEmployee(true);
+              try {
+                await new WorkspaceService().provisionEmployee(
+                  workspaceSlug,
+                  String(fields.get("email")),
+                  String(fields.get("password"))
+                );
+                setShowEmployee(false);
+                setToast({
+                  type: "success",
+                  title: "员工已加入工作区",
+                  message: "请单独告知初始密码，并提醒员工登录后修改。",
+                });
+                void fetchWorkspaceMembers(workspaceSlug).catch(() =>
+                  setToast({ type: "error", title: "成员列表刷新失败，请刷新页面。" })
+                );
+              } catch (error: unknown) {
+                setToast({
+                  type: "error",
+                  title: "未创建账号",
+                  message: error instanceof Error ? error.message : "创建失败",
+                });
+              } finally {
+                setSavingEmployee(false);
+              }
+            }}
+          >
+            <p className="text-body-sm-regular text-secondary">
+              新账号将以普通成员身份加入当前工作区，无需确认邀请。系统不会通过邮件发送密码。
+            </p>
+            <InputField
+              size="lg"
+              orientation="vertical"
+              name="email"
+              aria-label="企业邮箱"
+              placeholder="员工企业邮箱"
+              type="email"
+              required
+              autoComplete="off"
+            />
+            <InputField
+              size="lg"
+              orientation="vertical"
+              name="password"
+              aria-label="初始密码"
+              placeholder="初始密码，至少 12 位"
+              type="password"
+              required
+              minLength={12}
+              maxLength={128}
+              autoComplete="new-password"
+            />
+            <div className="flex gap-2">
+              <Button
+                size="md"
+                stretch="auto"
+                type="submit"
+                variant="primary"
+                label="创建并加入"
+                loading={savingEmployee}
+                disabled={savingEmployee}
+              />
+              <Button
+                size="md"
+                stretch="auto"
+                type="button"
+                variant="secondary"
+                label="取消"
+                disabled={savingEmployee}
+                onClick={() => setShowEmployee(false)}
+              />
+            </div>
+          </form>
+        )}
         <WorkspaceMembersList searchQuery={searchQuery} isAdmin={canPerformWorkspaceAdminActions} />
       </section>
     </SettingsContentWrapper>

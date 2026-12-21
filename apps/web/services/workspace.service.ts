@@ -75,6 +75,12 @@ export class WorkspaceService extends APIService {
       });
   }
 
+  async provisionEmployee(workspaceSlug: string, email: string, password: string): Promise<void> {
+    await this.post(`/api/workspaces/${workspaceSlug}/employees/`, { email, password }).catch((error) => {
+      throw new Error(error?.response?.data?.error ?? "创建失败，请检查管理员权限和网络连接。");
+    });
+  }
+
   async inviteWorkspace(workspaceSlug: string, data: IWorkspaceBulkInviteFormData): Promise<any> {
     return this.post(`/api/workspaces/${workspaceSlug}/invitations/`, data)
       .then((response) => response?.data)

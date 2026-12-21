@@ -61,13 +61,13 @@ const InstanceEmailPage = observer(function InstanceEmailPage(_props: Route.Comp
   return (
     <PageWrapper
       header={{
-        title: "Secure emails from your own instance",
+        title: "邮件通知与 SMTP",
         description: (
           <>
-            Ycx can send useful emails to you and your users from your own instance without talking to the Internet.
+            启用后可向员工企业邮箱发送邀请、验证码和任务变更通知。请先保存配置，再发送测试邮件。
             <div className="text-body-xs-regular text-tertiary">
-              Set it up below and please test your settings before you save them.&nbsp;
-              <span className="text-danger-primary">Misconfigs can lead to email bounces and errors.</span>
+              使用 Resend 时，主机填 smtp.resend.com，端口填 465，选择 SSL。用户名填 resend，密码填 API
+              Key，发件人使用已验证域名。
             </div>
           </>
         ),

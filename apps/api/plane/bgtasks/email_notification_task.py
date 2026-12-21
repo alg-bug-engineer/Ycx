@@ -10,6 +10,7 @@ from bs4 import BeautifulSoup
 
 # Third party imports
 from celery import shared_task
+from django.conf import settings
 from django.core.mail import EmailMultiAlternatives, get_connection
 from django.template.loader import render_to_string
 
@@ -22,6 +23,15 @@ from plane.license.utils.instance_value import get_email_configuration
 from plane.settings.redis import redis_instance
 from plane.utils.email import generate_plain_text_from_html
 from plane.utils.exception_logger import log_exception
+
+
+def is_assignment_email(notification_data, receiver_id):
+    return any(
+        activity.get("field") == "assignees" and str(activity.get("new_identifier")) == str(receiver_id)
+        for changes in notification_data.values()
+        for change in changes
+        if (activity := change.get("issue_activity"))
+    )
 
 
 def remove_unwanted_characters(input_text):
@@ -170,9 +180,11 @@ def send_email_notification(issue_id, notification_data, receiver_id, email_noti
             ri = redis_instance()
             base_api = ri.get(str(issue_id)).decode() if ri.get(str(issue_id)) else None
 
-            # Skip if base api is not present
+            # The task may outlive the cached request origin.
             if not base_api:
-                return
+                base_api = (settings.WEB_URL or "").rstrip("/")
+                if not base_api:
+                    return
 
             data = create_payload(notification_data=notification_data)
 
@@ -248,6 +260,9 @@ def send_email_notification(issue_id, notification_data, receiver_id, email_noti
 
             # Send the mail
             subject = f"{issue.project.identifier}-{issue.sequence_id} {remove_unwanted_characters(issue.name)}"
+            if is_assignment_email(notification_data, receiver_id):
+                subject = f"【Ycx · 任务分配】{subject}"
+                summary = "以下成员向你分配了任务"
             context = {
                 "data": template_data,
                 "summary": summary,

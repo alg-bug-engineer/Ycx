@@ -48,7 +48,6 @@ class InstanceEndpoint(BaseAPIView):
         data["is_activated"] = True
         # Get all the configuration
         (
-            ENABLE_SIGNUP,
             DISABLE_WORKSPACE_CREATION,
             IS_GOOGLE_ENABLED,
             IS_GITHUB_ENABLED,
@@ -63,10 +62,6 @@ class InstanceEndpoint(BaseAPIView):
             LLM_API_KEY,
         ) = get_configuration_value(
             [
-                {
-                    "key": "ENABLE_SIGNUP",
-                    "default": os.environ.get("ENABLE_SIGNUP", "0"),
-                },
                 {
                     "key": "DISABLE_WORKSPACE_CREATION",
                     "default": os.environ.get("DISABLE_WORKSPACE_CREATION", "0"),
@@ -117,7 +112,7 @@ class InstanceEndpoint(BaseAPIView):
 
         data = {}
         # Authentication
-        data["enable_signup"] = ENABLE_SIGNUP == "1"
+        data["enable_signup"] = False
         data["is_workspace_creation_disabled"] = DISABLE_WORKSPACE_CREATION == "1"
         data["is_google_enabled"] = IS_GOOGLE_ENABLED == "1"
         data["is_github_enabled"] = IS_GITHUB_ENABLED == "1"

@@ -61,7 +61,7 @@ export const NotificationsProfileSettingsForm = observer(function NotificationsP
   return (
     <div className="flex flex-col gap-y-1">
       <SettingsControlItem
-        title={t("property_changes")}
+        title={`${t("property_changes")}（含任务分配通知）`}
         description={t("property_changes_description")}
         control={
           <Controller

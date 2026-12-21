@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 # Python imports
+import uuid
 from datetime import datetime
 
 import jwt
@@ -11,6 +12,7 @@ import jwt
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 # Third party modules
@@ -28,7 +30,9 @@ from plane.app.serializers import (
 from plane.app.views.base import BaseAPIView
 from plane.authentication.utils.workspace_project_join import can_claim_invites_by_email
 from plane.bgtasks.workspace_invitation_task import workspace_invitation
-from plane.db.models import User, Workspace, WorkspaceMember, WorkspaceMemberInvite
+from plane.authentication.utils.password import is_password_strong
+from plane.license.api.permissions import InstanceAdminPermission
+from plane.db.models import Profile, User, Workspace, WorkspaceMember, WorkspaceMemberInvite
 from plane.utils.cache import invalidate_cache, invalidate_cache_directly
 from plane.utils.host import base_host
 from .. import BaseViewSet
@@ -56,6 +60,45 @@ class WorkspaceInvitationsViewset(BaseViewSet):
             workspace__slug=self.kwargs.get("slug"), member=self.request.user, role=ROLE.ADMIN.value, is_active=True
         ).exists()
         return WorkSpaceMemberInviteSerializer if is_admin else WorkSpaceMemberInvitePublicSerializer
+
+    def provision_employee(self, request, slug):
+        # A password controls a global account, so workspace privileges alone are insufficient.
+        if not InstanceAdminPermission().has_permission(request, self) or not WorkspaceMember.objects.filter(
+            workspace__slug=slug, member=request.user, role=ROLE.ADMIN.value, is_active=True
+        ).exists():
+            return Response({"error": "需要同时拥有实例和工作区管理员权限。"}, status=403)
+
+        email = request.data.get("email")
+        password = request.data.get("password")
+        if not isinstance(email, str) or len(email) > 254:
+            return Response({"error": "请填写有效的企业邮箱。"}, status=400)
+        email = email.strip().lower()
+        try:
+            validate_email(email)
+        except ValidationError:
+            return Response({"error": "请填写有效的企业邮箱。"}, status=400)
+        if not isinstance(password, str) or not 12 <= len(password) <= 128 or not is_password_strong(password):
+            return Response({"error": "请使用 12 至 128 位、不易猜测的初始密码。"}, status=400)
+
+        workspace = Workspace.objects.get(slug=slug)
+        conflict = {"error": "邮箱已注册，请通过普通邀请添加成员。已有密码不会更改。"}
+        if User.objects.filter(email__iexact=email).exists():
+            return Response(conflict, status=409)
+        try:
+            with transaction.atomic():
+                employee = User(email=email, username=uuid.uuid4().hex, first_name=email.split("@")[0][:64])
+                employee.set_password(password)
+                employee.save()
+                Profile.objects.create(user=employee, language="zh-CN", is_onboarded=True, last_workspace_id=workspace.id)
+                WorkspaceMember.objects.create(workspace=workspace, member=employee, role=ROLE.MEMBER.value)
+                WorkspaceMemberInvite.objects.filter(
+                    workspace=workspace, email__iexact=email, responded_at__isnull=True
+                ).update(responded_at=timezone.now(), accepted=True)
+        except IntegrityError:
+            if User.objects.filter(email__iexact=email).exists():
+                return Response(conflict, status=409)
+            raise
+        return Response({"id": str(employee.id)}, status=201)
 
     def create(self, request, slug):
         emails = request.data.get("emails", [])
