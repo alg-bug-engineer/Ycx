@@ -28,30 +28,30 @@ type TAuthHeader = {
 const Titles = {
   [EAuthModes.SIGN_IN]: {
     [EAuthSteps.EMAIL]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Plane.",
+      header: "Ycx 团队协作",
+      subHeader: "欢迎回来，请登录。",
     },
     [EAuthSteps.PASSWORD]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Plane.",
+      header: "Ycx 团队协作",
+      subHeader: "欢迎回来，请登录。",
     },
     [EAuthSteps.UNIQUE_CODE]: {
-      header: "Work in all dimensions.",
-      subHeader: "Welcome back to Plane.",
+      header: "Ycx 团队协作",
+      subHeader: "欢迎回来，请登录。",
     },
   },
   [EAuthModes.SIGN_UP]: {
     [EAuthSteps.EMAIL]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Plane account.",
+      header: "Ycx 团队协作",
+      subHeader: "创建你的 Ycx 账号。",
     },
     [EAuthSteps.PASSWORD]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Plane account.",
+      header: "Ycx 团队协作",
+      subHeader: "创建你的 Ycx 账号。",
     },
     [EAuthSteps.UNIQUE_CODE]: {
-      header: "Work in all dimensions.",
-      subHeader: "Create your Plane account.",
+      header: "Ycx 团队协作",
+      subHeader: "创建你的 Ycx 账号。",
     },
   },
 };
@@ -63,7 +63,7 @@ export const AuthHeader = observer(function AuthHeader(props: TAuthHeader) {
   // plane imports
   const { t } = useTranslation();
 
-  const { data: invitation, isLoading } = useSWR(
+  const { data: currentInvitation, isLoading } = useSWR(
     workspaceSlug && invitationId ? `WORKSPACE_INVITATION_${workspaceSlug}_${invitationId}` : null,
     async () => workspaceSlug && invitationId && workSpaceService.getWorkspaceInvitation(workspaceSlug, invitationId),
     {
@@ -98,7 +98,12 @@ export const AuthHeader = observer(function AuthHeader(props: TAuthHeader) {
     return Titles[mode][step];
   };
 
-  const { header, subHeader } = getHeaderSubHeader(currentAuthStep, authMode, invitation || undefined, invitationEmail);
+  const { header, subHeader } = getHeaderSubHeader(
+    currentAuthStep,
+    authMode,
+    currentInvitation || undefined,
+    invitationEmail
+  );
 
   if (isLoading)
     return (

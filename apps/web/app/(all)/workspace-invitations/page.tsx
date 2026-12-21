@@ -9,7 +9,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
 // plane imports
-import { AnchorButton } from "@makeplane/propel/components/anchor-button";
 import { Button } from "@makeplane/propel/components/button";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 // components
@@ -56,9 +55,9 @@ function WorkspaceInvitationPage() {
       })
       .then(() => {
         if (invitationDetail.email === currentUser?.email) {
-          router.push(`/${invitationDetail.workspace.slug}`);
+          return router.push(`/${invitationDetail.workspace.slug}`);
         } else {
-          router.push("/");
+          return router.push("/");
         }
       })
       .catch((err: unknown) => console.error(err));
@@ -72,7 +71,7 @@ function WorkspaceInvitationPage() {
         token: token,
       })
       .then(() => {
-        router.push("/");
+        return router.push("/");
       })
       .catch((err: unknown) => console.error(err));
   };
@@ -93,7 +92,7 @@ function WorkspaceInvitationPage() {
               align="center"
               assetKey="inbox"
               title={`You have been invited to ${invitationDetail.workspace.name}`}
-              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
+              description="Join the workspace to collaborate on projects and track work with your team."
               actions={[
                 { label: "Accept", variant: "primary", onClick: handleAccept },
                 { label: "Ignore", variant: "secondary", onClick: handleReject },
@@ -106,7 +105,7 @@ function WorkspaceInvitationPage() {
               align="center"
               assetKey="project"
               title={`You are already a member of ${invitationDetail.workspace.name}`}
-              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
+              description="Continue to your home page to access your workspaces."
               customButton={
                 <Button
                   variant="primary"
@@ -123,40 +122,16 @@ function WorkspaceInvitationPage() {
               align="center"
               assetKey="invalid-link"
               title="This invitation link is not active anymore."
-              description="Your workspace is where you'll create projects, collaborate on your work items, and organize different streams of work in your Plane account."
+              description="Ask your workspace administrator for a new invitation."
               customButton={
-                <div className="flex flex-col items-center gap-4">
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    stretch="auto"
-                    label={!currentUser ? "Sign in to continue" : "Continue to home"}
-                    nativeButton={false}
-                    render={<Link href="/" />}
-                  />
-                  <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-                    <AnchorButton
-                      variant="secondary"
-                      size="md"
-                      href="https://github.com/makeplane"
-                      external
-                      label="Star us on GitHub"
-                    />
-                    <AnchorButton
-                      variant="secondary"
-                      size="md"
-                      href="https://forum.plane.so"
-                      external
-                      label="Join our community of active creators"
-                    />
-                    <AnchorButton
-                      variant="secondary"
-                      size="md"
-                      render={<Link href="/" />}
-                      label="Or start from an empty project"
-                    />
-                  </div>
-                </div>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  stretch="auto"
+                  label={!currentUser ? "Sign in to continue" : "Continue to home"}
+                  nativeButton={false}
+                  render={<Link href="/" />}
+                />
               }
             />
           )

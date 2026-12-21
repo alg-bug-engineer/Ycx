@@ -21,13 +21,13 @@ import { getFileURL, getPasswordStrength, validatePersonName } from "@plane/util
 // components
 import { UserImageUploadModal } from "@/components/core/modals/user-image-upload-modal";
 // hooks
-import { useInstance } from "@/hooks/store/use-instance";
+
 import { useUser, useUserProfile } from "@/hooks/store/user";
 // services
 import { AuthService } from "@/services/auth.service";
 // local components
 import { CommonOnboardingHeader } from "../common";
-import { MarketingConsent } from "./consent";
+
 import { SetPasswordRoot } from "./set-password";
 
 type Props = {
@@ -53,7 +53,7 @@ const defaultValues: Partial<TProfileSetupFormValues> = {
   avatar_url: "",
   password: undefined,
   confirm_password: undefined,
-  has_marketing_email_consent: true,
+  has_marketing_email_consent: false,
 };
 
 export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepChange }: Props) {
@@ -62,7 +62,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
   // store hooks
   const { data: user, updateCurrentUser } = useUser();
   const { updateUserProfile } = useUserProfile();
-  const { config: instanceConfig } = useInstance();
+
   // form info
   const {
     getValues,
@@ -144,13 +144,12 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
 
   // Check for all available fields validation and if password field is available, then checks for password validation (strength + confirmation).
   // Also handles the condition for optional password i.e if password field is optional it only checks for above validation if it's not empty.
-  const isButtonDisabled =
-    !isSubmitting && isValid ? (isPasswordAlreadySetup ? false : isValidPassword ? false : true) : true;
+  const isButtonDisabled = isSubmitting || !isValid || (!isPasswordAlreadySetup && !isValidPassword);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="Create your profile." description="This is how you will appear in Plane." />
+      <CommonOnboardingHeader title="Create your profile." description="This is how you will appear in Ycx." />
 
       {/* Profile Picture Section */}
       <Controller
@@ -221,7 +220,6 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
                 required
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
-                autoFocus
                 placeholder="Enter your full name"
                 autoComplete="on"
                 error={errors.first_name?.message}
@@ -240,16 +238,6 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
         {/* Continue Button */}
         <Button variant="primary" type="submit" stretch="full" size="lg" disabled={isButtonDisabled} label="Continue" />
       </div>
-
-      {/* Marketing Consent */}
-      {!instanceConfig?.is_self_managed && (
-        <MarketingConsent
-          isChecked={!!watch("has_marketing_email_consent")}
-          handleChange={(has_marketing_email_consent) =>
-            setValue("has_marketing_email_consent", has_marketing_email_consent)
-          }
-        />
-      )}
     </form>
   );
 });

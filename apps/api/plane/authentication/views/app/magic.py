@@ -106,7 +106,7 @@ class MagicSignInEndpoint(View):
                 callback=post_user_auth_workflow,
             )
             user = provider.authenticate()
-            profile, _ = Profile.objects.get_or_create(user=user)
+            profile, _ = Profile.objects.get_or_create(user=user, defaults={"language": "zh-CN"})
             # Login the user and record his device info
             user_login(request=request, user=user, is_app=True)
             if next_path:

@@ -385,7 +385,7 @@ class Adapter:
                     user.avatar = avatar
 
             # Create profile
-            Profile.objects.create(user=user)
+            Profile.objects.create(user=user, language="zh-CN")
 
         elif self.user_data.get("user").get("is_password_autoset"):
             # A magic code or OAuth sign-in proves control of the mailbox

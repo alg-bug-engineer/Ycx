@@ -128,7 +128,7 @@ class InstanceAdminSignUpEndpoint(View):
         first_name = request.POST.get("first_name", False)
         last_name = request.POST.get("last_name", "")
         company_name = request.POST.get("company_name", "")
-        is_telemetry_enabled = request.POST.get("is_telemetry_enabled", True)
+        is_telemetry_enabled = False
 
         # return error if the email and password is not present
         if not email or not password or not first_name:
@@ -242,7 +242,7 @@ class InstanceAdminSignUpEndpoint(View):
                     password=make_password(password),
                     is_password_autoset=False,
                 )
-                _ = Profile.objects.create(user=user, company_name=company_name)
+                _ = Profile.objects.create(user=user, language="zh-CN", company_name=company_name)
                 # settings last active for the user
                 user.is_active = True
                 user.last_active = timezone.now()

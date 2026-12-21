@@ -7,7 +7,7 @@ from plane.db.models import Profile, Workspace, WorkspaceMemberInvite
 
 def get_redirection_path(user):
     # Handle redirections
-    profile, _ = Profile.objects.get_or_create(user=user)
+    profile, _ = Profile.objects.get_or_create(user=user, defaults={"language": "zh-CN"})
 
     # Redirect to onboarding if the user is not onboarded yet
     if not profile.is_onboarded:
