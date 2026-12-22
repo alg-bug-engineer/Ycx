@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+import { WikiNavigation } from "./wiki-navigation";
+import { sortBy } from "lodash-es";
 import React, { useCallback, useMemo } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
@@ -77,7 +79,7 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
   };
 
   const baseNavigation = useCallback(
-    (workspaceSlug: string, projectId: string): TNavigationItem[] => [
+    (): TNavigationItem[] => [
       {
         i18n_key: "sidebar.work_items",
         key: "work_items",
@@ -139,27 +141,14 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         sortOrder: 6,
       },
     ],
-    [project]
+    [project, workspaceSlug, projectId]
   );
 
   // memoized navigation items and adding additional navigation items
   const navigationItemsMemo = useMemo(() => {
-    const navigationItems = (workspaceSlug: string, projectId: string): TNavigationItem[] => {
-      const navItems = baseNavigation(workspaceSlug, projectId);
-
-      if (additionalNavigationItems) {
-        navItems.push(...additionalNavigationItems(workspaceSlug, projectId));
-      }
-
-      return navItems;
-    };
-
-    // sort navigation items by sortOrder
-    const sortedNavigationItems = navigationItems(workspaceSlug, projectId).sort(
-      (a, b) => (a.sortOrder || 0) - (b.sortOrder || 0)
-    );
-
-    return sortedNavigationItems;
+    const items = baseNavigation();
+    if (additionalNavigationItems) items.push(...additionalNavigationItems(workspaceSlug, projectId));
+    return sortBy(items, (item) => item.sortOrder || 0);
   }, [workspaceSlug, projectId, baseNavigation, additionalNavigationItems]);
 
   const isActive = useCallback(
@@ -180,6 +169,32 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
   );
 
   if (!project) return null;
+  if (project.identifier === "WIKI") {
+    if (
+      !project.page_view ||
+      !allowPermissions(
+        [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
+        EUserPermissionsLevel.PROJECT,
+        workspaceSlug,
+        projectId
+      )
+    )
+      return null;
+    return (
+      <WikiNavigation
+        key={projectId}
+        workspaceSlug={workspaceSlug}
+        projectId={projectId}
+        onOpen={handleProjectClick}
+        canCreate={allowPermissions(
+          [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
+          EUserPermissionsLevel.PROJECT,
+          workspaceSlug,
+          projectId
+        )}
+      />
+    );
+  }
 
   return (
     <>

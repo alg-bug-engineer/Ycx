@@ -126,7 +126,12 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
   const defaultTabKey = tabPreferences.defaultTab;
   // Validate that the default tab is available
   const validatedDefaultTabKey = availableTabKeys.includes(defaultTabKey) ? defaultTabKey : DEFAULT_TAB_KEY;
-  const defaultTabUrl = project ? getTabUrl(workspaceSlug.toString(), project.id, validatedDefaultTabKey) : "";
+  const defaultTabUrl =
+    project?.identifier === "WIKI"
+      ? `/${workspaceSlug}/projects/${projectId}/pages`
+      : project
+        ? getTabUrl(workspaceSlug.toString(), project.id, validatedDefaultTabKey)
+        : "";
 
   // toggle project list open
   const setIsProjectListOpen = useCallback(

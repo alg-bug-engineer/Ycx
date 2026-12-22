@@ -63,3 +63,16 @@ export function wikiName(props?: object | null) {
   const title = props && "wiki_title" in props ? props.wiki_title : undefined;
   return typeof title === "string" && title.trim() ? title.trim() : "知识库";
 }
+
+type WikiPage = {
+  id?: string;
+  parent?: string | null;
+  access?: number;
+  archived_at?: string | null;
+  logo_props?: { emoji?: { value?: string } };
+};
+export function wikiFolders<T extends WikiPage>(pages: T[]) {
+  const visible = pages.filter((p) => p.access === 0 && !p.archived_at);
+  const parents = new Set(visible.map((p) => p.parent).filter(Boolean));
+  return visible.filter((p) => p.id && !p.parent && (parents.has(p.id) || p.logo_props?.emoji?.value === "128193"));
+}

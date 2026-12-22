@@ -61,7 +61,10 @@ export interface IProjectPageStore {
     pageId: string,
     options?: { trackVisit?: boolean }
   ) => Promise<TPage | undefined>;
-  createPage: (pageData: Partial<TPage>) => Promise<TPage | undefined>;
+  createPage: (
+    pageData: Partial<TPage>,
+    target?: { workspaceSlug: string; projectId: string }
+  ) => Promise<TPage | undefined>;
   removePage: (params: { pageId: string; shouldSync?: boolean }) => Promise<void>;
   movePage: (workspaceSlug: string, projectId: string, pageId: string, newProjectId: string) => Promise<void>;
 }
@@ -294,9 +297,9 @@ export class ProjectPageStore implements IProjectPageStore {
    * @description create a page
    * @param {Partial<TPage>} pageData
    */
-  createPage = async (pageData: Partial<TPage>) => {
+  createPage = async (pageData: Partial<TPage>, target?: { workspaceSlug: string; projectId: string }) => {
     try {
-      const { workspaceSlug, projectId } = this.store.router;
+      const { workspaceSlug, projectId } = target ?? this.store.router;
       if (!workspaceSlug || !projectId) return undefined;
 
       runInAction(() => {

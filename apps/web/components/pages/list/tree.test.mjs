@@ -52,3 +52,18 @@ test("shared title and legacy project defaults", () => {
     ["知识库", "知识库", "研发手册"]
   );
 });
+import { wikiFolders } from "./tree.ts";
+test("wiki only lists public root folders, including empty peers", () => {
+  const folder = { access: 0, logo_props: { emoji: { value: "128193" } } };
+  deepStrictEqual(
+    wikiFolders([
+      { id: "a", access: 0 },
+      { ...folder, id: "b", parent: "a" },
+      { ...folder, id: "c" },
+      { ...folder, id: "d", access: 1 },
+      { ...folder, id: "e", archived_at: "y" },
+      { id: "f", access: 0 },
+    ]).map((p) => p.id),
+    ["a", "c"]
+  );
+});
