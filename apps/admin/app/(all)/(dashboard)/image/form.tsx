@@ -44,8 +44,8 @@ export function InstanceImageConfigForm(props: IInstanceImageConfigForm) {
       reset(formData);
       setToast({
         type: "success",
-        title: "Success",
-        message: "Image Configuration Settings updated successfully",
+        title: "成功",
+        message: "图片设置已更新",
       });
     } catch (err) {
       console.error(err);
@@ -59,18 +59,18 @@ export function InstanceImageConfigForm(props: IInstanceImageConfigForm) {
           control={control}
           type="password"
           name="UNSPLASH_ACCESS_KEY"
-          label="Access key from your Unsplash account"
+          label="图片服务访问密钥"
           description={
             <>
-              You will find your access key in your Unsplash developer console.&nbsp;
+              请在开发者控制台查看访问密钥。
               <a
                 href="https://unsplash.com/documentation#creating-a-developer-account"
                 target="_blank"
                 className="text-accent-primary hover:underline"
                 rel="noreferrer"
-                aria-label="Unsplash developer account documentation"
+                aria-label="开发者文档"
               >
-                Learn more.
+                了解更多
               </a>
             </>
           }
@@ -88,7 +88,7 @@ export function InstanceImageConfigForm(props: IInstanceImageConfigForm) {
           onClick={handleSubmit(onSubmit)}
           loading={isSubmitting}
           disabled={!isDirty}
-          label={isSubmitting ? "Saving" : "Save changes"}
+          label={isSubmitting ? "保存中" : "保存更改"}
         />
       </div>
     </div>

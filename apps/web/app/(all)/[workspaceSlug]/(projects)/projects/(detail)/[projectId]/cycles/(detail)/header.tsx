@@ -140,7 +140,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
               <Breadcrumbs.Item
                 component={
                   <BreadcrumbLink
-                    label="Cycles"
+                    label="周期"
                     href={`/${workspaceSlug}/projects/${projectId}/cycles/`}
                     icon={<CyclesOutline className="h-4 w-4 text-tertiary" />}
                   />
@@ -230,7 +230,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
                     variant="secondary"
                     size="md"
                     stretch="auto"
-                    label="Analytics"
+                    label="分析"
                     onClick={() => setAnalyticsModal(true)}
                   />
                 </span>
@@ -239,7 +239,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
                     variant="secondary"
                     size="md"
                     icon={<Icon icon={BarOutline} />}
-                    aria-label="Analytics"
+                    aria-label="分析"
                     onClick={() => setAnalyticsModal(true)}
                   />
                 </span>
@@ -261,7 +261,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
               variant={isSidebarCollapsed ? "ghost" : "tertiary"}
               size="md"
               icon={<Icon icon={RightSidePaneOutline} />}
-              aria-label="Toggle sidebar"
+              aria-label="切换侧栏"
               aria-pressed={!isSidebarCollapsed}
               onClick={toggleSidebar}
             />

@@ -101,7 +101,7 @@ export function StateForm(props: TStateForm) {
               type="text"
               name="name"
               aria-label={t("name")}
-              placeholder="Name"
+              placeholder="名称"
               value={formData?.name}
               onChange={(e) => handleFormData("name", e.target.value)}
               maxLength={100}
@@ -120,7 +120,7 @@ export function StateForm(props: TStateForm) {
           id="description"
           name="description"
           aria-label={t("description")}
-          placeholder="Describe this state for your members."
+          placeholder="为您的成员描述此状态。"
           value={formData?.description ?? ""}
           onChange={(e) => handleFormData("description", e.target.value)}
           error={errors?.description || undefined}
@@ -132,7 +132,7 @@ export function StateForm(props: TStateForm) {
           variant="secondary"
           size="md"
           stretch="auto"
-          label="Cancel"
+          label="取消"
           disabled={buttonDisabled}
           onClick={onCancel}
         />

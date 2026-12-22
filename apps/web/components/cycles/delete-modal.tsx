@@ -49,7 +49,7 @@ export const CycleDeleteModal = observer(function CycleDeleteModal(props: ICycle
           if (cycleId || peekCycle) router.push(`/${workspaceSlug}/projects/${projectId}/cycles`);
           setToast({
             type: "success",
-            title: "Success!",
+            title: "成功！",
             message: "Cycle deleted successfully.",
           });
         })
@@ -68,7 +68,7 @@ export const CycleDeleteModal = observer(function CycleDeleteModal(props: ICycle
     } catch {
       setToast({
         type: "error",
-        title: "Warning!",
+        title: "注意",
         message: "Something went wrong please try again later.",
       });
     }

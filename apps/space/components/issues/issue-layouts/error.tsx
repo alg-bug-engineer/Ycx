@@ -14,8 +14,8 @@ export function SomethingWentWrongError() {
         align="center"
         assetKey="server-error"
         assetClassName="size-40"
-        title="Oops! Something went wrong."
-        description="The public board does not exist. Please check the URL."
+        title="出现错误，请重试。"
+        description="公开看板不存在，请检查网址。"
       />
     </div>
   );

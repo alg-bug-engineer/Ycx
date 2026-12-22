@@ -67,7 +67,7 @@ export function WorkspaceJoinInvitesStep(props: Props) {
 
   return invitations && invitations.length > 0 ? (
     <div className="flex flex-col gap-10">
-      <CommonOnboardingHeader title="Join invites or create a workspace" description="All your work — unified." />
+      <CommonOnboardingHeader title="接受邀请或新建工作区" description="集中管理你的工作" />
       <div className="flex flex-col gap-3">
         {invitations &&
           invitations.length > 0 &&
@@ -121,19 +121,19 @@ export function WorkspaceJoinInvitesStep(props: Props) {
           onClick={submitInvitations}
           disabled={isJoiningWorkspaces || !invitationsRespond.length}
           loading={isJoiningWorkspaces}
-          label="Continue"
+          label="继续"
         />
         <Button
           variant="ghost"
           size="lg"
           stretch="full"
-          label="Create new workspace"
+          label="新建工作区"
           onClick={handleCurrentViewChange}
           disabled={isJoiningWorkspaces}
         />
       </div>
     </div>
   ) : (
-    <div>No Invitations found</div>
+    <div>暂无邀请</div>
   );
 }

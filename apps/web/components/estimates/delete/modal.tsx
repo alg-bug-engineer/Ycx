@@ -61,7 +61,7 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
       setButtonLoader(false);
       setToast({
         type: "error",
-        title: "Estimate creation failed",
+        title: "无法创建估算点数",
         message: "We were unable to delete the estimate, please try again.",
       });
     }
@@ -104,7 +104,7 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
             onClick={handleClose}
             disabled={buttonLoader}
             stretch="auto"
-            label="Cancel"
+            label="取消"
           />
           <Button
             variant="danger"
@@ -112,7 +112,7 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
             onClick={handleDeleteEstimate}
             disabled={buttonLoader}
             stretch="auto"
-            label={buttonLoader ? "Deleting" : "Delete Estimate"}
+            label={buttonLoader ? "删除中" : "Delete Estimate"}
           />
         </DialogActions>
       </DialogContent>

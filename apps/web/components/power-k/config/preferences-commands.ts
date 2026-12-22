@@ -34,8 +34,8 @@ export const usePowerKPreferencesCommands = (): TPowerKCommandConfig[] => {
         .then(() => {
           setToast({
             type: "success",
-            title: "Theme updated",
-            message: "Reloading to apply changes...",
+            title: "主题已更新",
+            message: "正在重新加载以应用更改…",
           });
           // reload the page after showing the toast
           window.location.reload();

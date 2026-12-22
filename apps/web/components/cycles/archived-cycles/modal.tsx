@@ -43,8 +43,8 @@ export function ArchiveCycleModal(props: Props) {
       .then(() => {
         setToast({
           type: "success",
-          title: "Archive success",
-          message: "Your archives can be found in project archives.",
+          title: "归档成功",
+          message: "您的归档可以在项目归档中找到。",
         });
         onClose();
         router.push(`/${workspaceSlug}/projects/${projectId}/cycles`);
@@ -53,7 +53,7 @@ export function ArchiveCycleModal(props: Props) {
       .catch(() => {
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: "Cycle could not be archived. Please try again.",
         });
       })

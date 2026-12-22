@@ -36,7 +36,7 @@ export function SingleExport({ service, refreshing }: Props) {
       <div>
         <h4 className="flex items-center gap-2 text-body-xs-regular">
           <span>
-            Export to{" "}
+            导出到{" "}
             <span className="font-medium">
               {provider === "csv" ? "CSV" : provider === "xlsx" ? "Excel" : provider === "json" ? "JSON" : ""}
             </span>{" "}
@@ -82,7 +82,7 @@ export function SingleExport({ service, refreshing }: Props) {
           )}
         </>
       ) : (
-        <div className="text-caption-sm-regular text-danger-primary">Expired</div>
+        <div className="text-caption-sm-regular text-danger-primary">已过期</div>
       )}
     </div>
   );

@@ -19,7 +19,7 @@ interface ErrorActionsProps {
 function ErrorActions({ onGoHome, onReload }: ErrorActionsProps) {
   return (
     <div className="flex gap-3 pt-2">
-      <Button variant="primary" size="md" stretch="auto" label="Go to home" onClick={onGoHome} />
+      <Button variant="primary" size="md" stretch="auto" label="转到主页" onClick={onGoHome} />
       {onReload && <Button variant="secondary" size="md" stretch="auto" label="Reload page" onClick={onReload} />}
     </div>
   );
@@ -70,7 +70,7 @@ export function DevErrorComponent({ error, onGoHome, onReload }: DevErrorCompone
           <Card variant="with-shadow" className="!p-6 transition-none">
             <div className="space-y-4">
               <div>
-                <h2 className="mb-2 text-h4-semibold text-danger-primary">Error</h2>
+                <h2 className="mb-2 text-h4-semibold text-danger-primary">错误</h2>
                 <div className="bg-subtle-1 h-px w-full" />
               </div>
 
@@ -116,12 +116,12 @@ export function DevErrorComponent({ error, onGoHome, onReload }: DevErrorCompone
   return (
     <div className="flex min-h-screen items-start justify-center bg-surface-2 p-6 transition-none">
       <div className="mt-12 w-full max-w-4xl space-y-4 transition-none">
-        <Banner placement="page" variant="danger" icon={<InfoFilled />} title="Unknown Error" />
+        <Banner placement="page" variant="danger" icon={<InfoFilled />} title="未知错误" />
 
         <Card variant="with-shadow" className="!p-6">
           <div className="space-y-4">
             <div>
-              <h2 className="mb-2 text-h4-semibold text-primary">Unknown Error</h2>
+              <h2 className="mb-2 text-h4-semibold text-primary">未知错误</h2>
               <div className="bg-subtle-1 h-px w-full" />
             </div>
 

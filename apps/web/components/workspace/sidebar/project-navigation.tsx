@@ -126,7 +126,7 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         icon: PagesOutline,
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
         shouldRender: project?.page_view ?? false,
-        sortOrder: 5,
+        sortOrder: project?.identifier === "WIKI" ? -1 : 5,
       },
       {
         i18n_key: "sidebar.intake",

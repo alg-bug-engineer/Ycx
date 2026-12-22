@@ -87,11 +87,11 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
     setPromiseToast(addToFavoritePromise, {
       loading: "Adding module to favorites...",
       success: {
-        title: "Success!",
+        title: "成功！",
         message: () => "Module added to favorites.",
       },
       error: {
-        title: "Error!",
+        title: "错误！",
         message: () => "Couldn't add the module to favorites. Please try again.",
       },
     });
@@ -111,11 +111,11 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
     setPromiseToast(removeFromFavoritePromise, {
       loading: "Removing module from favorites...",
       success: {
-        title: "Success!",
+        title: "成功！",
         message: () => "Module removed from favorites.",
       },
       error: {
-        title: "Error!",
+        title: "错误！",
         message: () => "Couldn't remove the module from favorites. Please try again.",
       },
     });
@@ -133,14 +133,14 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
       .then(() => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module updated successfully.",
+          title: "成功！",
+          message: "模块已更新。",
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: err?.detail ?? "Module could not be updated. Please try again.",
         });
       });
@@ -243,7 +243,7 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
               {moduleLeadDetails ? (
                 <ButtonAvatars showTooltip={false} userIds={moduleLeadDetails?.id} />
               ) : (
-                <Tooltip label="No lead">
+                <Tooltip label="无负责人">
                   <span className="grid size-5 place-items-center text-tertiary">
                     <LeadOutline className="size-4" />
                   </span>

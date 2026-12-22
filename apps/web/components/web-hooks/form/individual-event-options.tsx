@@ -16,22 +16,22 @@ export const INDIVIDUAL_WEBHOOK_OPTIONS: {
 }[] = [
   {
     key: "project",
-    label: "Projects",
+    label: "项目",
     description: "Project created, updated, or deleted",
   },
   {
     key: "cycle",
-    label: "Cycles",
+    label: "周期",
     description: "Cycle created, updated, or deleted",
   },
   {
     key: "issue",
-    label: "Work items",
+    label: "工作项",
     description: "Work item created, updated, deleted, added to a cycle or module",
   },
   {
     key: "module",
-    label: "Modules",
+    label: "模块",
     description: "Module created, updated, or deleted",
   },
   {

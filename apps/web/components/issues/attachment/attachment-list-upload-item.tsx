@@ -41,7 +41,7 @@ export const IssueAttachmentsUploadItem = observer(function IssueAttachmentsUplo
       </div>
       <div className="flex flex-shrink-0 items-center gap-2">
         <span className="flex-shrink-0">
-          <CircularProgress value={uploadStatus.progress} size="md" variant="brand" aria-label="Upload progress" />
+          <CircularProgress value={uploadStatus.progress} size="md" variant="brand" aria-label="上传进度" />
         </span>
         <div className="flex-shrink-0 text-body-xs-medium">{uploadStatus.progress}% done</div>
       </div>

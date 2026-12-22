@@ -22,12 +22,12 @@ type TAuthHeaderDetails = {
 
 const Titles: TAuthHeaderDetails = {
   [EAuthModes.SIGN_IN]: {
-    header: "Sign in to upvote or comment",
-    subHeader: "Contribute in nudging the features you want to get built.",
+    header: "登录后即可投票或评论",
+    subHeader: "为你希望优先开发的功能投票。",
   },
   [EAuthModes.SIGN_UP]: {
-    header: "View, comment, and do more",
-    subHeader: "Sign up or log in to work with Ycx work items and Pages.",
+    header: "查看工作项并参与讨论",
+    subHeader: "登录后即可在 Ycx 中处理工作项和协作页面。",
   },
 };
 
@@ -40,8 +40,8 @@ export function AuthHeader(props: TAuthHeader) {
     }
 
     return {
-      header: "Comment or react to work items",
-      subHeader: "Use plane to add your valuable inputs to features.",
+      header: "评论工作项或添加表情回应",
+      subHeader: "欢迎对功能提出建议。",
     };
   };
 

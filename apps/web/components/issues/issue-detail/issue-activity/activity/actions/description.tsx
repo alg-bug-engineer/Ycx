@@ -30,7 +30,7 @@ export const IssueDescriptionActivity = observer(function IssueDescriptionActivi
       ends={ends}
     >
       <>
-        updated the description
+        更新了描述
         {showIssue ? ` of ` : ``}
         {showIssue && <IssueLink activityId={activityId} />}.
       </>

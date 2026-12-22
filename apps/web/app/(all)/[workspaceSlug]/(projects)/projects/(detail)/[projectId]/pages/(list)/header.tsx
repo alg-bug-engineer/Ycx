@@ -55,7 +55,7 @@ export const PagesListHeader = observer(function PagesListHeader() {
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: err?.data?.error || "Page could not be created. Please try again.",
         });
       })
@@ -74,7 +74,7 @@ export const PagesListHeader = observer(function PagesListHeader() {
           <Breadcrumbs.Item
             component={
               <BreadcrumbLink
-                label="Pages"
+                label="页面"
                 href={`/${workspaceSlug}/projects/${currentProjectDetails?.id}/pages/`}
                 icon={<PagesOutline className="h-4 w-4 text-tertiary" />}
                 isLast
@@ -90,7 +90,7 @@ export const PagesListHeader = observer(function PagesListHeader() {
             variant="primary"
             size="md"
             stretch="auto"
-            label={isCreatingPage ? "Adding" : "Add page"}
+            label={isCreatingPage ? "添加中" : "添加页面"}
             onClick={handleCreatePage}
             loading={isCreatingPage}
           />

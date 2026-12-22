@@ -34,7 +34,7 @@ export function IssueLink(props: TIssueLink) {
   });
   return (
     <Tooltip
-      label={activity.issue_detail ? activity.issue_detail.name : "This work item has been deleted"}
+      label={activity.issue_detail ? activity.issue_detail.name : "此工作项已删除"}
       layout="stacked"
       disabled={isMobile}
     >

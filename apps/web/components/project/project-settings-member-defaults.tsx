@@ -140,7 +140,7 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
 
   return (
     <div className="mt-6 mb-10 flex flex-col divide-y divide-subtle overflow-hidden rounded-lg border border-subtle bg-layer-2">
-      <DefaultSettingItem title="Project Lead" description="Select the project lead for the project.">
+      <DefaultSettingItem title="Project Lead" description="请选择该项目的项目负责人。">
         {currentProjectDetails ? (
           <Controller
             control={control}
@@ -167,7 +167,7 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
           </Loader>
         )}
       </DefaultSettingItem>
-      <DefaultSettingItem title="Default Assignee" description="Select the default assignee for the project.">
+      <DefaultSettingItem title="Default Assignee" description="请选择该项目的默认指派人。">
         {currentProjectDetails ? (
           <Controller
             control={control}
@@ -195,17 +195,14 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
         )}
       </DefaultSettingItem>
       {currentProjectDetails && (
-        <DefaultSettingItem
-          title="Guest access"
-          description="This will allow guests to have view access to all the project work items."
-        >
+        <DefaultSettingItem title="访客权限" description="这将允许访客查看所有项目工作项。">
           <div className="flex items-center justify-end">
             <Switch
               size="sm"
               checked={!!currentProjectDetails?.guest_view_all_features}
               onCheckedChange={toggleGuestViewAllIssues}
               disabled={!isAdmin}
-              aria-label="Guest access"
+              aria-label="访客权限"
             />
           </div>
         </DefaultSettingItem>

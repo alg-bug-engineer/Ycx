@@ -78,14 +78,14 @@ export const WorkspaceInvitationsListItem = observer(function WorkspaceInvitatio
       await deleteMemberInvitation(workspaceSlug.toString(), invitationDetails.id);
       setToast({
         type: "success",
-        title: "Success!",
-        message: "Invitation removed successfully.",
+        title: "成功！",
+        message: "已撤销邀请",
       });
     } catch (err: unknown) {
       const error = err as { error?: string };
       setToast({
         type: "error",
-        title: "Error!",
+        title: "错误！",
         message: error?.error || "Something went wrong. Please try again.",
       });
     }
@@ -164,7 +164,7 @@ export const WorkspaceInvitationsListItem = observer(function WorkspaceInvitatio
                   const error = err as { error?: string };
                   setToast({
                     type: "error",
-                    title: "Error!",
+                    title: "错误！",
                     message: error?.error || "An error occurred while updating member role. Please try again.",
                   });
                 });

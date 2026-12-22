@@ -73,7 +73,7 @@ export const FilterState = observer(function FilterState(props: Props) {
                 )}
               </>
             ) : (
-              <p className="text-caption-sm-regular text-placeholder italic">No matches found</p>
+              <p className="text-caption-sm-regular text-placeholder italic">未找到匹配项</p>
             )
           ) : (
             <Loader className="space-y-2">

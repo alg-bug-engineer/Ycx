@@ -32,7 +32,7 @@ export const ESTIMATE_SYSTEMS: TEstimateSystems = {
     i18n_name: "project_settings.estimates.systems.points.label",
     templates: {
       fibonacci: {
-        title: "Fibonacci",
+        title: "斐波那契",
         i18n_title: "project_settings.estimates.systems.points.fibonacci",
         values: [
           { id: undefined, key: 1, value: "1" },
@@ -44,7 +44,7 @@ export const ESTIMATE_SYSTEMS: TEstimateSystems = {
         ],
       },
       linear: {
-        title: "Linear",
+        title: "线性",
         i18n_title: "project_settings.estimates.systems.points.linear",
         values: [
           { id: undefined, key: 1, value: "1" },
@@ -56,7 +56,7 @@ export const ESTIMATE_SYSTEMS: TEstimateSystems = {
         ],
       },
       squares: {
-        title: "Squares",
+        title: "平方",
         i18n_title: "project_settings.estimates.systems.points.squares",
         values: [
           { id: undefined, key: 1, value: "1" },
@@ -68,7 +68,7 @@ export const ESTIMATE_SYSTEMS: TEstimateSystems = {
         ],
       },
       custom: {
-        title: "Custom",
+        title: "自定义",
         i18n_title: "project_settings.estimates.systems.points.custom",
         values: [
           { id: undefined, key: 1, value: "1" },
@@ -85,7 +85,7 @@ export const ESTIMATE_SYSTEMS: TEstimateSystems = {
     i18n_name: "project_settings.estimates.systems.categories.label",
     templates: {
       t_shirt_sizes: {
-        title: "T-Shirt Sizes",
+        title: "T恤尺码",
         i18n_title: "project_settings.estimates.systems.categories.t_shirt_sizes",
         values: [
           { id: undefined, key: 1, value: "XS" },
@@ -97,7 +97,7 @@ export const ESTIMATE_SYSTEMS: TEstimateSystems = {
         ],
       },
       easy_to_hard: {
-        title: "Easy to hard",
+        title: "简单到困难",
         i18n_title: "project_settings.estimates.systems.categories.easy_to_hard",
         values: [
           { id: undefined, key: 1, value: "Easy" },
@@ -107,7 +107,7 @@ export const ESTIMATE_SYSTEMS: TEstimateSystems = {
         ],
       },
       custom: {
-        title: "Custom",
+        title: "自定义",
         i18n_title: "project_settings.estimates.systems.categories.custom",
         values: [
           { id: undefined, key: 1, value: "Easy" },
@@ -124,7 +124,7 @@ export const ESTIMATE_SYSTEMS: TEstimateSystems = {
     i18n_name: "project_settings.estimates.systems.time.label",
     templates: {
       hours: {
-        title: "Hours",
+        title: "小时",
         i18n_title: "project_settings.estimates.systems.time.hours",
         values: [
           { id: undefined, key: 1, value: "1" },

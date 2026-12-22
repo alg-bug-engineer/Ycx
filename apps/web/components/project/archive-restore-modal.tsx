@@ -54,7 +54,7 @@ export function ArchiveRestoreProjectModal(props: Props) {
       .then(() => {
         setToast({
           type: "success",
-          title: "Archive success",
+          title: "归档成功",
           message: `${projectDetails.name} has been archived successfully`,
         });
         onClose();
@@ -64,7 +64,7 @@ export function ArchiveRestoreProjectModal(props: Props) {
       .catch(() =>
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: "Project could not be archived. Please try again.",
         })
       )
@@ -77,7 +77,7 @@ export function ArchiveRestoreProjectModal(props: Props) {
       .then(() => {
         setToast({
           type: "success",
-          title: "Restore success",
+          title: "恢复成功",
           message: `You can find ${projectDetails.name} in your projects.`,
         });
         onClose();
@@ -87,7 +87,7 @@ export function ArchiveRestoreProjectModal(props: Props) {
       .catch(() =>
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: "Project could not be restored. Please try again.",
         })
       )
@@ -119,12 +119,12 @@ export function ArchiveRestoreProjectModal(props: Props) {
           </DialogBody>
         </DialogMain>
         <DialogActions>
-          <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={onClose} />
+          <Button variant="secondary" size="md" stretch="auto" label="取消" onClick={onClose} />
           <Button
             variant="primary"
             size="md"
             stretch="auto"
-            label={archive ? (isLoading ? "Archiving" : "Archive") : isLoading ? "Restoring" : "Restore"}
+            label={archive ? (isLoading ? "归档中" : "归档") : isLoading ? "正在恢复" : "恢复"}
             onClick={archive ? handleArchiveProject : handleRestoreProject}
             loading={isLoading}
           />

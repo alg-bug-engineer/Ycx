@@ -46,8 +46,8 @@ export function SwitchAccountModal(props: Props) {
     } catch {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Failed to sign out. Please try again.",
+        title: "错误！",
+        message: "登出失败。请重试。",
       });
     } finally {
       setSwitchingAccount(false);
@@ -61,12 +61,11 @@ export function SwitchAccountModal(props: Props) {
       handleSubmit={handleSwitchAccount}
       isSubmitting={switchingAccount}
       variant="primary"
-      title="Switch account"
+      title="切换账号"
       content={
         userData?.email ? (
           <>
-            If you have signed up via <span className="text-accent-primary">{userData.email}</span> un-intentionally,
-            you can switch your account to a different one from here.
+            如果你用 <span className="text-accent-primary">{userData.email}</span> 误注册了账号，可以在这里切换。
           </>
         ) : null
       }

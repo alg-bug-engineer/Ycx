@@ -95,7 +95,7 @@ export const WebhookSecretKey = observer(function WebhookSecretKey(props: Props)
 
   const SECRET_KEY_OPTIONS = [
     { label: "View secret key", Icon: shouldShowKey ? HideOutline : ShowOutline, onClick: toggleShowKey, key: "eye" },
-    { label: "Copy secret key", Icon: CopyOutline, onClick: handleCopySecretKey, key: "copy" },
+    { label: "复制密钥", Icon: CopyOutline, onClick: handleCopySecretKey, key: "copy" },
   ];
 
   return (

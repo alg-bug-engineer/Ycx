@@ -91,22 +91,20 @@ export const ConfirmProjectMemberRemove = observer(function ConfirmProjectMember
                 </>
               ) : (
                 <>
-                  Are you sure you want to remove member- <span className="font-bold">{data?.display_name}</span>? They
-                  will no longer have access to this project. This action cannot be undone.
+                  确定要移除成员 <span className="font-bold">{data?.display_name}</span>? They will no longer have
+                  access to this project. This action cannot be undone.
                 </>
               )}
             </p>
           </DialogBody>
         </DialogMain>
         <DialogActions>
-          <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={handleClose} />
+          <Button variant="secondary" size="md" stretch="auto" label="取消" onClick={handleClose} />
           <Button
             variant="danger"
             size="md"
             stretch="auto"
-            label={
-              isCurrentUser ? (isDeleteLoading ? "Leaving..." : "Leave") : isDeleteLoading ? "Removing..." : "Remove"
-            }
+            label={isCurrentUser ? (isDeleteLoading ? "Leaving..." : "离开") : isDeleteLoading ? "Removing..." : "移除"}
             onClick={handleDeletion}
             loading={isDeleteLoading}
           />

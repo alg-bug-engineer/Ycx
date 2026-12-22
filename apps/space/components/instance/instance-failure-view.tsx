@@ -24,14 +24,14 @@ export function InstanceFailureView() {
       <div className="relative w-auto max-w-2xl space-y-8 py-10">
         <div className="relative flex flex-col items-center justify-center space-y-4">
           <img src={instanceImage} alt="Ycx 服务不可用" />
-          <h3 className="text-h4-medium text-on-color">Unable to fetch instance details.</h3>
+          <h3 className="text-h4-medium text-on-color">获取实例信息失败</h3>
           <p className="text-center text-body-sm-medium">
-            We were unable to fetch the details of the instance. <br />
-            Fret not, it might just be a connectivity work items.
+            无法获取实例详情。 <br />
+            请检查网络连接并重试。
           </p>
         </div>
         <div className="flex justify-center">
-          <Button variant="primary" size="md" stretch="auto" label="Retry" onClick={handleRetry} />
+          <Button variant="primary" size="md" stretch="auto" label="重试" onClick={handleRetry} />
         </div>
       </div>
     </div>

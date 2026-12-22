@@ -52,7 +52,7 @@ export function IssueLink({ activity }: { activity: IIssueActivity }) {
 
   return (
     <Tooltip
-      label={activity?.issue_detail ? activity.issue_detail.name : "This work item has been deleted"}
+      label={activity?.issue_detail ? activity.issue_detail.name : "此工作项已删除"}
       layout="stacked"
       disabled={isMobile}
     >
@@ -162,7 +162,7 @@ const activityDetails: {
             {showIssue && (
               <>
                 {" "}
-                to <IssueLink activity={activity} />
+                至 <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -174,7 +174,7 @@ const activityDetails: {
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                从 <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -208,7 +208,7 @@ const activityDetails: {
             {showIssue && (
               <>
                 {" "}
-                to <IssueLink activity={activity} />
+                至 <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -220,7 +220,7 @@ const activityDetails: {
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                从 <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -231,11 +231,11 @@ const activityDetails: {
   description: {
     message: (activity, showIssue) => (
       <>
-        updated the description
+        更新了描述
         {showIssue && (
           <>
             {" "}
-            of <IssueLink activity={activity} />
+            / <IssueLink activity={activity} />
           </>
         )}
       </>
@@ -247,11 +247,11 @@ const activityDetails: {
       if (!activity.new_value)
         return (
           <>
-            removed the estimate point
+            移除了估点
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                从 <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -259,11 +259,11 @@ const activityDetails: {
       else
         return (
           <>
-            set the estimate point to {activity.new_value}
+            将估点设为 {activity.new_value}
             {showIssue && (
               <>
                 {" "}
-                for <IssueLink activity={activity} />
+                用于 <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -276,19 +276,19 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            created <IssueLink activity={activity} />
+            创建了 <IssueLink activity={activity} />
           </>
         );
       else if (activity.verb === "converted")
         return (
           <>
-            converted <IssueLink activity={activity} /> to an epic
+            转换了 <IssueLink activity={activity} /> to an epic
           </>
         );
       else
         return (
           <>
-            deleted <IssueLink activity={activity} />
+            删除了 <IssueLink activity={activity} />
           </>
         );
     },
@@ -299,19 +299,19 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            created <IssueLink activity={activity} />
+            创建了 <IssueLink activity={activity} />
           </>
         );
       else if (activity.verb === "converted")
         return (
           <>
-            converted <IssueLink activity={activity} /> to a work item
+            转换了 <IssueLink activity={activity} /> to a work item
           </>
         );
       else
         return (
           <>
-            deleted <IssueLink activity={activity} />
+            删除了 <IssueLink activity={activity} />
           </>
         );
     },
@@ -330,7 +330,7 @@ const activityDetails: {
             {showIssue && (
               <span className="">
                 {" "}
-                to <IssueLink activity={activity} />
+                至 <IssueLink activity={activity} />
               </span>
             )}
           </span>
@@ -346,7 +346,7 @@ const activityDetails: {
             {showIssue && (
               <span>
                 {" "}
-                from <IssueLink activity={activity} />
+                从 <IssueLink activity={activity} />
               </span>
             )}
           </>
@@ -366,12 +366,12 @@ const activityDetails: {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
             >
-              link
+              链接
             </a>
             {showIssue && (
               <>
                 {" "}
-                to <IssueLink activity={activity} />
+                至 <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -379,19 +379,19 @@ const activityDetails: {
       else if (activity.verb === "updated")
         return (
           <>
-            updated the{" "}
+            更新了{" "}
             <a
               href={`${activity.old_value}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
             >
-              link
+              链接
             </a>
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                从 <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -399,19 +399,19 @@ const activityDetails: {
       else
         return (
           <>
-            removed this{" "}
+            移除了此项{" "}
             <a
               href={`${activity.old_value}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
             >
-              link
+              链接
             </a>
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                从 <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -425,7 +425,7 @@ const activityDetails: {
         return (
           <>
             <span className="flex-shrink-0">
-              added {showIssue ? <IssueLink activity={activity} /> : "this work item"}{" "}
+              添加了 {showIssue ? <IssueLink activity={activity} /> : "this work item"}{" "}
               <span className="whitespace-nowrap">to the cycle</span>{" "}
             </span>
             <a
@@ -441,7 +441,7 @@ const activityDetails: {
       else if (activity.verb === "updated")
         return (
           <>
-            <span className="flex-shrink-0 whitespace-nowrap">set the cycle to </span>
+            <span className="flex-shrink-0 whitespace-nowrap">将周期设为 </span>
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/cycles/${activity.new_identifier}`}
               target="_blank"
@@ -455,7 +455,7 @@ const activityDetails: {
       else
         return (
           <>
-            removed <IssueLink activity={activity} /> from the cycle{" "}
+            移除了 <IssueLink activity={activity} /> from the cycle{" "}
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/cycles/${activity.old_identifier}`}
               target="_blank"
@@ -474,7 +474,7 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            added {showIssue ? <IssueLink activity={activity} /> : "this work item"} to the module{" "}
+            添加了 {showIssue ? <IssueLink activity={activity} /> : "this work item"} to the module{" "}
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/modules/${activity.new_identifier}`}
               target="_blank"
@@ -488,7 +488,7 @@ const activityDetails: {
       else if (activity.verb === "updated")
         return (
           <>
-            set the module to{" "}
+            将模块设为{" "}
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/modules/${activity.new_identifier}`}
               target="_blank"
@@ -502,7 +502,7 @@ const activityDetails: {
       else
         return (
           <>
-            removed <IssueLink activity={activity} /> from the module{" "}
+            移除了 <IssueLink activity={activity} /> from the module{" "}
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/modules/${activity.old_identifier}`}
               target="_blank"
@@ -523,7 +523,7 @@ const activityDetails: {
         {showIssue && (
           <>
             {" "}
-            of <IssueLink activity={activity} />
+            / <IssueLink activity={activity} />
           </>
         )}
       </>
@@ -539,7 +539,7 @@ const activityDetails: {
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                从 <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -551,7 +551,7 @@ const activityDetails: {
             {showIssue && (
               <>
                 {" "}
-                for <IssueLink activity={activity} />
+                用于 <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -562,14 +562,14 @@ const activityDetails: {
   priority: {
     message: (activity, showIssue) => (
       <>
-        set the priority to{" "}
+        将优先级设为{" "}
         <span className="font-medium text-primary">
           {activity.new_value ? capitalizeFirstLetter(activity.new_value) : "None"}
         </span>
         {showIssue && (
           <>
             {" "}
-            for <IssueLink activity={activity} />
+            用于 <IssueLink activity={activity} />
           </>
         )}
       </>
@@ -600,7 +600,7 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            marked {showIssue ? <IssueLink activity={activity} /> : "this work item"} is blocking work item{" "}
+            标记了 {showIssue ? <IssueLink activity={activity} /> : "this work item"} is blocking work item{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
           </>
         );
@@ -619,14 +619,14 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            marked {showIssue ? <IssueLink activity={activity} /> : "this work item"} is being blocked by{" "}
+            标记了 {showIssue ? <IssueLink activity={activity} /> : "this work item"} is being blocked by{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
           </>
         );
       else
         return (
           <>
-            removed {showIssue ? <IssueLink activity={activity} /> : "this work item"} being blocked by work item{" "}
+            移除了 {showIssue ? <IssueLink activity={activity} /> : "this work item"} being blocked by work item{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
           </>
         );
@@ -638,14 +638,14 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            marked {showIssue ? <IssueLink activity={activity} /> : "this work item"} as duplicate of{" "}
+            标记了 {showIssue ? <IssueLink activity={activity} /> : "this work item"} as duplicate of{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
           </>
         );
       else
         return (
           <>
-            removed {showIssue ? <IssueLink activity={activity} /> : "this work item"} as a duplicate of{" "}
+            移除了 {showIssue ? <IssueLink activity={activity} /> : "this work item"} as a duplicate of{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
           </>
         );
@@ -655,11 +655,11 @@ const activityDetails: {
   state: {
     message: (activity, showIssue) => (
       <>
-        set the state to <span className="font-medium break-all text-primary">{activity.new_value}</span>
+        将状态设为 <span className="font-medium break-all text-primary">{activity.new_value}</span>
         {showIssue && (
           <>
             {" "}
-            for <IssueLink activity={activity} />
+            用于 <IssueLink activity={activity} />
           </>
         )}
       </>
@@ -675,7 +675,7 @@ const activityDetails: {
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                从 <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -683,14 +683,14 @@ const activityDetails: {
       else
         return (
           <>
-            set the start date to{" "}
+            将开始日期设为{" "}
             <span className="font-medium whitespace-nowrap text-primary">
               {renderFormattedDate(activity.new_value)}
             </span>
             {showIssue && (
               <>
                 {" "}
-                for <IssueLink activity={activity} />
+                用于 <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -707,7 +707,7 @@ const activityDetails: {
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                从 <IssueLink activity={activity} />
               </>
             )}
           </>

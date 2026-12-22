@@ -311,7 +311,7 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
               {/* select checkbox */}
               {projectId && canSelectIssues && (
                 <Tooltip
-                  label="Only work items within the current project can be selected."
+                  label="只能选择当前项目的工作项。"
                   layout="stacked"
                   disabled={issueDetail.project_id === projectId}
                 >

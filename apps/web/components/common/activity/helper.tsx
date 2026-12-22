@@ -95,7 +95,7 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
       return {
         message: (
           <>
-            set the priority to <span className="font-medium text-primary">{newValue || "none"}</span>
+            将优先级设为 <span className="font-medium text-primary">{newValue || "none"}</span>
           </>
         ),
       };
@@ -122,7 +122,7 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
           <>
             {newValue ? (
               <>
-                set the start date to <span className="font-medium text-primary">{newValue}</span>
+                将开始日期设为 <span className="font-medium text-primary">{newValue}</span>
               </>
             ) : (
               "removed the start date"
@@ -148,7 +148,7 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
       return {
         message: (
           <>
-            set the state to <span className="font-medium text-primary">{newValue || "none"}</span>
+            将状态设为 <span className="font-medium text-primary">{newValue || "none"}</span>
           </>
         ),
       };
@@ -158,11 +158,11 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
           <>
             {newValue ? (
               <>
-                set the estimate point to <span className="font-medium text-primary">{newValue}</span>
+                将估点设为 <span className="font-medium text-primary">{newValue}</span>
               </>
             ) : (
               <>
-                removed the estimate point
+                移除了估点
                 {oldValue && (
                   <>
                     {" "}
@@ -179,7 +179,7 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
         message: (
           <>
             <span>
-              {verb} this project {verb === "removed" ? "from" : "to"} the cycle{" "}
+              {verb} 当前项目 {verb === "removed" ? "from" : "to"} the cycle{" "}
             </span>
             {verb !== "removed" ? (
               <a
@@ -201,7 +201,7 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
         message: (
           <>
             <span>
-              {verb} this project {verb === "removed" ? "from" : "to"} the module{" "}
+              {verb} 当前项目 {verb === "removed" ? "from" : "to"} the module{" "}
             </span>
             <span className="font-medium text-primary">
               {verb === "removed" ? oldValue : newValue || "Unknown module"}
@@ -281,7 +281,7 @@ export const messages = (activity: TProjectActivity): { message: string | ReactN
       };
     case "is_issue_type_enabled":
       return {
-        message: <>{getBooleanActionText(newValue)} work item types</>,
+        message: <>{getBooleanActionText(newValue)} 工作项类型</>,
       };
     default:
       return {

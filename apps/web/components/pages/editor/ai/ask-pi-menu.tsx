@@ -62,9 +62,9 @@ export function AskPiMenu(props: Props) {
                 className="rounded-sm p-1 text-body-xs-medium text-tertiary outline-none hover:bg-layer-1"
                 onClick={() => handleInsertText(false)}
               >
-                Replace selection
+                替换选中内容
               </button>
-              <Tooltip label="Add to next line">
+              <Tooltip label="插入下一行">
                 <button
                   type="button"
                   className="grid size-6 flex-shrink-0 place-items-center rounded-sm outline-none hover:bg-layer-1"
@@ -73,7 +73,7 @@ export function AskPiMenu(props: Props) {
                   <CornerRightDownOutline className="size-4 text-tertiary" />
                 </button>
               </Tooltip>
-              <Tooltip label="Re-generate response">
+              <Tooltip label="重新生成">
                 <button
                   type="button"
                   className="grid size-6 flex-shrink-0 place-items-center rounded-sm outline-none hover:bg-layer-1"

@@ -103,7 +103,7 @@ export const useExportColumns = () => {
                   href={rowData?.url}
                   rel="noopener noreferrer"
                   icon={<Icon icon={DownloadOutline} />}
-                  label="Download"
+                  label="下载"
                 />
               </div>
             ) : (
@@ -111,7 +111,7 @@ export const useExportColumns = () => {
             )}
           </>
         ) : (
-          <div className="text-caption-sm-regular text-danger-primary">Expired</div>
+          <div className="text-caption-sm-regular text-danger-primary">已过期</div>
         ),
     },
   ];

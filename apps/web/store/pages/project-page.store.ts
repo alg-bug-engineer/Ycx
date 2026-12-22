@@ -239,7 +239,7 @@ export class ProjectPageStore implements IProjectPageStore {
       runInAction(() => {
         this.loader = undefined;
         this.error = {
-          title: "Failed",
+          title: "失败",
           description: "Failed to fetch the pages, Please try again later.",
         };
       });
@@ -282,7 +282,7 @@ export class ProjectPageStore implements IProjectPageStore {
       runInAction(() => {
         this.loader = undefined;
         this.error = {
-          title: "Failed",
+          title: "失败",
           description: "Failed to fetch the page, Please try again later.",
         };
       });
@@ -315,7 +315,7 @@ export class ProjectPageStore implements IProjectPageStore {
       runInAction(() => {
         this.loader = undefined;
         this.error = {
-          title: "Failed",
+          title: "失败",
           description: "Failed to create a page, Please try again later.",
         };
       });
@@ -341,7 +341,7 @@ export class ProjectPageStore implements IProjectPageStore {
       runInAction(() => {
         this.loader = undefined;
         this.error = {
-          title: "Failed",
+          title: "失败",
           description: "Failed to delete a page, Please try again later.",
         };
       });

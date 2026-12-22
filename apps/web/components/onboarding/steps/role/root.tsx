@@ -32,13 +32,13 @@ type Props = {
 };
 
 const ROLES = [
-  { id: "product-manager", label: "Product Manager", icon: CubeOutline },
-  { id: "engineering-manager", label: "Engineering Manager", icon: ViewsOutline },
-  { id: "designer", label: "Designer", icon: PenToolOutline },
-  { id: "developer", label: "Developer", icon: MonitorOutline },
-  { id: "founder-executive", label: "Founder/Executive", icon: RocketOutline },
-  { id: "operations-manager", label: "Operations Manager", icon: RefreshOutline },
-  { id: "others", label: "Others", icon: CubeOutline },
+  { id: "product-manager", label: "产品经理", icon: CubeOutline },
+  { id: "engineering-manager", label: "研发经理", icon: ViewsOutline },
+  { id: "designer", label: "设计师", icon: PenToolOutline },
+  { id: "developer", label: "开发者", icon: MonitorOutline },
+  { id: "founder-executive", label: "创始人或高管", icon: RocketOutline },
+  { id: "operations-manager", label: "运营经理", icon: RefreshOutline },
+  { id: "others", label: "其他", icon: CubeOutline },
 ];
 
 const defaultValues = {
@@ -70,14 +70,14 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
       await updateUserProfile(profileUpdatePayload);
       setToast({
         type: "success",
-        title: "Success",
-        message: "Profile setup completed!",
+        title: "成功",
+        message: "个人资料已设置",
       });
     } catch {
       setToast({
         type: "error",
-        title: "Error",
-        message: "Profile setup failed. Please try again!",
+        title: "错误",
+        message: "设置个人资料失败，请重试",
       });
     }
   };
@@ -97,10 +97,10 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="What's your role?" description="Let's set up Ycx for how you work." />
+      <CommonOnboardingHeader title="你担任什么角色？" description="根据你的工作方式设置 Ycx。" />
       {/* Role Selection */}
       <fieldset className="flex min-w-0 flex-col gap-3">
-        <legend className="mb-3 text-body-sm-semibold text-placeholder">Select one</legend>
+        <legend className="mb-3 text-body-sm-semibold text-placeholder">请选择一项</legend>
         <Controller
           control={control}
           name="role"
@@ -163,14 +163,14 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
       </fieldset>
       {/* Action Buttons */}
       <div className="space-y-3">
-        <Button variant="primary" type="submit" stretch="full" size="lg" disabled={isButtonDisabled} label="Continue" />
+        <Button variant="primary" type="submit" stretch="full" size="lg" disabled={isButtonDisabled} label="继续" />
         <Button
           variant="ghost"
           onClick={handleSkip}
           stretch="full"
           size="lg"
           render={<button type="button" />}
-          label="Skip"
+          label="跳过"
         />
       </div>
     </form>

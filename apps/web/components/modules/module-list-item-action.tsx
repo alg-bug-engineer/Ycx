@@ -73,11 +73,11 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
     setPromiseToast(addToFavoritePromise, {
       loading: "Adding module to favorites...",
       success: {
-        title: "Success!",
+        title: "成功！",
         message: () => "Module added to favorites.",
       },
       error: {
-        title: "Error!",
+        title: "错误！",
         message: () => "Couldn't add the module to favorites. Please try again.",
       },
     });
@@ -97,11 +97,11 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
     setPromiseToast(removeFromFavoritePromise, {
       loading: "Removing module from favorites...",
       success: {
-        title: "Success!",
+        title: "成功！",
         message: () => "Module removed from favorites.",
       },
       error: {
-        title: "Error!",
+        title: "错误！",
         message: () => "Couldn't remove the module from favorites. Please try again.",
       },
     });
@@ -114,14 +114,14 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
       .then(() => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module updated successfully.",
+          title: "成功！",
+          message: "模块已更新。",
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: err?.detail ?? "Module could not be updated. Please try again.",
         });
       });
@@ -164,7 +164,7 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
         {moduleLeadDetails ? (
           <ButtonAvatars showTooltip={false} userIds={moduleLeadDetails?.id} />
         ) : (
-          <Tooltip label="No lead">
+          <Tooltip label="无负责人">
             <LeadOutline className="size-4 shrink-0 text-tertiary" />
           </Tooltip>
         )}

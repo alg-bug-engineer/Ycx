@@ -63,7 +63,7 @@ export const TalkToSalesCard = observer(function TalkToSalesCard(props: TalkToSa
             <>Quote on request</>
           )}
         </div>
-        <div className="text-caption-md-medium text-tertiary">per user per month</div>
+        <div className="text-caption-md-medium text-tertiary">每人每月</div>
       </div>
       {isLoading ? (
         <Loader className="flex flex-col items-center justify-center">
@@ -79,10 +79,10 @@ export const TalkToSalesCard = observer(function TalkToSalesCard(props: TalkToSa
               nativeButton={false}
               render={
                 <a href={href} target="_blank" rel="noreferrer">
-                  Talk to Sales
+                  联系销售
                 </a>
               }
-              label="Talk to Sales"
+              label="联系销售"
             />
           </div>
           {isTrialAllowed && !isSelfHosted && (

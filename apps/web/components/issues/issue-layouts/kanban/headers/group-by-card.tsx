@@ -76,14 +76,14 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
 
       setToast({
         type: "success",
-        title: "Success!",
-        message: "Work items added to the cycle successfully.",
+        title: "成功！",
+        message: "已将工作项加入周期。",
       });
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Selected work items could not be added to the cycle. Please try again.",
+        title: "错误！",
+        message: "无法将选中的工作项加入周期，请重试。",
       });
     }
   };
@@ -165,13 +165,13 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
               />
               <MenuContent side="bottom" align="end">
                 <MenuItem
-                  label="Create work item"
+                  label="创建工作项"
                   onClick={() => {
                     setIsOpen(true);
                   }}
                 />
                 <MenuItem
-                  label="Add an existing work item"
+                  label="添加现有工作项"
                   onClick={() => {
                     setOpenExistingIssueListModal(true);
                   }}

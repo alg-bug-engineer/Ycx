@@ -101,7 +101,7 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
       onClick={loadMoreIssuesInThisGroup}
     >
       {" "}
-      Load More &darr;
+      加载更多 ↓
     </button>
   );
 

@@ -31,7 +31,7 @@ def test_assignment_requires_matching_recipient_and_added_assignee():
 @pytest.mark.django_db
 def test_employee_provisioning(session_client, workspace, create_user):
     url = reverse("workspace-provision-employee", kwargs={"slug": workspace.slug})
-    data = {"email": "Staff@Example.com", "password": "Mango!Teal-86-Jigsaw", "role": 20}
+    data = {"email": "Staff@Example.com", "password": "V7!qB2@k", "role": 20}
     assert session_client.post(url, data, format="json").status_code == 403
     instance = Instance.objects.create(
         instance_name="Ycx", instance_id=str(uuid4()), current_version="1", last_checked_at=timezone.now()
@@ -41,7 +41,8 @@ def test_employee_provisioning(session_client, workspace, create_user):
     membership.update(role=15)
     assert session_client.post(url, data, format="json").status_code == 403
     membership.update(role=20)
-    assert session_client.post(url, {**data, "password": "123"}, format="json").status_code == 400
+    assert session_client.post(url, {**data, "password": "V7!qB2@"}, format="json").status_code == 400
+    assert session_client.post(url, {**data, "password": "12345678"}, format="json").status_code == 400
     result = session_client.post(url, data, format="json")
     assert result.status_code == 201
     assert data["password"] not in result.content.decode()

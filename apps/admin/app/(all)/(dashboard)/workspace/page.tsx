@@ -60,11 +60,11 @@ const WorkspaceManagementPage = observer(function WorkspaceManagementPage(_props
     setPromiseToast(updateConfigPromise, {
       loading: "Saving configuration",
       success: {
-        title: "Success",
+        title: "成功",
         message: () => "Configuration saved successfully",
       },
       error: {
-        title: "Error",
+        title: "错误",
         message: () => "Failed to save configuration",
       },
     });
@@ -82,8 +82,8 @@ const WorkspaceManagementPage = observer(function WorkspaceManagementPage(_props
   return (
     <PageWrapper
       header={{
-        title: "Workspaces on this instance",
-        description: "See all workspaces and control who can create them.",
+        title: "工作区管理",
+        description: "查看所有工作区并设置创建权限。",
       }}
     >
       <div className="space-y-3">
@@ -91,11 +91,9 @@ const WorkspaceManagementPage = observer(function WorkspaceManagementPage(_props
           <div className="flex w-full items-start justify-between gap-4 rounded-lg border border-subtle bg-layer-2 px-4 py-3 md:items-center md:gap-8">
             <div className="flex min-w-0 grow items-center gap-4">
               <div className="min-w-0 grow">
-                <div className="pb-1 text-body-sm-medium text-primary">
-                  Prevent anyone else from creating a workspace.
-                </div>
+                <div className="pb-1 text-body-sm-medium text-primary">仅允许管理员创建工作区</div>
                 <div className="text-body-xs-regular leading-5 text-tertiary">
-                  Toggling this on will let only you create workspaces. You will have to invite users to new workspaces.
+                  开启后，其他成员需通过邀请加入工作区。
                 </div>
               </div>
             </div>
@@ -111,7 +109,7 @@ const WorkspaceManagementPage = observer(function WorkspaceManagementPage(_props
                     }
                   }}
                   size="sm"
-                  aria-label="Prevent anyone else from creating a workspace"
+                  aria-label="仅允许管理员创建工作区"
                   disabled={isSubmitting}
                 />
               </div>
@@ -127,14 +125,13 @@ const WorkspaceManagementPage = observer(function WorkspaceManagementPage(_props
             <div className="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-col items-start gap-x-2">
                 <div className="flex items-center gap-2 text-body-md-medium">
-                  All workspaces on this instance <span className="text-tertiary">• {workspaceIds.length}</span>
+                  全部工作区 <span className="text-tertiary">• {workspaceIds.length}</span>
                   {workspaceLoader && ["mutation", "pagination"].includes(workspaceLoader) && (
                     <LoaderIcon className="h-4 w-4 animate-spin" />
                   )}
                 </div>
                 <div className="text-body-xs-regular leading-5 text-tertiary">
-                  You can&apos;t yet delete workspaces and you can only go to the workspace if you are an Admin or a
-                  Member.
+                  暂不支持删除工作区。仅管理员和成员可进入对应工作区。
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -144,7 +141,7 @@ const WorkspaceManagementPage = observer(function WorkspaceManagementPage(_props
                   stretch="auto"
                   nativeButton={false}
                   render={<Link href="/workspace/create" />}
-                  label="Create workspace"
+                  label="创建工作区"
                 />
               </div>
             </div>
@@ -168,7 +165,7 @@ const WorkspaceManagementPage = observer(function WorkspaceManagementPage(_props
                   stretch="auto"
                   onClick={() => fetchNextWorkspaces()}
                   loading={workspaceLoader === "pagination"}
-                  label="Load more"
+                  label="加载更多"
                 />
               </div>
             )}
@@ -186,6 +183,6 @@ const WorkspaceManagementPage = observer(function WorkspaceManagementPage(_props
   );
 });
 
-export const meta: Route.MetaFunction = () => [{ title: "Workspace Management - God Mode" }];
+export const meta: Route.MetaFunction = () => [{ title: "工作区管理" }];
 
 export default WorkspaceManagementPage;

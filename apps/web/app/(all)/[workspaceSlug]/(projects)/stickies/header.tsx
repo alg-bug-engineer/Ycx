@@ -32,7 +32,7 @@ export const WorkspaceStickyHeader = observer(function WorkspaceStickyHeader() {
             <Breadcrumbs>
               <Breadcrumbs.Item
                 component={
-                  <BreadcrumbLink label="Stickies" icon={<MultipleStickyOutline className="size-4 text-tertiary" />} />
+                  <BreadcrumbLink label="便签" icon={<MultipleStickyOutline className="size-4 text-tertiary" />} />
                 }
               />
             </Breadcrumbs>
@@ -45,7 +45,7 @@ export const WorkspaceStickyHeader = observer(function WorkspaceStickyHeader() {
             variant="primary"
             size="md"
             stretch="auto"
-            label="Add sticky"
+            label="添加便签"
             onClick={() => {
               toggleShowNewSticky(true);
               stickyOperations.create();

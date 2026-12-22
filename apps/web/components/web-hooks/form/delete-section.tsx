@@ -29,7 +29,7 @@ export function WebhookDeleteSection(props: Props) {
             Once a webhook is deleted, it cannot be restored. Future events will no longer be delivered to this webhook.
           </span>
           <div>
-            <Button variant="danger" size="md" stretch="auto" label="Delete webhook" onClick={openDeleteModal} />
+            <Button variant="danger" size="md" stretch="auto" label="删除回调" onClick={openDeleteModal} />
           </div>
         </div>
       </Collapsible>

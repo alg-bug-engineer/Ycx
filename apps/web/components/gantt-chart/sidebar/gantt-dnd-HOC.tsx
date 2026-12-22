@@ -106,7 +106,7 @@ export const GanttDnDHOC = observer(function GanttDnDHOC(props: Props) {
       onDragStart={() => {
         if (!isDragEnabled) {
           setToast({
-            title: "Warning!",
+            title: "注意",
             type: "warning",
             message: "Drag and drop is only enabled when sorted by manual",
           });

@@ -78,9 +78,9 @@ export const RESTRICTED_URLS: string[] = [
 ];
 
 export const ROLE = {
-  [EUserWorkspaceRoles.GUEST]: "Guest",
-  [EUserWorkspaceRoles.MEMBER]: "Member",
-  [EUserWorkspaceRoles.ADMIN]: "Admin",
+  [EUserWorkspaceRoles.GUEST]: "访客",
+  [EUserWorkspaceRoles.MEMBER]: "成员",
+  [EUserWorkspaceRoles.ADMIN]: "管理员",
 };
 
 export const ROLE_DETAILS = {

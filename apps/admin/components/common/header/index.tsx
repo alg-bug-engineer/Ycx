@@ -28,7 +28,7 @@ export const HamburgerToggle = observer(function HamburgerToggle() {
       <IconButton
         variant="ghost"
         size="md"
-        aria-label="Toggle sidebar"
+        aria-label="切换侧栏"
         aria-expanded={!isSidebarCollapsed}
         aria-controls="admin-sidebar"
         icon={<Icon icon={MenuOutline} />}
@@ -104,7 +104,7 @@ export const AdminHeader = observer(function AdminHeader() {
             crumbLabel="Settings"
             crumbHref={resolveCrumbHref("/general/")}
             component={
-              <HeaderCrumb label="Settings" href="/general/" icon={<SettingsOutline className="text-tertiary" />} />
+              <HeaderCrumb label="设置" href="/general/" icon={<SettingsOutline className="text-tertiary" />} />
             }
           />
           {breadcrumbItems.map((item, index) => {

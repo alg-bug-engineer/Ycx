@@ -54,7 +54,7 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
       .then(async () => {
         setToast({
           type: "success",
-          title: "Success!",
+          title: "成功！",
           message: "Work items have been transferred successfully",
         });
         await getCycleDetails(payload.new_cycle_id);
@@ -62,7 +62,7 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
       .catch(() => {
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: "Unable to transfer work items. Please try again.",
         });
       });
@@ -77,7 +77,7 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
     await Promise.all(cyclesFetch).catch((error) => {
       setToast({
         type: "error",
-        title: "Error",
+        title: "错误",
         message: error.error || "Unable to fetch cycle details",
       });
     });
@@ -109,7 +109,7 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
         <DialogMain>
           <DialogHeader>
             <DialogHeading>
-              <DialogTitle>Transfer work items</DialogTitle>
+              <DialogTitle>转移工作项</DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <div className="flex items-center gap-2 border-b border-subtle pb-3">
@@ -163,7 +163,7 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
                   </div>
                 )
               ) : (
-                <p className="text-center text-secondary">Loading...</p>
+                <p className="text-center text-secondary">加载中…</p>
               )}
             </div>
           </DialogBody>

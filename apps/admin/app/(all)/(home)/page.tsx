@@ -45,6 +45,6 @@ function HomePage() {
 export default observer(HomePage);
 
 export const meta: Route.MetaFunction = () => [
-  { title: "Admin – Instance Setup & Sign-In" },
+  { title: "Ycx 管理后台" },
   { name: "description", content: "Configure your Ycx instance or sign in to the admin portal." },
 ];

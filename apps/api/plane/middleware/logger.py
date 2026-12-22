@@ -90,7 +90,7 @@ class APITokenLogMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        request_body = request.body
+        request_body = None if getattr(request, "wiki_upload", False) else request.body
         response = self.get_response(request)
         self.process_request(request, response, request_body)
         return response
@@ -157,7 +157,7 @@ class APITokenLogMiddleware:
                 "query_params": request.META.get("QUERY_STRING", ""),
                 "headers": self._redacted_headers(request),
                 "body": self._safe_decode_body(request_body) if request_body else None,
-                "response_body": self._safe_decode_body(response.content) if response.content else None,
+                "response_body": self._safe_decode_body(response.content) if not getattr(response,"streaming",False) and response.content else None,
                 "response_code": response.status_code,
                 "ip_address": get_client_ip(request=request),
                 "user_agent": request.META.get("HTTP_USER_AGENT", None),

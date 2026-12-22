@@ -100,7 +100,7 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
 
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: `${integration.title} integration could not be deleted. Please try again.`,
         });
       });
@@ -139,11 +139,7 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
 
       {workspaceIntegrations ? (
         isInstalled ? (
-          <Tooltip
-            label={!isUserAdmin ? "You don't have permission to perform this" : ""}
-            layout="stacked"
-            disabled={isUserAdmin || isMobile}
-          >
+          <Tooltip label={!isUserAdmin ? "你无权执行此操作" : ""} layout="stacked" disabled={isUserAdmin || isMobile}>
             <Button
               render={<button className={!isUserAdmin ? "hover:cursor-not-allowed" : ""} />}
               variant="danger"
@@ -155,15 +151,11 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
               }}
               disabled={!isUserAdmin}
               loading={deletingIntegration}
-              label={deletingIntegration ? "Uninstalling..." : "Uninstall"}
+              label={deletingIntegration ? "卸载中..." : "卸载"}
             />
           </Tooltip>
         ) : (
-          <Tooltip
-            label={!isUserAdmin ? "You don't have permission to perform this" : ""}
-            layout="stacked"
-            disabled={isUserAdmin || isMobile}
-          >
+          <Tooltip label={!isUserAdmin ? "你无权执行此操作" : ""} layout="stacked" disabled={isUserAdmin || isMobile}>
             <Button
               render={<button className={!isUserAdmin ? "hover:cursor-not-allowed" : ""} />}
               variant="primary"
@@ -174,7 +166,7 @@ export const SingleIntegrationCard = observer(function SingleIntegrationCard({ i
                 startAuth();
               }}
               loading={isInstalling}
-              label={isInstalling ? "Installing..." : "Install"}
+              label={isInstalling ? "Installing..." : "安装"}
             />
           </Tooltip>
         )

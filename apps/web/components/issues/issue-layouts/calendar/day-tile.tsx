@@ -93,7 +93,7 @@ export const CalendarDayTile = observer(function CalendarDayTile(props: Props) {
       if (diffInDays < 0) {
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: "Due date cannot be before the start date of the work item.",
         });
         return false;

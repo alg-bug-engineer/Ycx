@@ -1,5 +1,10 @@
 (plane_proxy) {
-	request_body {
+	@wiki_upload path /api/v1/workspaces/*/projects/*/pages/*/wiki-files/
+	request_body @wiki_upload {
+		max_size 101MiB
+	}
+	@regular not path /api/v1/workspaces/*/projects/*/pages/*/wiki-files/
+	request_body @regular {
 		max_size {$FILE_SIZE_LIMIT}
 	}
 

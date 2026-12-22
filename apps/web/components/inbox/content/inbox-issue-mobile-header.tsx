@@ -124,14 +124,14 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
             variant="secondary"
             size="md"
             icon={<Icon icon={ChevronUpOutline} />}
-            aria-label="Previous work item"
+            aria-label="上一个工作项"
             onClick={() => handleInboxIssueNavigation("prev")}
           />
           <IconButton
             variant="secondary"
             size="md"
             icon={<Icon icon={ChevronDownOutline} />}
-            aria-label="Next work item"
+            aria-label="下一个工作项"
             onClick={() => handleInboxIssueNavigation("next")}
           />
         </div>
@@ -155,23 +155,19 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
             />
             <MenuContent side="bottom" align="start">
               {isAcceptedOrDeclined && (
-                <MenuItem
-                  icon={<Icon icon={LinkOutline} />}
-                  label="Copy work item link"
-                  onClick={handleCopyIssueLink}
-                />
+                <MenuItem icon={<Icon icon={LinkOutline} />} label="复制工作项链接" onClick={handleCopyIssueLink} />
               )}
               {isAcceptedOrDeclined && (
                 <MenuItem
                   icon={<Icon icon={NewTabOutline} />}
-                  label="Open work item"
+                  label="打开工作项"
                   onClick={() => router.push(workItemLink)}
                 />
               )}
               {canMarkAsAccepted && !isAcceptedOrDeclined && (
                 <MenuItem
                   icon={<Icon icon={ClockOutline} />}
-                  label={inboxIssue?.snoozed_till && numberOfDaysLeft && numberOfDaysLeft > 0 ? "Un-snooze" : "Snooze"}
+                  label={inboxIssue?.snoozed_till && numberOfDaysLeft && numberOfDaysLeft > 0 ? "Un-snooze" : "暂停"}
                   onClick={() =>
                     handleActionWithPermission(
                       isProjectAdmin,
@@ -184,7 +180,7 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
               {canMarkAsDuplicate && !isAcceptedOrDeclined && (
                 <MenuItem
                   icon={<Icon icon={DuplicateOfOutline} />}
-                  label="Mark as duplicate"
+                  label="标记为重复"
                   onClick={() =>
                     handleActionWithPermission(
                       isProjectAdmin,
@@ -198,7 +194,7 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
                 // Propel menu rows are neutral/accent/danger only, so the accept/decline tint lives on the glyph.
                 <MenuItem
                   icon={<Icon icon={<TickCircleFilled className="text-success-secondary" />} />}
-                  label="Accept"
+                  label="接受"
                   onClick={() =>
                     handleActionWithPermission(
                       isProjectAdmin,
@@ -211,7 +207,7 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
               {canMarkAsDeclined && (
                 <MenuItem
                   icon={<Icon icon={<CloseCircleFilled className="text-danger-secondary" />} />}
-                  label="Decline"
+                  label="拒绝"
                   onClick={() =>
                     handleActionWithPermission(
                       isProjectAdmin,
@@ -225,7 +221,7 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
                 <MenuItem
                   variant="danger"
                   icon={<Icon icon={DeleteOutline} />}
-                  label="Delete"
+                  label="删除"
                   onClick={() => setDeleteIssueModal(true)}
                 />
               )}

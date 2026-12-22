@@ -27,6 +27,6 @@ export const FilterState = observer(function FilterState(props: Props) {
   }));
 
   return (
-    <FilterSubmenu label="State" options={options} appliedFilters={appliedFilters} onToggle={handleUpdate} searchable />
+    <FilterSubmenu label="状态" options={options} appliedFilters={appliedFilters} onToggle={handleUpdate} searchable />
   );
 });

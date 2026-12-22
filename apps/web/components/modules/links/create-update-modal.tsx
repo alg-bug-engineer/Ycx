@@ -63,14 +63,14 @@ export function CreateUpdateModuleLinkModal(props: Props) {
         await createLink(payload);
         setToast({
           type: "success",
-          title: "Success!",
+          title: "成功！",
           message: "Module link created successfully.",
         });
       } else {
         await updateLink(payload, data.id);
         setToast({
           type: "success",
-          title: "Success!",
+          title: "成功！",
           message: "Module link updated successfully.",
         });
       }
@@ -78,7 +78,7 @@ export function CreateUpdateModuleLinkModal(props: Props) {
     } catch (error: any) {
       setToast({
         type: "error",
-        title: "Error!",
+        title: "错误！",
         message: error?.data?.error ?? "Some error occurred. Please try again.",
       });
     }
@@ -103,7 +103,7 @@ export function CreateUpdateModuleLinkModal(props: Props) {
           <DialogMain>
             <DialogHeader>
               <DialogHeading>
-                <DialogTitle>{data ? "Update" : "Add"} link</DialogTitle>
+                <DialogTitle>{data ? "Update" : "Add"} 链接</DialogTitle>
               </DialogHeading>
             </DialogHeader>
             <DialogBody tabIndex={0}>
@@ -138,13 +138,13 @@ export function CreateUpdateModuleLinkModal(props: Props) {
                       type="text"
                       size="lg"
                       orientation="vertical"
-                      label="Display title"
-                      description="Optional"
+                      label="显示标题"
+                      description="可选"
                       value={value}
                       onChange={onChange}
                       ref={ref}
                       error={errors.title?.message}
-                      placeholder="What you'd like to see this link as"
+                      placeholder="您希望如何显示此链接"
                     />
                   )}
                 />
@@ -152,16 +152,14 @@ export function CreateUpdateModuleLinkModal(props: Props) {
             </DialogBody>
           </DialogMain>
           <DialogActions>
-            <Button variant="secondary" size="md" stretch="auto" onClick={onClose} label="Cancel" />
+            <Button variant="secondary" size="md" stretch="auto" onClick={onClose} label="取消" />
             <Button
               variant="primary"
               size="md"
               stretch="auto"
               type="submit"
               loading={isSubmitting}
-              label={
-                data ? (isSubmitting ? "Updating link" : "Update link") : isSubmitting ? "Adding link" : "Add link"
-              }
+              label={data ? (isSubmitting ? "Updating link" : "更新链接") : isSubmitting ? "Adding link" : "添加链接"}
             />
           </DialogActions>
         </form>

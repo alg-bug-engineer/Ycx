@@ -24,7 +24,7 @@ export const StartOfWeekPreference = observer(function StartOfWeekPreference(pro
   const handleStartOfWeekChange = async (val: EStartOfTheWeek) => {
     try {
       await updateUserProfile({ start_of_the_week: val });
-      setToast({ type: "success", title: "Success", message: "First day of the week updated successfully" });
+      setToast({ type: "success", title: "成功", message: "First day of the week updated successfully" });
     } catch (_error) {
       setToast({ type: "error", title: "Update failed", message: "Please try again later." });
     }

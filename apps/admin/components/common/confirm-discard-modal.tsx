@@ -37,7 +37,7 @@ export function ConfirmDiscardModal(props: Props) {
       isSubmitting={false}
       variant="primary"
       hideIcon
-      title="You have unsaved changes"
+      title="有尚未保存的更改"
       content="Changes you made will be lost if you go back. Do you wish to go back?"
       primaryButtonText={{ default: "Go back" }}
       secondaryButtonText="Keep editing"

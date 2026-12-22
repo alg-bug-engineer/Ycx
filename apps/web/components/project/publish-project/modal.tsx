@@ -59,7 +59,7 @@ type TViewOption = {
 };
 
 const VIEW_OPTIONS: TViewOption[] = [
-  { key: "list", label: "List" },
+  { key: "list", label: "列表" },
   { key: "kanban", label: "Kanban" },
 ];
 
@@ -116,7 +116,7 @@ export const PublishProjectModal = observer(function PublishProjectModal(props: 
     await updatePublishSettings(workspaceSlug.toString(), projectId, payload.id, payload).then((res) => {
       setToast({
         type: "success",
-        title: "Success!",
+        title: "成功！",
         message: "Publish settings updated successfully!",
       });
 
@@ -134,7 +134,7 @@ export const PublishProjectModal = observer(function PublishProjectModal(props: 
       .catch(() =>
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: "Something went wrong while unpublishing the project.",
         })
       )
@@ -152,7 +152,7 @@ export const PublishProjectModal = observer(function PublishProjectModal(props: 
     if (!selectedLayouts || selectedLayouts.length === 0) {
       setToast({
         type: "error",
-        title: "Error!",
+        title: "错误！",
         message: "Please select at least one view layout to publish the project.",
       });
       return;
@@ -207,7 +207,7 @@ export const PublishProjectModal = observer(function PublishProjectModal(props: 
             <DialogHeader>
               <div className="flex items-center justify-between gap-2">
                 <DialogHeading>
-                  <DialogTitle>Publish project</DialogTitle>
+                  <DialogTitle>发布项目</DialogTitle>
                 </DialogHeading>
                 {isProjectPublished && (
                   <Button
@@ -247,7 +247,7 @@ export const PublishProjectModal = observer(function PublishProjectModal(props: 
                         <div className="flex flex-shrink-0 items-center gap-1">
                           <a
                             href={publishLink}
-                            aria-label="Open in new tab"
+                            aria-label="在新标签页中打开"
                             className="grid size-8 place-items-center rounded-sm bg-layer-3 hover:bg-layer-3-hover"
                             target="_blank"
                             rel="noopener noreferrer"
@@ -259,7 +259,7 @@ export const PublishProjectModal = observer(function PublishProjectModal(props: 
                             className="h-8 rounded-sm bg-layer-3 px-3 py-2 text-caption-sm-medium hover:bg-layer-3-hover"
                             onClick={() => void handleCopyLink()}
                           >
-                            Copy link
+                            复制链接
                           </button>
                         </div>
                       </div>
@@ -274,7 +274,7 @@ export const PublishProjectModal = observer(function PublishProjectModal(props: 
                   )}
                   <div className="space-y-4">
                     <div className="relative flex items-center justify-between gap-2">
-                      <div className="text-body-xs-regular">Views</div>
+                      <div className="text-body-xs-regular">视图</div>
                       <Controller
                         control={control}
                         name="view_props"
@@ -313,32 +313,32 @@ export const PublishProjectModal = observer(function PublishProjectModal(props: 
                       />
                     </div>
                     <div className="relative flex items-center justify-between gap-2">
-                      <div className="text-body-xs-regular">Allow comments</div>
+                      <div className="text-body-xs-regular">允许评论</div>
                       <Controller
                         control={control}
                         name="is_comments_enabled"
                         render={({ field: { onChange, value } }) => (
-                          <Switch size="sm" checked={!!value} onCheckedChange={onChange} aria-label="Allow comments" />
+                          <Switch size="sm" checked={!!value} onCheckedChange={onChange} aria-label="允许评论" />
                         )}
                       />
                     </div>
                     <div className="relative flex items-center justify-between gap-2">
-                      <div className="text-body-xs-regular">Allow reactions</div>
+                      <div className="text-body-xs-regular">允许表情回应</div>
                       <Controller
                         control={control}
                         name="is_reactions_enabled"
                         render={({ field: { onChange, value } }) => (
-                          <Switch size="sm" checked={!!value} onCheckedChange={onChange} aria-label="Allow reactions" />
+                          <Switch size="sm" checked={!!value} onCheckedChange={onChange} aria-label="允许表情回应" />
                         )}
                       />
                     </div>
                     <div className="relative flex items-center justify-between gap-2">
-                      <div className="text-body-xs-regular">Allow voting</div>
+                      <div className="text-body-xs-regular">允许投票</div>
                       <Controller
                         control={control}
                         name="is_votes_enabled"
                         render={({ field: { onChange, value } }) => (
-                          <Switch size="sm" checked={!!value} onCheckedChange={onChange} aria-label="Allow voting" />
+                          <Switch size="sm" checked={!!value} onCheckedChange={onChange} aria-label="允许投票" />
                         )}
                       />
                     </div>
@@ -358,7 +358,7 @@ export const PublishProjectModal = observer(function PublishProjectModal(props: 
             </DialogInfo>
             {!fetchSettingsLoader && (
               <div className="relative flex items-center gap-2">
-                <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={handleClose} />
+                <Button variant="secondary" size="md" stretch="auto" label="取消" onClick={handleClose} />
                 {isProjectPublished ? (
                   isDirty && (
                     <Button
@@ -366,7 +366,7 @@ export const PublishProjectModal = observer(function PublishProjectModal(props: 
                       size="md"
                       stretch="auto"
                       type="submit"
-                      label={isSubmitting ? "Updating" : "Update settings"}
+                      label={isSubmitting ? "更新中" : "Update settings"}
                       loading={isSubmitting}
                     />
                   )
@@ -376,7 +376,7 @@ export const PublishProjectModal = observer(function PublishProjectModal(props: 
                     size="md"
                     stretch="auto"
                     type="submit"
-                    label={isSubmitting ? "Publishing" : "Publish"}
+                    label={isSubmitting ? "Publishing" : "发布"}
                     loading={isSubmitting}
                   />
                 )}

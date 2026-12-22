@@ -43,7 +43,7 @@ export const DURATION_FILTER_OPTIONS: {
   },
   {
     key: EDurationFilters.CUSTOM,
-    label: "Custom",
+    label: "自定义",
   },
 ];
 
@@ -66,7 +66,7 @@ export const FILTERED_ISSUES_TABS_LIST: {
 }[] = [
   {
     key: "upcoming",
-    label: "Upcoming",
+    label: "即将发生",
   },
   {
     key: "overdue",
@@ -85,7 +85,7 @@ export const UNFILTERED_ISSUES_TABS_LIST: {
 }[] = [
   {
     key: "pending",
-    label: "Pending",
+    label: "待处理",
   },
   {
     key: "completed",

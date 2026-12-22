@@ -59,7 +59,7 @@ export const PageEditorHeaderRoot = observer(function PageEditorHeaderRoot(props
                   )}
                 >
                   <ReactionOutline className="size-4 flex-shrink-0" />
-                  Icon
+                  图标
                 </button>
               }
               onChange={updatePageLogo}

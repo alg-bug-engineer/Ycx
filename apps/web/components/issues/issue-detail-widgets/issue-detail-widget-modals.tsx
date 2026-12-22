@@ -111,8 +111,8 @@ export const IssueDetailWidgetModals = observer(function IssueDetailWidgetModals
     if (data.length === 0) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Please select at least one work item.",
+        title: "错误！",
+        message: "请至少选择一个工作项",
       });
       return;
     }

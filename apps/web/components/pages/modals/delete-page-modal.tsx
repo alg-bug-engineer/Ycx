@@ -52,7 +52,7 @@ export const DeletePageModal = observer(function DeletePageModal(props: TConfirm
       handleClose();
       setToast({
         type: "success",
-        title: "Success!",
+        title: "成功！",
         message: "Page deleted successfully.",
       });
 
@@ -62,7 +62,7 @@ export const DeletePageModal = observer(function DeletePageModal(props: TConfirm
     } catch {
       setToast({
         type: "error",
-        title: "Error!",
+        title: "错误！",
         message: "Page could not be deleted. Please try again.",
       });
     } finally {

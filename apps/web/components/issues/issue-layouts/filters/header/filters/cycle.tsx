@@ -46,6 +46,6 @@ export const FilterCycle = observer(function FilterCycle(props: Props) {
   });
 
   return (
-    <FilterSubmenu label="Cycle" options={options} appliedFilters={appliedFilters} onToggle={handleUpdate} searchable />
+    <FilterSubmenu label="周期" options={options} appliedFilters={appliedFilters} onToggle={handleUpdate} searchable />
   );
 });

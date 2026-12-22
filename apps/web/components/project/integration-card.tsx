@@ -68,7 +68,7 @@ export function IntegrationCard({ integration }: Props) {
 
         setToast({
           type: "success",
-          title: "Success!",
+          title: "成功！",
           message: `${login}/${name} repository synced with the project successfully.`,
         });
       })
@@ -76,7 +76,7 @@ export function IntegrationCard({ integration }: Props) {
         console.error(err);
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: "Repository could not be synced with the project. Please try again.",
         });
       });

@@ -57,7 +57,7 @@ export const ModulesSidebarBlock = observer(function ModulesSidebarBlock(props: 
           </div>
           {duration !== undefined && (
             <div className="flex-shrink-0 text-body-xs-regular text-secondary">
-              {duration} day{duration > 1 ? "s" : ""}
+              {duration} 天{duration > 1 ? "s" : ""}
             </div>
           )}
         </div>

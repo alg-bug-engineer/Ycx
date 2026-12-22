@@ -143,7 +143,7 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
           setToast({
             message: error?.error ?? "The image could not be uploaded",
             type: "error",
-            title: "Image not uploaded",
+            title: "图片未上传",
           });
         });
     } else {
@@ -164,7 +164,7 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
           setToast({
             message: error?.error ?? "The image could not be uploaded",
             type: "error",
-            title: "Image not uploaded",
+            title: "图片未上传",
           });
         });
     }
@@ -242,7 +242,7 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                               variant="primary"
                               size="lg"
                               stretch="auto"
-                              label="Search"
+                              label="搜索"
                               onClick={() => setSearchParams(formData.search)}
                             />
                           </div>
@@ -322,7 +322,7 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                           }`}
                         >
                           <div className="absolute top-0 right-1 z-40">
-                            <Button type="button" variant="tertiary" size="xs" stretch="auto" label="Edit" />
+                            <Button type="button" variant="tertiary" size="xs" stretch="auto" label="编辑" />
                           </div>
                           {image !== null || (value && value !== "") ? (
                             <>
@@ -353,14 +353,14 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
 
                       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
                         <p className="min-w-0 truncate text-body-xs-regular text-secondary">
-                          File formats supported- .jpeg, .jpg, .png, .webp
+                          支持的文件格式为 .jpeg、.jpg、.png、.webp
                         </p>
                         <div className="flex flex-shrink-0 items-center gap-2">
                           <Button
                             variant="secondary"
                             size="md"
                             stretch="auto"
-                            label="Cancel"
+                            label="取消"
                             onClick={() => {
                               setIsOpen(false);
                               setImage(null);
@@ -370,7 +370,7 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                             variant="primary"
                             size="md"
                             stretch="auto"
-                            label={isImageUploading ? "Uploading" : "Upload & Save"}
+                            label={isImageUploading ? "上传中" : "上传并保存"}
                             onClick={handleSubmit}
                             disabled={!image}
                             loading={isImageUploading}

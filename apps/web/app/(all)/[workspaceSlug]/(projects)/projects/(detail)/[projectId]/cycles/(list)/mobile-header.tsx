@@ -25,17 +25,17 @@ const CYCLE_VIEW_LAYOUTS: {
   {
     key: "list",
     icon: ListOutline,
-    title: "List layout",
+    title: "列表布局",
   },
   {
     key: "board",
     icon: GridOutline,
-    title: "Gallery layout",
+    title: "画廊布局",
   },
   {
     key: "gantt",
     icon: TimelineOutline,
-    title: "Timeline layout",
+    title: "时间线布局",
   },
 ];
 
@@ -57,7 +57,7 @@ export const CyclesListMobileHeader = observer(function CyclesListMobileHeader()
           >
             <span className="flex items-center gap-2">
               <ListOutline className="h-4 w-4" />
-              <span className="flex flex-grow justify-center text-body-xs-regular text-secondary">Layout</span>
+              <span className="flex flex-grow justify-center text-body-xs-regular text-secondary">布局</span>
             </span>
           </MenuTrigger>
         </div>

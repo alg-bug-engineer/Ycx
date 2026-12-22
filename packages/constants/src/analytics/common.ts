@@ -128,19 +128,19 @@ export const ANALYTICS_X_AXIS_VALUES: { value: ChartXAxisProperty; label: string
   },
   {
     value: ChartXAxisProperty.STATE_GROUPS,
-    label: "State group",
+    label: "状态组",
   },
   {
     value: ChartXAxisProperty.PRIORITY,
-    label: "Priority",
+    label: "优先级",
   },
   {
     value: ChartXAxisProperty.LABELS,
-    label: "Label",
+    label: "标签",
   },
   {
     value: ChartXAxisProperty.ASSIGNEES,
-    label: "Assignee",
+    label: "负责人",
   },
   {
     value: ChartXAxisProperty.ESTIMATE_POINTS,
@@ -148,11 +148,11 @@ export const ANALYTICS_X_AXIS_VALUES: { value: ChartXAxisProperty; label: string
   },
   {
     value: ChartXAxisProperty.CYCLES,
-    label: "Cycle",
+    label: "周期",
   },
   {
     value: ChartXAxisProperty.MODULES,
-    label: "Module",
+    label: "模块",
   },
   {
     value: ChartXAxisProperty.COMPLETED_AT,
@@ -160,30 +160,30 @@ export const ANALYTICS_X_AXIS_VALUES: { value: ChartXAxisProperty; label: string
   },
   {
     value: ChartXAxisProperty.TARGET_DATE,
-    label: "Due date",
+    label: "截止日期",
   },
   {
     value: ChartXAxisProperty.START_DATE,
-    label: "Start date",
+    label: "开始日期",
   },
   {
     value: ChartXAxisProperty.CREATED_AT,
-    label: "Created date",
+    label: "创建日期",
   },
 ];
 
 export const ANALYTICS_Y_AXIS_VALUES: { value: ChartYAxisMetric; label: string }[] = [
   {
     value: ChartYAxisMetric.WORK_ITEM_COUNT,
-    label: "Work item",
+    label: "工作项",
   },
   {
     value: ChartYAxisMetric.ESTIMATE_POINT_COUNT,
-    label: "Estimate",
+    label: "估算",
   },
   {
     value: ChartYAxisMetric.EPIC_WORK_ITEM_COUNT,
-    label: "Epic",
+    label: "史诗",
   },
 ];
 

@@ -81,7 +81,7 @@ export const DescriptionVersionsModal = observer(function DescriptionVersionsMod
     setToast({
       type: "success",
       title: t("toast.success"),
-      message: "Markdown copied to clipboard.",
+      message: "已复制到剪贴板",
     });
   }, [t]);
 

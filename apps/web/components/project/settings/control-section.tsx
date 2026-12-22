@@ -59,7 +59,7 @@ export const GeneralProjectSettingsControlSection = observer(function GeneralPro
         <SettingsBoxedControlItem
           className="rounded-b-none border-0 border-b"
           title={t("archive")}
-          description="Archiving a project will unlist your project from your side navigation although you will still be able to access it from your projects page. You can restore the project or delete it whenever you want."
+          description="归档项目将从您的侧边导航中取消列出您的项目，但您仍然可以从项目页面访问它。您可以随时恢复或删除项目。"
           control={
             <Button
               variant="secondary"
@@ -74,7 +74,7 @@ export const GeneralProjectSettingsControlSection = observer(function GeneralPro
         <SettingsBoxedControlItem
           className="rounded-t-none border-0"
           title={t("delete")}
-          description="When deleting a project, all of the data and resources within that project will be permanently removed and cannot be recovered."
+          description="删除项目时，该项目内的所有数据和资源将被永久删除且无法恢复。"
           control={
             <Button
               variant="danger-outline"

@@ -20,8 +20,8 @@ function GeneralPage() {
   return (
     <PageWrapper
       header={{
-        title: "General settings",
-        description: "Change the name of your instance and instance admin e-mail addresses.",
+        title: "常规设置",
+        description: "修改实例名称和管理员邮箱。",
       }}
     >
       {instance && instanceAdmins && <GeneralConfigurationForm instance={instance} instanceAdmins={instanceAdmins} />}
@@ -29,6 +29,6 @@ function GeneralPage() {
   );
 }
 
-export const meta: Route.MetaFunction = () => [{ title: "General Settings - God Mode" }];
+export const meta: Route.MetaFunction = () => [{ title: "常规设置" }];
 
 export default observer(GeneralPage);

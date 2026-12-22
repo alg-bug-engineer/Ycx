@@ -82,8 +82,8 @@ export const ConfirmWorkspaceMemberRemove = observer(function ConfirmWorkspaceMe
       content={
         <>
           {/* TODO: Add translation here */}
-          Are you sure you want to remove member- <span className="font-bold">{userDetails?.display_name}</span>? They
-          will no longer have access to this workspace. This action cannot be undone.
+          确定要移除成员 <span className="font-bold">{userDetails?.display_name}</span>? They will no longer have access
+          to this workspace. This action cannot be undone.
         </>
       }
       primaryButtonText={{ loading: t("removing"), default: t("remove") }}

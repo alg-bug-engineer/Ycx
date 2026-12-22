@@ -90,7 +90,7 @@ export const PaidPlanUpgradeModal = observer(function PaidPlanUpgradeModal(props
                         target="_blank"
                         rel="noreferrer"
                       >
-                        See full features list
+                        查看全部功能
                       </a>
                     </p>
                   }
@@ -112,7 +112,7 @@ export const PaidPlanUpgradeModal = observer(function PaidPlanUpgradeModal(props
                         target="_blank"
                         rel="noreferrer"
                       >
-                        See full features list
+                        查看全部功能
                       </a>
                     </p>
                   }
@@ -134,7 +134,7 @@ export const PaidPlanUpgradeModal = observer(function PaidPlanUpgradeModal(props
                         target="_blank"
                         rel="noreferrer"
                       >
-                        See full features list
+                        查看全部功能
                       </a>
                     </p>
                   }

@@ -103,8 +103,8 @@ export const BulkDeleteIssuesModal = observer(function BulkDeleteIssuesModal(pro
     if (!data.delete_issue_ids || data.delete_issue_ids.length === 0) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Please select at least one work item.",
+        title: "错误！",
+        message: "请至少选择一个工作项",
       });
       return;
     }
@@ -115,7 +115,7 @@ export const BulkDeleteIssuesModal = observer(function BulkDeleteIssuesModal(pro
       .then(() => {
         setToast({
           type: "success",
-          title: "Success!",
+          title: "成功！",
           message: "Work items deleted successfully!",
         });
         handleClose();
@@ -123,8 +123,8 @@ export const BulkDeleteIssuesModal = observer(function BulkDeleteIssuesModal(pro
       .catch(() =>
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Something went wrong. Please try again.",
+          title: "错误！",
+          message: "操作失败，请重试。",
         })
       );
   };
@@ -206,7 +206,7 @@ export const BulkDeleteIssuesModal = observer(function BulkDeleteIssuesModal(pro
           </Combobox>
           {issues.length > 0 && (
             <DialogActions>
-              <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={handleClose} />
+              <Button variant="secondary" size="md" stretch="auto" label="取消" onClick={handleClose} />
               <Button
                 variant="danger"
                 size="md"

@@ -47,8 +47,8 @@ export const GeneralConfigurationForm = observer(function GeneralConfigurationFo
       reset(formData);
       setToast({
         type: "success",
-        title: "Success",
-        message: "Settings updated successfully",
+        title: "成功",
+        message: "设置已更新",
       });
     } catch (err) {
       console.error(err);
@@ -58,15 +58,15 @@ export const GeneralConfigurationForm = observer(function GeneralConfigurationFo
   return (
     <div className="space-y-8">
       <div className="space-y-4">
-        <div className="text-body-md-medium text-primary">Instance details</div>
+        <div className="text-body-md-medium text-primary">实例详情</div>
         <div className="grid-col grid w-full grid-cols-1 items-center justify-between gap-8 md:grid-cols-2 lg:grid-cols-3">
           <ControllerInput
             key="instance_name"
             name="instance_name"
             control={control}
             type="text"
-            label="Name of instance"
-            placeholder="Instance name"
+            label="实例名称"
+            placeholder="实例名称"
             error={Boolean(errors.instance_name)}
             required
           />
@@ -77,9 +77,9 @@ export const GeneralConfigurationForm = observer(function GeneralConfigurationFo
             type="email"
             size="lg"
             orientation="vertical"
-            label="Email"
+            label="邮箱"
             value={instanceAdmins[0]?.user_detail?.email ?? ""}
-            placeholder="Admin email"
+            placeholder="管理员邮箱"
             autoComplete="on"
             disabled
           />
@@ -90,7 +90,7 @@ export const GeneralConfigurationForm = observer(function GeneralConfigurationFo
             type="text"
             size="lg"
             orientation="vertical"
-            label="Instance ID"
+            label="实例编号"
             value={instance.instance_id}
             disabled
           />
@@ -107,7 +107,7 @@ export const GeneralConfigurationForm = observer(function GeneralConfigurationFo
           }}
           loading={isSubmitting}
           disabled={!isDirty}
-          label={isSubmitting ? "Saving" : "Save changes"}
+          label={isSubmitting ? "保存中" : "保存更改"}
         />
       </div>
     </div>

@@ -52,14 +52,14 @@ export const ModuleEmptyState = observer(function ModuleEmptyState() {
       .then(() =>
         setToast({
           type: "success",
-          title: "Success!",
+          title: "成功！",
           message: "Work items added to the module successfully.",
         })
       )
       .catch(() =>
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: "Selected work items could not be added to the module. Please try again.",
         })
       );
@@ -83,7 +83,7 @@ export const ModuleEmptyState = observer(function ModuleEmptyState() {
             description={t("common_empty_state.search.description")}
             actions={[
               {
-                label: "Clear filters",
+                label: "清除过滤器",
                 onClick: moduleWorkItemFilter?.clearFilters,
                 disabled: !canPerformEmptyStateActions || !moduleWorkItemFilter,
                 variant: "secondary",

@@ -77,8 +77,10 @@ class WorkspaceInvitationsViewset(BaseViewSet):
             validate_email(email)
         except ValidationError:
             return Response({"error": "请填写有效的企业邮箱。"}, status=400)
-        if not isinstance(password, str) or not 12 <= len(password) <= 128 or not is_password_strong(password):
-            return Response({"error": "请使用 12 至 128 位、不易猜测的初始密码。"}, status=400)
+        if not isinstance(password, str) or not 8 <= len(password) <= 128:
+            return Response({"error": "初始密码长度应为 8 至 128 个字符。"}, status=400)
+        if not is_password_strong(password, minimum_score=2):
+            return Response({"error": "密码过于简单，请组合使用随机字母、数字和符号。"}, status=400)
 
         workspace = Workspace.objects.get(slug=slug)
         conflict = {"error": "邮箱已注册，请通过普通邀请添加成员。已有密码不会更改。"}

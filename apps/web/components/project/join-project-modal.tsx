@@ -80,7 +80,7 @@ export function JoinProjectModal(props: TJoinProjectModalProps) {
           </DialogBody>
         </DialogMain>
         <DialogActions>
-          <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={handleClose} />
+          <Button variant="secondary" size="md" stretch="auto" label="取消" onClick={handleClose} />
           <Button
             variant="primary"
             size="md"

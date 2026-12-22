@@ -40,7 +40,7 @@ export function DeactivateAccountModal(props: Props) {
       .then(() => {
         setToast({
           type: "success",
-          title: "Success!",
+          title: "成功！",
           message: "Account deactivated successfully.",
         });
         signOut();
@@ -51,7 +51,7 @@ export function DeactivateAccountModal(props: Props) {
       .catch((err: any) => {
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: err?.error,
         });
       })

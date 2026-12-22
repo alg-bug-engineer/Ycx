@@ -110,7 +110,7 @@ export const WorkspaceDraftIssuesRoot = observer(function WorkspaceDraftIssuesRo
               )}
               onClick={handleNextIssues}
             >
-              Load More &darr;
+              加载更多 ↓
             </button>
           )}
         </Fragment>

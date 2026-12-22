@@ -95,7 +95,7 @@ export function GptAssistantPopover(props: Props) {
 
     setToast({
       type: "error",
-      title: "Error!",
+      title: "错误！",
       message: errorMessage,
     });
 
@@ -121,7 +121,7 @@ export function GptAssistantPopover(props: Props) {
   const handleInvalidTask = () => {
     setToast({
       type: "error",
-      title: "Error!",
+      title: "错误！",
       message: "Please enter some task to get AI assistance.",
     });
   };
@@ -282,12 +282,12 @@ export function GptAssistantPopover(props: Props) {
                 <>
                   <div className="flex items-center justify-center gap-2 text-body-xs-regular text-tertiary">
                     <WarningCircleOutline className="h-4 w-4" />
-                    <p>By using this feature, you consent to sharing the message with a 3rd party service. </p>
+                    <p>使用此功能即表示你同意将消息分享给第三方服务。 </p>
                   </div>
                 </>
               )}
               <div className="flex items-center gap-2">
-                <Button variant="secondary" size="sm" stretch="auto" label="Close" onClick={onClose} />
+                <Button variant="secondary" size="sm" stretch="auto" label="关闭" onClick={onClose} />
                 <Button
                   variant="primary"
                   size="sm"

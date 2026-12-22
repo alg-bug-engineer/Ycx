@@ -30,7 +30,7 @@ export const NotAuthorizedView = observer(function NotAuthorizedView(props: Prop
         align="center"
         assetKey="no-access"
         assetClassName="size-40"
-        title="Oops! You are not authorized to view this page"
+        title="你没有权限查看此页面"
         customButton={actionButton}
       />
     </DefaultLayout>

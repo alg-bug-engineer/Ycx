@@ -169,7 +169,7 @@ export const InboxSidebar = observer(function InboxSidebar(props: IInboxSidebarP
                   <EmptyStateCompact
                     assetKey="intake"
                     title="No request closed yet"
-                    description="All the work items whether accepted or declined can be found here."
+                    description="所有已接受或已拒绝的工作项都可以在这里找到。"
                     assetClassName="size-20"
                     className="px-10"
                   />

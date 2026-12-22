@@ -32,13 +32,13 @@ export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
       try {
         await updateCurrentUser({ user_timezone: value });
         setToast({
-          title: "Success!",
+          title: "成功！",
           message: "Timezone updated successfully",
           type: "success",
         });
       } catch (_error) {
         setToast({
-          title: "Error!",
+          title: "错误！",
           message: "Failed to update timezone",
           type: "error",
         });
@@ -49,13 +49,13 @@ export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
       try {
         await updateUserProfile({ language: value });
         setToast({
-          title: "Success!",
+          title: "成功！",
           message: "Language updated successfully",
           type: "success",
         });
       } catch (_error) {
         setToast({
-          title: "Error!",
+          title: "错误！",
           message: "Failed to update language",
           type: "error",
         });

@@ -37,7 +37,7 @@ export const StateCreate = observer(function StateCreate(props: TStateCreate) {
 
       setToast({
         type: "success",
-        title: "Success!",
+        title: "成功！",
         message: "State created successfully.",
       });
       handleClose();
@@ -47,14 +47,14 @@ export const StateCreate = observer(function StateCreate(props: TStateCreate) {
       if (errorStatus?.status === 400) {
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: "State with that name already exists. Please try again with another name.",
         });
         return { status: "already_exists" };
       } else {
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: errorStatus.data.error ?? "State could not be created. Please try again.",
         });
         return { status: "error" };

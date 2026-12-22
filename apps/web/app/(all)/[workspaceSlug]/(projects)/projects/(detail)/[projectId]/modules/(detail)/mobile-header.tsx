@@ -86,7 +86,7 @@ export const ModuleIssuesMobileHeader = observer(function ModuleIssuesMobileHead
               <button type="button" className="flex flex-grow justify-center text-body-xs-regular text-secondary" />
             }
           >
-            Layout
+            布局
           </MenuTrigger>
           <MenuContent side="bottom" align="start">
             {SUPPORTED_LAYOUTS.map((layout, index) => (
@@ -103,11 +103,11 @@ export const ModuleIssuesMobileHeader = observer(function ModuleIssuesMobileHead
         </Menu>
         <div className="flex flex-grow items-center justify-center border-l border-subtle text-body-xs-regular text-secondary">
           <FiltersDropdown
-            title="Display"
+            title="显示"
             placement="bottom-end"
             menuButton={
               <span className="flex items-center text-body-xs-regular text-secondary">
-                Display
+                显示
                 <ChevronDownOutline className="ml-2 h-4 w-4 text-secondary" />
               </span>
             }
@@ -131,7 +131,7 @@ export const ModuleIssuesMobileHeader = observer(function ModuleIssuesMobileHead
           onClick={() => setAnalyticsModal(true)}
           className="flex flex-grow items-center justify-center border-l border-subtle text-body-xs-regular text-secondary"
         >
-          Analytics
+          分析
         </button>
       </div>
     </div>

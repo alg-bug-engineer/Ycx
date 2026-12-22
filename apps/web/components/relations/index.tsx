@@ -21,21 +21,21 @@ export const ISSUE_RELATION_OPTIONS: Record<TIssueRelationTypes, TRelationObject
     i18n_label: "issue.relation.duplicate",
     className: "bg-layer-1 text-secondary",
     icon: (size) => <DuplicateOfOutline width={size} height={size} className="text-secondary" />,
-    placeholder: "None",
+    placeholder: "无",
   },
   blocked_by: {
     key: "blocked_by",
     i18n_label: "issue.relation.blocked_by",
     className: "bg-danger-subtle text-danger-primary",
     icon: (size) => <BlockingOutline width={size} height={size} className="text-secondary" />,
-    placeholder: "None",
+    placeholder: "无",
   },
   blocking: {
     key: "blocking",
     i18n_label: "issue.relation.blocking",
     className: "bg-yellow-500/20 text-yellow-700",
     icon: (size) => <CloseCircleOutline width={size} height={size} className="text-secondary" />,
-    placeholder: "None",
+    placeholder: "无",
   },
 };
 

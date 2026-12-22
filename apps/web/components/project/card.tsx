@@ -116,7 +116,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
     setPromiseToast(addToFavoritePromise, {
       loading: "Adding project to favorites...",
       success: {
-        title: "Success!",
+        title: "成功！",
         message: () => "Project added to favorites.",
         // propel: the callback exists for its side effect; a toast action is data, and there is
         // none here, so it returns an empty list rather than an empty fragment.
@@ -126,7 +126,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
         },
       },
       error: {
-        title: "Error!",
+        title: "错误！",
         message: () => "Couldn't add the project to favorites. Please try again.",
       },
     });
@@ -139,11 +139,11 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
     setPromiseToast(removeFromFavoritePromise, {
       loading: "Removing project from favorites...",
       success: {
-        title: "Success!",
+        title: "成功！",
         message: () => "Project removed from favorites.",
       },
       error: {
-        title: "Error!",
+        title: "错误！",
         message: () => "Couldn't remove the project from favorites. Please try again.",
       },
     });
@@ -154,8 +154,8 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
     copyUrlToClipboard(projectLink).then(() =>
       setToast({
         type: "info",
-        title: "Link Copied!",
-        message: "Project link copied to clipboard.",
+        title: "链接已复制",
+        message: "项目链接已复制到剪贴板",
       })
     );
   const handleOpenInNewTab = () => window.open(`/${projectLink}`, "_blank");

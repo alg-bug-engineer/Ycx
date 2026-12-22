@@ -94,7 +94,7 @@ function WorkspaceInvitationPage() {
               title={`You have been invited to ${invitationDetail.workspace.name}`}
               description="Join the workspace to collaborate on projects and track work with your team."
               actions={[
-                { label: "Accept", variant: "primary", onClick: handleAccept },
+                { label: "接受", variant: "primary", onClick: handleAccept },
                 { label: "Ignore", variant: "secondary", onClick: handleReject },
               ]}
             />
@@ -111,7 +111,7 @@ function WorkspaceInvitationPage() {
                   variant="primary"
                   size="lg"
                   stretch="auto"
-                  label="Continue to home"
+                  label="返回首页"
                   nativeButton={false}
                   render={<Link href="/" />}
                 />
@@ -128,7 +128,7 @@ function WorkspaceInvitationPage() {
                   variant="primary"
                   size="lg"
                   stretch="auto"
-                  label={!currentUser ? "Sign in to continue" : "Continue to home"}
+                  label={!currentUser ? "Sign in to continue" : "返回首页"}
                   nativeButton={false}
                   render={<Link href="/" />}
                 />

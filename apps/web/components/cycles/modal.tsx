@@ -62,14 +62,14 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
 
         setToast({
           type: "success",
-          title: "Success!",
+          title: "成功！",
           message: "Cycle created successfully.",
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: err?.detail ?? "Error in creating cycle. Please try again.",
         });
       });
@@ -83,14 +83,14 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
       .then((_res) => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Cycle updated successfully.",
+          title: "成功！",
+          message: "周期更新成功。",
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: err?.detail ?? "Error in updating cycle. Please try again.",
         });
       });
@@ -151,7 +151,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
     } else
       setToast({
         type: "error",
-        title: "Error!",
+        title: "错误！",
         message: "You already have a cycle on the given dates, if you want to create a draft cycle, remove the dates.",
       });
   };

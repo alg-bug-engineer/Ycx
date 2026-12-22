@@ -72,37 +72,37 @@ export const DAYS_LIST: {
 } = {
   1: {
     shortTitle: "Sun",
-    title: "Sunday",
+    title: "星期日",
     value: EStartOfTheWeek.SUNDAY,
   },
   2: {
     shortTitle: "Mon",
-    title: "Monday",
+    title: "星期一",
     value: EStartOfTheWeek.MONDAY,
   },
   3: {
     shortTitle: "Tue",
-    title: "Tuesday",
+    title: "星期二",
     value: EStartOfTheWeek.TUESDAY,
   },
   4: {
     shortTitle: "Wed",
-    title: "Wednesday",
+    title: "星期三",
     value: EStartOfTheWeek.WEDNESDAY,
   },
   5: {
     shortTitle: "Thu",
-    title: "Thursday",
+    title: "星期四",
     value: EStartOfTheWeek.THURSDAY,
   },
   6: {
     shortTitle: "Fri",
-    title: "Friday",
+    title: "星期五",
     value: EStartOfTheWeek.FRIDAY,
   },
   7: {
     shortTitle: "Sat",
-    title: "Saturday",
+    title: "星期六",
     value: EStartOfTheWeek.SATURDAY,
   },
 };

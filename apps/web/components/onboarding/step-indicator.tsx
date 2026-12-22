@@ -43,7 +43,7 @@ export function OnboardingStepIndicator({ currentStep, totalSteps }: OnboardingS
   return (
     <div className="flex flex-col justify-center">
       <div className="text-body-xs-medium text-tertiary">
-        {currentStep} of {totalSteps} steps
+        {currentStep} / {totalSteps} 步
       </div>
       <div className="mx-1 my-0.5 flex w-40 items-center justify-center lg:w-52">{renderIndicators()}</div>
     </div>

@@ -31,6 +31,7 @@ import { EPageStoreType, usePage, usePageStore } from "@/hooks/store";
 import { WorkspaceService } from "@/services/workspace.service";
 // services
 import { ProjectPageService, ProjectPageVersionService } from "@/services/page";
+import { WikiFiles } from "@/components/pages/wiki-files";
 import type { Route } from "./+types/page";
 const workspaceService = new WorkspaceService();
 const projectPageService = new ProjectPageService();
@@ -160,17 +161,15 @@ function PageDetailsPage({ params }: Route.ComponentProps) {
   if (pageDetailsError || !canCurrentUserAccessPage)
     return (
       <div className="flex h-full w-full flex-col items-center justify-center">
-        <h3 className="text-center text-body-md-semibold">Page not found</h3>
-        <p className="mt-3 text-center text-body-xs-regular text-secondary">
-          The page you are trying to access doesn{"'"}t exist or you don{"'"}t have permission to view it.
-        </p>
+        <h3 className="text-center text-body-md-semibold">找不到文档</h3>
+        <p className="mt-3 text-center text-body-xs-regular text-secondary">该文档不存在或你没有查看权限。</p>
         <Button
           variant="secondary"
           size="sm"
           stretch="auto"
           render={<Link href={`/${workspaceSlug}/projects/${projectId}/pages`} className="mt-5" />}
         >
-          View other Pages
+          查看其他文档
         </Button>
       </div>
     );
@@ -182,6 +181,11 @@ function PageDetailsPage({ params }: Route.ComponentProps) {
       <PageHead title={name} />
       <div className="flex h-full flex-col justify-between">
         <div className="relative flex h-full w-full flex-shrink-0 flex-col overflow-hidden">
+          <WikiFiles
+            key={pageId}
+            locked={page.is_locked || !!page.archived_at}
+            base={`/api/v1/workspaces/${workspaceSlug}/projects/${projectId}/pages/${pageId}/wiki-files/`}
+          />
           <PageRoot
             config={pageRootConfig}
             handlers={pageRootHandlers}

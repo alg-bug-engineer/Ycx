@@ -99,7 +99,7 @@ export const ActivityList = observer(function ActivityList(props: Props) {
               ) &&
               !activityItem.field ? (
                 <span>
-                  created <IssueLink activity={activityItem} />
+                  创建了 <IssueLink activity={activityItem} />
                 </span>
               ) : (
                 <ActivityMessage activity={activityItem} showIssue />
@@ -138,7 +138,7 @@ export const ActivityList = observer(function ActivityList(props: Props) {
                               <span className="font-medium text-primary">Ycx</span>
                             ) : activityItem.actor_detail.is_bot ? (
                               <span className="font-medium text-primary">
-                                {activityItem.actor_detail.first_name} Bot
+                                {activityItem.actor_detail.first_name} 机器人
                               </span>
                             ) : (
                               <Link

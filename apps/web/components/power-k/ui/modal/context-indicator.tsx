@@ -40,8 +40,8 @@ export function PowerKModalContextIndicator(props: Props) {
           type="button"
           onClick={handleClearContext}
           className="grid shrink-0 place-items-center p-1 text-secondary transition-colors hover:text-primary"
-          title="Clear context (Backspace)"
-          aria-label="Clear context (Backspace)"
+          title="清空上下文（退格键）"
+          aria-label="清空上下文（退格键）"
           tabIndex={-1}
         >
           <CloseOutline className="size-2.5" />

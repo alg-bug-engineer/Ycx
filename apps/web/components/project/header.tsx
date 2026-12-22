@@ -51,7 +51,7 @@ export const ProjectsBaseHeader = observer(function ProjectsBaseHeader() {
               />
             }
           />
-          {isArchived && <Breadcrumbs.Item component={<BreadcrumbLink label="Archived" />} />}
+          {isArchived && <Breadcrumbs.Item component={<BreadcrumbLink label="已归档" />} />}
         </Breadcrumbs>
       </Header.LeftItem>
       <Header.RightItem>

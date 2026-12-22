@@ -49,8 +49,8 @@ export const WorkspaceViewQuickActions = observer(function WorkspaceViewQuickAct
     await copyUrlToClipboard(viewLink);
     setToast({
       type: "success",
-      title: "Link Copied!",
-      message: "View link copied to clipboard.",
+      title: "链接已复制",
+      message: "视图链接已复制到剪贴板",
     });
   };
 

@@ -40,7 +40,7 @@ export function InstanceNotReady() {
               <div className="flex max-w-124 flex-col items-center gap-3">
                 <h1 className="text-h2-semibold text-primary">欢迎使用 Ycx</h1>
                 <p className="text-center text-body-md-regular text-secondary">
-                  Set up your instance and create your first workspace to begin managing projects and work.
+                  请先初始化系统并创建工作区，然后开始管理项目和任务。
                 </p>
               </div>
             </div>
@@ -50,8 +50,8 @@ export function InstanceNotReady() {
                 size="lg"
                 stretch="full"
                 nativeButton={false}
-                render={<a href={GOD_MODE_URL}>Get started</a>}
-                label="Get started"
+                render={<a href={GOD_MODE_URL}>开始使用</a>}
+                label="开始使用"
               />
             </div>
           </div>

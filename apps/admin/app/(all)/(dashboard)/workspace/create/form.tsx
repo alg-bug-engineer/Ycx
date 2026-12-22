@@ -68,16 +68,16 @@ export function WorkspaceCreateForm() {
             .then(async () => {
               setToast({
                 type: "success",
-                title: "Success!",
-                message: "Workspace created successfully.",
+                title: "成功！",
+                message: "工作区创建成功",
               });
               router.push(`/workspace`);
             })
             .catch(() => {
               setToast({
                 type: "error",
-                title: "Error!",
-                message: "Workspace could not be created. Please try again.",
+                title: "错误！",
+                message: "工作区创建失败。请重试。",
               });
             });
         } else setSlugError(true);
@@ -85,8 +85,8 @@ export function WorkspaceCreateForm() {
       .catch(() => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Some error occurred while creating workspace. Please try again.",
+          title: "错误！",
+          message: "创建工作区失败，请重试。",
         });
       });
   };
@@ -125,7 +125,7 @@ export function WorkspaceCreateForm() {
                 });
               }}
               ref={ref}
-              placeholder="Something familiar and recognizable is always best."
+              placeholder="熟悉且易于识别的名称总是最好的。"
               error={errors.name?.message}
             />
           )}
@@ -154,7 +154,7 @@ export function WorkspaceCreateForm() {
                 onChange(e.target.value.toLowerCase());
               }}
               ref={ref}
-              placeholder="workspace-name"
+              placeholder="工作区名称"
               error={
                 slugError
                   ? "This URL is taken. Try something else."
@@ -214,7 +214,7 @@ export function WorkspaceCreateForm() {
           onClick={handleSubmit(handleCreateWorkspace)}
           disabled={!isValid}
           loading={isSubmitting}
-          label={isSubmitting ? "Creating workspace" : "Create workspace"}
+          label={isSubmitting ? "正在创建工作区" : "创建工作区"}
         />
         <Button
           variant="secondary"
@@ -222,7 +222,7 @@ export function WorkspaceCreateForm() {
           stretch="auto"
           nativeButton={false}
           render={<Link href="/workspace" />}
-          label="Go back"
+          label="返回"
         />
       </div>
     </div>

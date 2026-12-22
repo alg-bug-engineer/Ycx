@@ -70,7 +70,7 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
 
       setToast({
         type: "success",
-        title: "Success!",
+        title: "成功！",
         message: t("workspace_settings.settings.members.invitations_sent_successfully"),
       });
     } catch (error: unknown) {
@@ -81,7 +81,7 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
       }
       setToast({
         type: "error",
-        title: "Error!",
+        title: "错误！",
         message: `${message ?? t("something_went_wrong_please_try_again")}`,
       });
 
@@ -171,18 +171,28 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
         />
         {showEmployee && canPerformWorkspaceAdminActions && admin?.is_instance_admin && (
           <form
+            noValidate
             className="mb-5 flex flex-col gap-3 rounded-lg border border-subtle p-4"
             onSubmit={async (event) => {
               event.preventDefault();
               if (savingEmployee) return;
               const fields = new FormData(event.currentTarget);
+              const email = String(fields.get("email") ?? "").trim();
+              const password = String(fields.get("password") ?? "");
+              if (
+                !email ||
+                event.currentTarget.querySelector<HTMLInputElement>('input[name="email"]')?.validity.typeMismatch
+              ) {
+                setToast({ type: "error", title: "请填写有效的企业邮箱。" });
+                return;
+              }
+              if (Array.from(password).length < 8 || Array.from(password).length > 128) {
+                setToast({ type: "error", title: "初始密码长度应为 8 至 128 个字符。" });
+                return;
+              }
               setSavingEmployee(true);
               try {
-                await new WorkspaceService().provisionEmployee(
-                  workspaceSlug,
-                  String(fields.get("email")),
-                  String(fields.get("password"))
-                );
+                await new WorkspaceService().provisionEmployee(workspaceSlug, email, password);
                 setShowEmployee(false);
                 setToast({
                   type: "success",
@@ -221,10 +231,10 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
               orientation="vertical"
               name="password"
               aria-label="初始密码"
-              placeholder="初始密码，至少 12 位"
+              placeholder="初始密码，至少 8 位"
               type="password"
               required
-              minLength={12}
+              minLength={8}
               maxLength={128}
               autoComplete="new-password"
             />

@@ -102,8 +102,8 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
     } catch {
       setToast({
         type: "error",
-        title: "Error",
-        message: "User details update failed. Please try again!",
+        title: "错误",
+        message: "更新个人资料失败，请重试",
       });
     }
   };
@@ -149,7 +149,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="Create your profile." description="This is how you will appear in Ycx." />
+      <CommonOnboardingHeader title="设置个人资料" description="团队成员将看到以下信息。" />
 
       {/* Profile Picture Section */}
       <Controller
@@ -174,7 +174,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
             className="flex rounded-full"
             type="button"
             onClick={() => setIsImageUploadModalOpen(true)}
-            aria-label={userAvatar ? "Change image" : "Upload image"}
+            aria-label={userAvatar ? "更换图片" : "上传图片"}
           >
             <Avatar
               size="2xl"
@@ -192,7 +192,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
             onClick={() => setIsImageUploadModalOpen(true)}
             icon={<Icon icon={ImageOutline} />}
             iconPosition="start"
-            label={userAvatar ? "Change image" : "Upload image"}
+            label={userAvatar ? "更换图片" : "上传图片"}
           />
         </div>
         <div className="flex w-full flex-col gap-6">
@@ -205,7 +205,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
               validate: validatePersonName,
               maxLength: {
                 value: 50,
-                message: "Name must be within 50 characters.",
+                message: "姓名不能超过 50 个字符。",
               },
             }}
             render={({ field: { value, onChange, ref } }) => (
@@ -216,11 +216,11 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
                 size="xl"
                 orientation="vertical"
                 type="text"
-                label="Name"
+                label="名称"
                 required
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
-                placeholder="Enter your full name"
+                placeholder="请输入姓名"
                 autoComplete="on"
                 error={errors.first_name?.message}
               />
@@ -236,7 +236,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
           )}
         </div>
         {/* Continue Button */}
-        <Button variant="primary" type="submit" stretch="full" size="lg" disabled={isButtonDisabled} label="Continue" />
+        <Button variant="primary" type="submit" stretch="full" size="lg" disabled={isButtonDisabled} label="继续" />
       </div>
     </form>
   );

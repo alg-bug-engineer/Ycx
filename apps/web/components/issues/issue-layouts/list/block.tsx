@@ -224,10 +224,8 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
           if (!isDraggingAllowed) {
             setToast({
               type: "warning",
-              title: "Cannot move work item",
-              message: !canEditIssueProperties
-                ? "You are not allowed to move this work item"
-                : "Drag and drop is disabled for the current grouping",
+              title: "无法移动工作项",
+              message: !canEditIssueProperties ? "你没有权限移动此工作项" : "当前分组不支持拖放",
             });
           }
         }}
@@ -237,11 +235,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
             <div ref={leadingRef} className="flex items-center gap-1" style={isSubIssue ? { marginLeft } : {}}>
               {/* select checkbox */}
               {projectId && canSelectIssues && !isEpic && (
-                <Tooltip
-                  label="Only work items within the current project can be selected."
-                  layout="stacked"
-                  disabled={issue.project_id === projectId}
-                >
+                <Tooltip label="只能选择当前项目的工作项。" layout="stacked" disabled={issue.project_id === projectId}>
                   <div className="absolute left-0.5 grid w-4 flex-shrink-0 place-items-center">
                     <MultipleSelectEntityAction
                       className={cn(

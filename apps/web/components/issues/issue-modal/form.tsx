@@ -287,7 +287,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     } catch {
       setToast({
         type: "error",
-        title: "Error!",
+        title: "错误！",
         message: "Failed to move work item to project. Please try again.",
       });
     } finally {
@@ -455,8 +455,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                     } else {
                       setToast({
                         type: "error",
-                        title: "Error!",
-                        message: "Editor is still processing changes. Please wait before proceeding.",
+                        title: "错误！",
+                        message: "编辑器正在处理更改，请稍候。",
                       });
                     }
                   }}

@@ -55,9 +55,8 @@ const InstanceAuthenticationPage = observer(function InstanceAuthenticationPage(
           if (!canDisable) {
             setToast({
               type: "error",
-              title: "Cannot disable authentication",
-              message:
-                "At least one authentication method must remain enabled. Please enable another method before disabling this one.",
+              title: "无法停用登录方式",
+              message: "请至少保留一种登录方式。",
             });
             return;
           }
@@ -76,11 +75,11 @@ const InstanceAuthenticationPage = observer(function InstanceAuthenticationPage(
       setPromiseToast(updateConfigPromise, {
         loading: "Saving configuration",
         success: {
-          title: "Success",
+          title: "成功",
           message: () => "Configuration saved successfully",
         },
         error: {
-          title: "Error",
+          title: "错误",
           message: () => "Failed to save configuration",
         },
       });
@@ -113,8 +112,8 @@ const InstanceAuthenticationPage = observer(function InstanceAuthenticationPage(
   return (
     <PageWrapper
       header={{
-        title: "Manage authentication modes for your instance",
-        description: "Configure authentication modes for your team and restrict sign-ups to be invite only.",
+        title: "登录方式管理",
+        description: "管理团队登录方式，仅限受邀成员注册。",
       }}
     >
       {formattedConfig ? (
@@ -122,7 +121,7 @@ const InstanceAuthenticationPage = observer(function InstanceAuthenticationPage(
           <p className="text-body-sm-regular text-secondary">
             仅限受邀员工注册。实例管理员可在工作区成员页直接创建员工账号。请保留邮箱密码登录方式。
           </p>
-          <h3 className="pt-3 text-h6-medium text-primary">Available authentication modes</h3>
+          <h3 className="pt-3 text-h6-medium text-primary">可用登录方式</h3>
           {authenticationModes.map((method) => (
             <AuthenticationMethodCard
               key={method.key}
@@ -148,6 +147,6 @@ const InstanceAuthenticationPage = observer(function InstanceAuthenticationPage(
   );
 });
 
-export const meta: Route.MetaFunction = () => [{ title: "Authentication Settings - Plane Web" }];
+export const meta: Route.MetaFunction = () => [{ title: "登录设置" }];
 
 export default InstanceAuthenticationPage;

@@ -22,37 +22,37 @@ export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem>
   general: {
     Icon: SettingsOutline,
     name: "General",
-    description: "Identify your instances and get key details.",
+    description: "查看实例基本信息。",
     href: `/general/`,
   },
   email: {
     Icon: MailOutline,
     name: "Email",
-    description: "Configure your SMTP controls.",
+    description: "配置邮件服务。",
     href: `/email/`,
   },
   workspace: {
     Icon: WorkspaceOutline,
     name: "Workspaces",
-    description: "Manage all workspaces on this instance.",
+    description: "管理全部工作区。",
     href: `/workspace/`,
   },
   authentication: {
     Icon: LockOutline,
     name: "Authentication",
-    description: "Configure authentication modes.",
+    description: "管理登录方式。",
     href: `/authentication/`,
   },
   ai: {
     Icon: AiStarFourOutline,
     name: "Artificial intelligence",
-    description: "Configure your OpenAI creds.",
+    description: "配置智能助手凭据。",
     href: `/ai/`,
   },
   image: {
     Icon: ImageOutline,
     name: "Images in Plane",
-    description: "Allow third-party image libraries.",
+    description: "设置第三方图库。",
     href: `/image/`,
   },
 };

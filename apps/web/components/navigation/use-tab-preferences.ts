@@ -79,7 +79,7 @@ export const useTabPreferences = (workspaceSlug: string, projectId: string): TTa
       .then(() => {
         setToast({
           type: "success",
-          title: "Success!",
+          title: "成功！",
           message: "Default tab updated successfully.",
         });
         return;
@@ -87,7 +87,7 @@ export const useTabPreferences = (workspaceSlug: string, projectId: string): TTa
       .catch(() => {
         setToast({
           type: "error",
-          title: "Error!",
+          title: "错误！",
           message: "Failed to update default tab. Please try again later.",
         });
       });
@@ -107,7 +107,7 @@ export const useTabPreferences = (workspaceSlug: string, projectId: string): TTa
       console.error("Error hiding tab:", error);
       setToast({
         type: "error",
-        title: "Error!",
+        title: "错误！",
         message: "Failed to hide tab. Please try again later.",
       });
     }
@@ -127,7 +127,7 @@ export const useTabPreferences = (workspaceSlug: string, projectId: string): TTa
       console.error("Error showing tab:", error);
       setToast({
         type: "error",
-        title: "Error!",
+        title: "错误！",
         message: "Something went wrong. Please try again later.",
       });
     }

@@ -44,8 +44,8 @@ export const OnboardingRoot = observer(function OnboardingRoot({ invitations = [
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Failed",
-        message: "Failed to finish onboarding, Please try again later.",
+        title: "失败",
+        message: "初始化失败，请稍后重试。",
       });
     }
   }, [user, finishUserOnboarding]);

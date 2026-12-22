@@ -30,7 +30,7 @@ export const NavbarTheme = observer(function NavbarTheme() {
     <IconButton
       size="md"
       variant="ghost"
-      aria-label={appTheme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+      aria-label={appTheme === "light" ? "切换到深色主题" : "切换到浅色主题"}
       onClick={handleTheme}
       icon={<Icon icon={appTheme === "light" ? MoonOutline : AppearanceOutline} />}
     />

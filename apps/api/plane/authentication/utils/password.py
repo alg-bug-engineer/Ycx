@@ -10,6 +10,6 @@ from zxcvbn import zxcvbn
 ZXCVBN_MAX_LENGTH = 128
 
 
-def is_password_strong(password):
+def is_password_strong(password, *, minimum_score=3):
     windows = {password[:ZXCVBN_MAX_LENGTH], password[-ZXCVBN_MAX_LENGTH:]}
-    return any(zxcvbn(window)["score"] >= 3 for window in windows)
+    return any(zxcvbn(window)["score"] >= minimum_score for window in windows)

@@ -50,13 +50,13 @@ export const CreateUpdateProjectViewModal = observer(function CreateUpdateProjec
       router.push(`/${workspaceSlug}/projects/${projectId}/views/${res.id}`);
       setToast({
         type: "success",
-        title: "Success!",
-        message: "View created successfully.",
+        title: "成功！",
+        message: "视图创建成功。",
       });
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Error!",
+        title: "错误！",
         message: "Failed to create view. Please try again.",
       });
     }
@@ -71,7 +71,7 @@ export const CreateUpdateProjectViewModal = observer(function CreateUpdateProjec
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Error!",
+        title: "错误！",
         message: "Failed to update view. Please try again.",
       });
     }

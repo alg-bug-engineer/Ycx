@@ -48,10 +48,10 @@ export function InstanceGitlabConfigForm(props: Props) {
     {
       key: "GITLAB_HOST",
       type: "text",
-      label: "Host",
+      label: "主机",
       description: (
         <>
-          This is either https://gitlab.com or the <CodeBlock>domain.tld</CodeBlock> where you host GitLab.
+          使用 GitLab 官方地址或 <CodeBlock>自定义域名</CodeBlock> 作为服务地址。
         </>
       ),
       placeholder: "https://gitlab.com",
@@ -61,17 +61,17 @@ export function InstanceGitlabConfigForm(props: Props) {
     {
       key: "GITLAB_CLIENT_ID",
       type: "text",
-      label: "Application ID",
+      label: "应用ID",
       description: (
         <>
-          Get this from your{" "}
+          获取位置{" "}
           <a
             href="https://docs.gitlab.com/ee/integration/oauth_provider.html"
             target="_blank"
             className="text-accent-primary hover:underline"
             rel="noreferrer"
           >
-            GitLab OAuth application settings
+            GitLab 授权应用设置
           </a>
           .
         </>
@@ -83,17 +83,17 @@ export function InstanceGitlabConfigForm(props: Props) {
     {
       key: "GITLAB_CLIENT_SECRET",
       type: "password",
-      label: "Secret",
+      label: "密钥",
       description: (
         <>
-          The client secret is also found in your{" "}
+          客户端密钥的获取位置{" "}
           <a
             href="https://docs.gitlab.com/ee/integration/oauth_provider.html"
             target="_blank"
             className="text-accent-primary hover:underline"
             rel="noreferrer"
           >
-            GitLab OAuth application settings
+            GitLab 授权应用设置
           </a>
           .
         </>
@@ -107,18 +107,18 @@ export function InstanceGitlabConfigForm(props: Props) {
   const GITLAB_SERVICE_FIELD: TCopyField[] = [
     {
       key: "Callback_URL",
-      label: "Callback URL",
+      label: "回调地址",
       url: `${originURL}/auth/gitlab/callback/`,
       description: (
         <>
-          We will auto-generate this. Paste this into the <CodeBlock darkerShade>Redirect URI</CodeBlock> field of your{" "}
+          系统会自动生成，请粘贴到 <CodeBlock darkerShade>重定向地址</CodeBlock> 字段{" "}
           <a
             href="https://docs.gitlab.com/ee/integration/oauth_provider.html"
             target="_blank"
             className="text-accent-primary hover:underline"
             rel="noreferrer"
           >
-            GitLab OAuth application
+            GitLab 授权应用
           </a>
           .
         </>

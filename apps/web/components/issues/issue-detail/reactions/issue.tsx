@@ -50,15 +50,15 @@ export const IssueReaction = observer(function IssueReaction(props: TIssueReacti
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing fields");
           await createReaction(workspaceSlug, projectId, issueId, reaction);
           setToast({
-            title: "Success!",
+            title: "成功！",
             type: "success",
-            message: "Reaction created successfully",
+            message: "已添加表情回应",
           });
         } catch (_error) {
           setToast({
-            title: "Error!",
+            title: "错误！",
             type: "error",
-            message: "Reaction creation failed",
+            message: "添加表情回应失败",
           });
         }
       },
@@ -67,15 +67,15 @@ export const IssueReaction = observer(function IssueReaction(props: TIssueReacti
           if (!workspaceSlug || !projectId || !issueId || !currentUser?.id) throw new Error("Missing fields");
           await removeReaction(workspaceSlug, projectId, issueId, reaction, currentUser.id);
           setToast({
-            title: "Success!",
+            title: "成功！",
             type: "success",
-            message: "Reaction removed successfully",
+            message: "已移除表情回应",
           });
         } catch (_error) {
           setToast({
-            title: "Error!",
+            title: "错误！",
             type: "error",
-            message: "Reaction remove failed",
+            message: "移除表情回应失败",
           });
         }
       },

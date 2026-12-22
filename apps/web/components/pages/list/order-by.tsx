@@ -22,7 +22,7 @@ const PAGE_SORTING_KEY_OPTIONS: {
   key: TPageFiltersSortKey;
   label: string;
 }[] = [
-  { key: "name", label: "Name" },
+  { key: "name", label: "名称" },
   { key: "created_at", label: "Date created" },
   { key: "updated_at", label: "Date modified" },
 ];

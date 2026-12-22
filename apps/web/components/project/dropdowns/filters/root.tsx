@@ -29,7 +29,7 @@ export const ProjectFiltersSelection = observer(function ProjectFiltersSelection
   return (
     <>
       <MenuCheckboxItem
-        label="My projects"
+        label="我的项目"
         checked={!!displayFilters.my_projects}
         onCheckedChange={(checked) => handleDisplayFiltersUpdate({ my_projects: checked })}
       />
@@ -44,7 +44,7 @@ export const ProjectFiltersSelection = observer(function ProjectFiltersSelection
 
       {/* lead */}
       <MemberFilterSubmenu
-        label="Lead"
+        label="负责人"
         memberIds={memberIds}
         appliedFilters={filters.lead}
         onToggle={(val) => handleFiltersUpdate("lead", val)}
@@ -52,7 +52,7 @@ export const ProjectFiltersSelection = observer(function ProjectFiltersSelection
 
       {/* members */}
       <MemberFilterSubmenu
-        label="Members"
+        label="成员"
         memberIds={memberIds}
         appliedFilters={filters.members}
         onToggle={(val) => handleFiltersUpdate("members", val)}
@@ -60,7 +60,7 @@ export const ProjectFiltersSelection = observer(function ProjectFiltersSelection
 
       {/* created date */}
       <DateFilterSubmenu
-        label="Created date"
+        label="创建日期"
         options={PROJECT_CREATED_AT_FILTER_OPTIONS}
         appliedFilters={filters.created_at}
         onToggleOption={(val) => handleFiltersUpdate("created_at", val)}

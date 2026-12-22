@@ -38,42 +38,39 @@ const TOUR_STEPS: {
 }[] = [
   {
     key: "work-items",
-    title: "Plan with work items",
-    description:
-      "The work item is the building block of the Ycx. Most concepts in Ycx are either associated with work items and their properties.",
+    title: "用工作项规划任务",
+    description: "工作项是项目的基本单位，可以设置负责人、状态和截止日期。",
     image: IssuesTour,
     nextStep: "cycles",
   },
   {
     key: "cycles",
-    title: "Move with cycles",
-    description:
-      "Cycles help you and your team to progress faster, similar to the sprints commonly used in agile development.",
+    title: "按周期推进工作",
+    description: "通过迭代周期规划和跟踪团队进度。",
     image: CyclesTour,
     prevStep: "work-items",
     nextStep: "modules",
   },
   {
     key: "modules",
-    title: "Break into modules",
-    description: "Modules break your big thing into Projects or Features, to help you organize better.",
+    title: "按模块拆分工作",
+    description: "将大型项目拆分为便于管理的功能模块。",
     image: ModulesTour,
     prevStep: "cycles",
     nextStep: "views",
   },
   {
     key: "views",
-    title: "Views",
-    description:
-      "Create custom filters to display only the work items that matter to you. Save and share your filters in just a few clicks.",
+    title: "视图",
+    description: "创建自定义筛选条件，只显示你关心的工作项，并与团队分享。",
     image: ViewsTour,
     prevStep: "modules",
     nextStep: "pages",
   },
   {
     key: "pages",
-    title: "Document with pages",
-    description: "Use Pages to quickly jot down work items when you're in a meeting or starting a day.",
+    title: "用页面记录信息",
+    description: "在会议中或每天开工时快速记录任务。",
     image: PagesTour,
     prevStep: "views",
   },
@@ -100,19 +97,16 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
             </div>
             <div className="flex flex-col overflow-y-auto p-6">
               <h3 className="font-semibold sm:text-h5-regular">
-                Welcome to Ycx, {currentUser?.first_name} {currentUser?.last_name}
+                欢迎使用 Ycx， {currentUser?.first_name} {currentUser?.last_name}
               </h3>
-              <p className="mt-3 text-body-xs-regular text-secondary">
-                We{"'"}re glad that you decided to try out Ycx. You can now manage your projects with ease. Get started
-                by creating a project.
-              </p>
+              <p className="mt-3 text-body-xs-regular text-secondary">创建你的第一个项目，开始团队协作。</p>
               <div className="flex h-full items-end">
                 <div className="mt-12 flex items-center gap-6">
                   <Button
                     variant="primary"
                     size="sm"
                     stretch="auto"
-                    label="Take a Product Tour"
+                    label="查看使用指南"
                     onClick={() => {
                       setStep("work-items");
                     }}
@@ -124,7 +118,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                       onComplete();
                     }}
                   >
-                    No thanks, I will explore it myself
+                    自行探索
                   </button>
                 </div>
               </div>
@@ -159,7 +153,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                       variant="secondary"
                       size="sm"
                       stretch="auto"
-                      label="Back"
+                      label="返回"
                       onClick={() => setStep(currentStep.prevStep ?? "welcome")}
                     />
                   )}
@@ -168,7 +162,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                       variant="primary"
                       size="sm"
                       stretch="auto"
-                      label="Next"
+                      label="下一步"
                       onClick={() => setStep(currentStep.nextStep ?? "work-items")}
                     />
                   )}
@@ -178,7 +172,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
                     variant="primary"
                     size="sm"
                     stretch="auto"
-                    label="Create your first project"
+                    label="创建第一个项目"
                     onClick={() => {
                       onComplete();
                       toggleCreateProjectModal(true);

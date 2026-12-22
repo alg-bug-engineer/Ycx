@@ -78,11 +78,11 @@ export const PageOptionsDropdown = observer(function PageOptionsDropdown(props: 
             editorRef.copyMarkdownToClipboard();
             setToast({
               type: "success",
-              title: "Success!",
-              message: "Markdown copied to clipboard.",
+              title: "成功！",
+              message: "已复制到剪贴板",
             });
           },
-          title: "Copy markdown",
+          title: "复制Markdown",
           icon: ClipboardOutline,
           shouldRender: true,
         },
@@ -97,14 +97,14 @@ export const PageOptionsDropdown = observer(function PageOptionsDropdown(props: 
             });
             router.push(updatedRoute);
           },
-          title: "Version history",
+          title: "版本历史",
           icon: HistoryOutline,
           shouldRender: true,
         },
         {
           key: "export",
           action: () => setIsExportModalOpen(true),
-          title: "Export",
+          title: "导出",
           icon: ExportOutline,
           shouldRender: true,
         },

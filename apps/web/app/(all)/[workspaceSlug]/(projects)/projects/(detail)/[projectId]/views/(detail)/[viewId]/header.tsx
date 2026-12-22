@@ -151,7 +151,7 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
           <Breadcrumbs.Item
             component={
               <BreadcrumbLink
-                label="Views"
+                label="视图"
                 href={`/${workspaceSlug}/projects/${projectId}/views/`}
                 icon={<ViewsOutline className="h-4 w-4 text-tertiary" />}
               />
@@ -186,7 +186,7 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
 
         {viewDetails?.access === EViewAccess.PRIVATE ? (
           <div className="cursor-default text-tertiary">
-            <Tooltip label={"Private"}>
+            <Tooltip label={"私有"}>
               <LockOutline className="h-4 w-4" />
             </Tooltip>
           </div>
@@ -273,7 +273,7 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
                 variant="primary"
                 size="md"
                 stretch="auto"
-                label="Add work item"
+                label="添加工作项"
                 onClick={() => {
                   toggleCreateIssueModal(true, EIssuesStoreType.PROJECT_VIEW);
                 }}
@@ -284,7 +284,7 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
                 variant="primary"
                 size="md"
                 icon={<Icon icon={AddOutline} />}
-                aria-label="Add work item"
+                aria-label="添加工作项"
                 onClick={() => {
                   toggleCreateIssueModal(true, EIssuesStoreType.PROJECT_VIEW);
                 }}

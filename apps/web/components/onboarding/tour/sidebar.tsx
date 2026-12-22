@@ -17,27 +17,27 @@ const sidebarOptions: {
 }[] = [
   {
     key: "work-items",
-    label: "Work items",
+    label: "工作项",
     Icon: WorkItemsOutline,
   },
   {
     key: "cycles",
-    label: "Cycles",
+    label: "周期",
     Icon: CyclesOutline,
   },
   {
     key: "modules",
-    label: "Modules",
+    label: "模块",
     Icon: ModuleOutline,
   },
   {
     key: "views",
-    label: "Views",
+    label: "视图",
     Icon: ViewsOutline,
   },
   {
     key: "pages",
-    label: "Pages",
+    label: "页面",
     Icon: PagesOutline,
   },
 ];
@@ -53,7 +53,7 @@ export function TourSidebar({ step, setStep }: Props) {
       <h3 className="text-h6-medium">
         Let{"'"}s get started!
         <br />
-        Get more out of Ycx.
+        了解更多功能
       </h3>
       <div className="mt-8 space-y-5">
         {sidebarOptions.map((option) => (

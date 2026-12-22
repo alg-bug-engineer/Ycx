@@ -82,14 +82,14 @@ export const InboxIssueMainContent = observer(function InboxIssueMainContent(pro
         try {
           await removeIssue(workspaceSlug, projectId, _issueId);
           setToast({
-            title: "Success!",
+            title: "成功！",
             type: "success",
-            message: "Work item deleted successfully",
+            message: "工作项删除成功",
           });
         } catch (error) {
           console.log("Error in deleting work item:", error);
           setToast({
-            title: "Error!",
+            title: "错误！",
             type: "error",
             message: "Work item delete failed",
           });
@@ -100,9 +100,9 @@ export const InboxIssueMainContent = observer(function InboxIssueMainContent(pro
           await inboxIssue.updateIssue(data);
         } catch (_error) {
           setToast({
-            title: "Work item update failed",
+            title: "更新工作项失败",
             type: "error",
-            message: "Work item update failed",
+            message: "更新工作项失败",
           });
         }
       },

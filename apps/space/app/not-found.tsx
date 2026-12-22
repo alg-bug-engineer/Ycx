@@ -14,8 +14,8 @@ function NotFound() {
         align="center"
         assetKey="error-404"
         assetClassName="size-40"
-        title="That didn't work"
-        description="Check the URL you are entering in the browser's address bar and try again."
+        title="操作失败"
+        description="请检查浏览器地址栏中的网址并重试。"
       />
     </div>
   );

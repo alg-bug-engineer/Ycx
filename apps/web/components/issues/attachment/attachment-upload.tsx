@@ -66,7 +66,7 @@ export const IssueAttachmentUpload = observer(function IssueAttachmentUpload(pro
         ) : fileError ? (
           <p className="text-center text-danger-primary">{fileError}</p>
         ) : isLoading ? (
-          <p className="text-center">Uploading...</p>
+          <p className="text-center">上传中...</p>
         ) : (
           <p className="text-center">Click or drag a file here</p>
         )}

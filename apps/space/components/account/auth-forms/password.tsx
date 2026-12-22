@@ -126,7 +126,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
       <input type="hidden" value={nextPath} name="next_path" />
       <div className="space-y-1">
         <label className="text-body-xs-medium text-tertiary" htmlFor="email">
-          Email
+          邮箱
         </label>
         <div className="relative flex h-10 items-center rounded-md border border-subtle bg-surface-1 px-3 [&_input]:disable-autofill-style">
           <Input
@@ -142,7 +142,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
           {passwordFormData.email.length > 0 && (
             <button
               type="button"
-              aria-label="Clear email"
+              aria-label="清除邮箱"
               className="absolute right-3 hover:cursor-pointer"
               onClick={handleEmailClear}
               tabIndex={-1}
@@ -165,7 +165,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
             size="xl"
             value={passwordFormData.password}
             onChange={(e) => handleFormChange("password", e.target.value)}
-            placeholder="Enter password"
+            placeholder="输入密码"
             onFocus={() => setIsPasswordInputFocused(true)}
             onBlur={() => setIsPasswordInputFocused(false)}
             autoComplete="off"
@@ -177,7 +177,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
               type="button"
               variant="ghost"
               size="sm"
-              aria-label={showPassword.password ? "Hide password" : "Show password"}
+              aria-label={showPassword.password ? "隐藏密码" : "显示密码"}
               aria-pressed={showPassword.password}
               onClick={() => handleShowPassword("password")}
               icon={<Icon icon={showPassword.password ? HideOutline : ShowOutline} />}
@@ -190,7 +190,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
       {mode === EAuthModes.SIGN_UP && (
         <div className="space-y-1">
           <label className="text-body-xs-medium text-tertiary" htmlFor="confirm_password">
-            Confirm password
+            确认密码
           </label>
           <div className="relative flex h-10 items-center rounded-md border border-subtle bg-surface-1 pr-12 pl-3 [&_input]:disable-autofill-style">
             <Input
@@ -200,7 +200,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
               size="xl"
               value={passwordFormData.confirm_password}
               onChange={(e) => handleFormChange("confirm_password", e.target.value)}
-              placeholder="Confirm password"
+              placeholder="确认密码"
               onFocus={() => setIsRetryPasswordInputFocused(true)}
               onBlur={() => setIsRetryPasswordInputFocused(false)}
               autoComplete="off"
@@ -210,7 +210,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
                 type="button"
                 variant="ghost"
                 size="sm"
-                aria-label={showPassword.retypePassword ? "Hide password" : "Show password"}
+                aria-label={showPassword.retypePassword ? "隐藏密码" : "显示密码"}
                 aria-pressed={showPassword.retypePassword}
                 onClick={() => handleShowPassword("retypePassword")}
                 icon={<Icon icon={showPassword.retypePassword ? HideOutline : ShowOutline} />}
@@ -220,7 +220,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
           {!!passwordFormData.confirm_password &&
             passwordFormData.password !== passwordFormData.confirm_password &&
             renderPasswordMatchError && (
-              <span className="text-body-xs-regular text-danger-primary">Passwords don{"'"}t match</span>
+              <span className="text-body-xs-regular text-danger-primary">两次输入的密码不一致</span>
             )}
         </div>
       )}
@@ -235,7 +235,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
               stretch="full"
               disabled={isButtonDisabled}
               loading={isSubmitting}
-              label={isSMTPConfigured ? "Continue" : "Go to workspace"}
+              label={isSMTPConfigured ? "继续" : "前往工作区"}
             />
             {isSMTPConfigured && (
               <Button
@@ -243,7 +243,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
                 variant="secondary"
                 size="lg"
                 stretch="full"
-                label="Sign in with unique code"
+                label="使用唯一码登录"
                 onClick={redirectToUniqueCodeSignIn}
               />
             )}
@@ -256,7 +256,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
             stretch="full"
             disabled={isButtonDisabled}
             loading={isSubmitting}
-            label="Create account"
+            label="创建账号"
           />
         )}
       </div>

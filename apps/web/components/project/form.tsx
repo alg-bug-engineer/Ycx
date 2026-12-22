@@ -183,7 +183,7 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
       setToast({
         type: "error",
         title: t("toast.error"),
-        message: error instanceof Error ? error.message : "Failed to process cover image",
+        message: error instanceof Error ? error.message : "封面图片处理失败",
       });
       setIsLoading(false);
       return;
@@ -346,7 +346,7 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
                   id="identifier"
                   name="identifier"
                   type="text"
-                  label="Project ID"
+                  label="项目ID"
                   value={value}
                   onChange={handleIdentifierChange}
                   ref={ref}

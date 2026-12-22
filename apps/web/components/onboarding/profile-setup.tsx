@@ -140,8 +140,8 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
       ]);
       setToast({
         type: "success",
-        title: "Success",
-        message: "Profile setup completed!",
+        title: "成功",
+        message: "个人资料已设置",
       });
       // For Invited Users, they will skip all other steps and finish onboarding.
       if (totalSteps <= 2) {
@@ -150,8 +150,8 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
     } catch {
       setToast({
         type: "error",
-        title: "Error",
-        message: "Profile setup failed. Please try again!",
+        title: "错误",
+        message: "设置个人资料失败，请重试",
       });
     }
   };
@@ -175,8 +175,8 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
     } catch {
       setToast({
         type: "error",
-        title: "Error",
-        message: "User details update failed. Please try again!",
+        title: "错误",
+        message: "更新个人资料失败，请重试",
       });
     }
   };
@@ -193,8 +193,8 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
       ]);
       setToast({
         type: "success",
-        title: "Success",
-        message: "Profile setup completed!",
+        title: "成功",
+        message: "个人资料已设置",
       });
       // For Invited Users, they will skip all other steps and finish onboarding.
       if (totalSteps <= 2) {
@@ -203,8 +203,8 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
     } catch {
       setToast({
         type: "error",
-        title: "Error",
-        message: "Profile setup failed. Please try again!",
+        title: "错误",
+        message: "设置个人资料失败，请重试",
       });
     }
   };
@@ -277,9 +277,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                           {watch("first_name")[0] ?? "R"}
                         </div>
                       </div>
-                      <div className="pt-1 text-body-xs-medium text-accent-secondary hover:text-tertiary">
-                        Choose image
-                      </div>
+                      <div className="pt-1 text-body-xs-medium text-accent-secondary hover:text-tertiary">选择图片</div>
                     </div>
                   ) : (
                     <div className="relative mr-3 h-16 w-16 overflow-hidden">
@@ -299,7 +297,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                     className="text-body-xs-medium text-tertiary after:ml-0.5 after:text-danger-primary after:content-['*']"
                     htmlFor="first_name"
                   >
-                    First name
+                    名
                   </label>
                   <Controller
                     control={control}
@@ -309,7 +307,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                       validate: validatePersonName,
                       maxLength: {
                         value: 50,
-                        message: "First name must be within 50 characters.",
+                        message: "名字不能超过 50 个字符。",
                       },
                     }}
                     render={({ field: { value, onChange, ref } }) => (
@@ -324,7 +322,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                             autoFocus
                             onChange={onChange}
                             ref={ref}
-                            placeholder="Wilbur"
+                            placeholder="明"
                             autoComplete="on"
                           />
                         </InputGroup>
@@ -340,7 +338,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                     className="text-body-xs-medium text-tertiary after:ml-0.5 after:text-danger-primary after:content-['*']"
                     htmlFor="last_name"
                   >
-                    Last name
+                    姓
                   </label>
                   <Controller
                     control={control}
@@ -350,7 +348,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                       validate: validatePersonName,
                       maxLength: {
                         value: 50,
-                        message: "Last name must be within 50 characters.",
+                        message: "姓氏不能超过 50 个字符。",
                       },
                     }}
                     render={({ field: { value, onChange, ref } }) => (
@@ -364,7 +362,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                             value={value}
                             onChange={onChange}
                             ref={ref}
-                            placeholder="Wright"
+                            placeholder="张"
                             autoComplete="on"
                           />
                         </InputGroup>
@@ -382,7 +380,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                 <>
                   <div className="space-y-1">
                     <label className="text-body-xs-medium text-tertiary" htmlFor="password">
-                      Set a password ({t("common.optional")})
+                      设置密码（{t("common.optional")})
                     </label>
                     <Controller
                       control={control}
@@ -400,11 +398,11 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                               value={value}
                               onChange={onChange}
                               ref={ref}
-                              placeholder="New password..."
+                              placeholder="新密码"
                               onFocus={() => setIsPasswordInputFocused(true)}
                               onBlur={() => setIsPasswordInputFocused(false)}
                               autoComplete="new-password"
-                              aria-label="New password..."
+                              aria-label="新密码"
                             />
                             <button
                               type="button"
@@ -483,7 +481,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                   className="text-body-xs-medium text-tertiary after:ml-0.5 after:text-danger-primary after:content-['*']"
                   htmlFor="role"
                 >
-                  What role are you working on? Choose one.
+                  选择你的角色
                 </label>
                 <Controller
                   control={control}
@@ -518,7 +516,7 @@ export const ProfileSetup = observer(function ProfileSetup(props: Props) {
                   className="text-body-xs-medium text-tertiary after:ml-0.5 after:text-danger-primary after:content-['*']"
                   htmlFor="use_case"
                 >
-                  What is your domain expertise? Choose one or more.
+                  选择一个或多个专业领域
                 </label>
                 <Controller
                   control={control}

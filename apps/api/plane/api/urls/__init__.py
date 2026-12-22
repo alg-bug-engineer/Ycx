@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+from django.urls import path
+from plane.api.views.wiki import WikiFiles, WikiPages
 from .asset import urlpatterns as asset_patterns
 from .cycle import urlpatterns as cycle_patterns
 from .intake import urlpatterns as intake_patterns
@@ -28,4 +30,17 @@ urlpatterns = [
     *work_item_patterns,
     *invite_patterns,
     *sticky_patterns,
+]
+
+
+for prefix in ("workspaces/<str:slug>/", "workspaces/<str:slug>/projects/<uuid:project_id>/"):
+    urlpatterns += [
+        path(prefix + "pages/", WikiPages.as_view(http_method_names=["get", "post"])),
+        path(prefix + "pages/<uuid:page_id>/", WikiPages.as_view(http_method_names=["get", "put", "patch"])),
+    ]
+
+files = "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/wiki-files/"
+urlpatterns += [
+    path(files, WikiFiles.as_view(), name="wiki-files"),
+    path(files + "<uuid:file_id>/", WikiFiles.as_view(http_method_names=["get", "head"])),
 ]

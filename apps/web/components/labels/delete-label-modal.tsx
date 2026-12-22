@@ -51,7 +51,7 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
           : "Label could not be deleted. Please try again.";
       setToast({
         type: "error",
-        title: "Error!",
+        title: "错误！",
         message: error,
       });
     }
@@ -66,8 +66,8 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
       title="Delete Label"
       content={
         <>
-          Are you sure you want to delete <span className="font-medium text-primary">{data?.name}</span>? This will
-          remove the label from all the work item and from any views where the label is being filtered upon.
+          您确定要删除 <span className="font-medium text-primary">{data?.name}</span>? This will remove the label from
+          all the work item and from any views where the label is being filtered upon.
         </>
       }
     />

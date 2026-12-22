@@ -4,6 +4,7 @@
 
 from django.core.exceptions import RequestDataTooBig
 from django.http import JsonResponse
+from django.urls import Resolver404, resolve
 
 
 class RequestBodySizeLimitMiddleware:
@@ -16,6 +17,20 @@ class RequestBodySizeLimitMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+        if (
+            request.method == "POST"
+            and request.content_type == "multipart/form-data"
+            and request.path_info.endswith("/wiki-files/")
+        ):
+            try:
+                if resolve(request.path_info).url_name == "wiki-files":
+                    length = request.META.get("CONTENT_LENGTH", "")
+                    if not length.isdecimal() or int(length) > 101 * 1024 * 1024:
+                        return JsonResponse({"error": "单次上传最大 100 MB。"}, status=413)
+                    request.wiki_upload = True
+                    return self.get_response(request)
+            except Resolver404:
+                pass
         try:
             _ = request.body
         except RequestDataTooBig:

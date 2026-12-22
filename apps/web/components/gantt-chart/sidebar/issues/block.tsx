@@ -87,7 +87,7 @@ export const IssuesSidebarBlock = observer(function IssuesSidebarBlock(props: Pr
           {duration && (
             <div className="flex-shrink-0 text-body-xs-regular text-secondary">
               <span>
-                {duration} day{duration > 1 ? "s" : ""}
+                {duration} 天{duration > 1 ? "s" : ""}
               </span>
             </div>
           )}

@@ -44,8 +44,8 @@ export function IssuePeekOverviewError(props: TIssuePeekOverviewError) {
       <div className="h-full w-full">
         <EmptyState
           image={emptyIssue ?? undefined}
-          title="Work item does not exist"
-          description="The work item you are looking for does not exist, has been archived, or has been deleted."
+          title="工作项不存在"
+          description="您查找的工作项不存在、已归档或已删除。"
         />
       </div>
     </div>

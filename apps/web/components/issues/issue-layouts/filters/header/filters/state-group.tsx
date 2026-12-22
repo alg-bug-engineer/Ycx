@@ -26,7 +26,7 @@ export const FilterStateGroup = observer(function FilterStateGroup(props: Props)
 
   return (
     <FilterSubmenu
-      label="State group"
+      label="状态组"
       options={STATE_GROUP_OPTIONS}
       appliedFilters={appliedFilters}
       onToggle={handleUpdate}

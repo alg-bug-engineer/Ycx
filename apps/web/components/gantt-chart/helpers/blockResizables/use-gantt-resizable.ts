@@ -130,7 +130,7 @@ export const useGanttResizable = (
       } catch {
         setToast({
           type: "error",
-          title: "Error",
+          title: "错误",
           message: "Something went wrong while updating block dates",
         });
       }

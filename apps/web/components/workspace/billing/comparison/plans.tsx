@@ -75,7 +75,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
     title: "Project + work tracking",
     features: [
       {
-        title: "Projects",
+        title: "项目",
         description: "Add projects to house work items, cycles, and modules.",
         cloud: {
           free: true,
@@ -86,7 +86,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Work items",
+        title: "工作项",
         description: "Add work via work items, set properties for tracking, and add to\ncycles or modules.",
         cloud: {
           free: true,
@@ -97,7 +97,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Comments",
+        title: "评论",
         description: "Respond to work items, @mention members, and brainstorm\ntogether without leaving Ycx.",
         cloud: {
           free: true,
@@ -108,7 +108,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Cycles",
+        title: "周期",
         description: "Track work in timeboxes with differing frequency.",
         cloud: {
           free: true,
@@ -119,7 +119,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Modules",
+        title: "模块",
         description: "Group replicable work in modules with their own\nleads.",
         cloud: {
           free: true,
@@ -130,7 +130,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Intake",
+        title: "需求收集",
         description:
           "See suggestions and feedback from viewers and\nguests before you decide to add them to your\nproject.",
         cloud: {
@@ -142,7 +142,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Estimates",
+        title: "估算",
         description: "Measure effort in points in a system that works for\nyou.",
         cloud: {
           free: "Basic",
@@ -168,13 +168,13 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
           business: (
             <span className="flex flex-col items-end gap-1 lg:items-center">
               <ComingSoonBadge />
-              Work item transfers and conversions
+              工作项转移和转换
             </span>
           ),
           enterprise: (
             <span className="flex flex-col items-end gap-1 lg:items-center">
               <ComingSoonBadge />
-              Work item transfers and conversions
+              工作项转移和转换
             </span>
           ),
         },
@@ -202,7 +202,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Work item Types",
+        title: "工作项类型",
         description: "Create your own work item types with your own\nproperties.",
         cloud: {
           free: false,
@@ -258,7 +258,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Epics",
+        title: "史诗",
         description: "Organize long-term work in epics that house work items,\ncycles, and modules.",
         cloud: {
           free: false,
@@ -485,7 +485,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Views",
+        title: "视图",
         description: "Save sort, filter, and display options on a layout to a\nview.",
         cloud: {
           free: true,
@@ -692,7 +692,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Roles",
+        title: "角色",
         description: "Choose from one of four pre-defined roles or create\ncustom ones with RBAC.",
         cloud: {
           free: "Basic",
@@ -703,7 +703,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Guests",
+        title: "访客",
         description: "Let some users see everything or just their work items in\na project.",
         cloud: {
           free: false,
@@ -806,7 +806,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
     title: "Knowledge management",
     features: [
       {
-        title: "Pages",
+        title: "页面",
         description: "Build knowledge bases for your teams which are\naccessible & shareable.",
         cloud: {
           free: true,
@@ -850,7 +850,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Publish",
+        title: "发布",
         description:
           "Put your pages on the web for external users and let\nthem comment without signing into your workspace.",
         cloud: {
@@ -873,7 +873,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Exports",
+        title: "导出",
         description: "Export page content into PDFs or Word-compatible\ndocs.",
         cloud: {
           free: false,
@@ -884,7 +884,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Templates",
+        title: "模板",
         description: "Use pages as templates for your project, team, or\nworkspace.",
         cloud: {
           free: false,
@@ -919,7 +919,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
         },
       },
       {
-        title: "Nested Pages",
+        title: "嵌套页面",
         description: "Pages inside a page, organize your pages\nas you see fit for the progressive\ndisclosure.",
         comingSoon: true,
         cloud: {
@@ -962,7 +962,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
   },
   {
     id: "integrations",
-    title: "Integrations",
+    title: "集成",
     comingSoon: true,
     features: [
       {
@@ -1054,7 +1054,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
   },
   {
     id: "security",
-    title: "Security",
+    title: "安全",
     features: [
       {
         title: "SAML",
@@ -1203,7 +1203,7 @@ export const PLANS_COMPARISON_LIST: TPlansComparisonDetails[] = [
   },
   {
     id: "support",
-    title: "Support",
+    title: "支持",
     features: [
       {
         title: "Channels",

@@ -40,16 +40,16 @@ type TPeekModeOption = {
 };
 
 const PEEK_MODES: TPeekModeOption[] = [
-  { key: "side", icon: SidePeekOutline, label: "Side Peek" },
+  { key: "side", icon: SidePeekOutline, label: "侧边预览" },
   {
     key: "modal",
     icon: ModalPeekOutline,
-    label: "Modal",
+    label: "模态框",
   },
   {
     key: "full",
     icon: FullScreenPeekOutline,
-    label: "Full Screen",
+    label: "全屏",
   },
 ];
 
@@ -67,8 +67,8 @@ export const PeekOverviewHeader = observer(function PeekOverviewHeader(props: Pr
     copyTextToClipboard(urlToCopy).then(() => {
       setToast({
         type: "success",
-        title: "Link copied!",
-        message: "Work item link copied to clipboard.",
+        title: "链接已复制！",
+        message: "工作项链接已复制到剪贴板",
       });
     });
   };

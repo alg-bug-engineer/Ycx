@@ -75,7 +75,7 @@ export const PlanUpgradeCard = observer(function PlanUpgradeCard(props: PlanUpgr
       {price.recurring === "month" && "Monthly"}
       {price.recurring === "year" && (
         <>
-          Yearly
+          按年
           {yearlyDiscount > 0 && (
             <span className="text-caption-sm ml-1 rounded-full bg-accent-primary px-1.5 py-0.5 text-on-color">
               -{yearlyDiscount}%

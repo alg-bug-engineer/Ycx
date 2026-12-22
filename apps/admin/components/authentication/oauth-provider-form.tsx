@@ -80,7 +80,7 @@ export function OAuthProviderForm<T extends FieldValues>(props: Props<T>) {
                   onClick={(e) => void onSave(e)}
                   loading={isSubmitting}
                   disabled={!isDirty}
-                  label={isSubmitting ? "Saving" : "Save changes"}
+                  label={isSubmitting ? "保存中" : "保存更改"}
                 />
                 <Button
                   variant="secondary"
@@ -88,13 +88,13 @@ export function OAuthProviderForm<T extends FieldValues>(props: Props<T>) {
                   stretch="auto"
                   nativeButton={false}
                   render={<Link href="/authentication" onClick={handleGoBack} />}
-                  label="Go back"
+                  label="返回"
                 />
               </div>
             </div>
           </div>
           <div className="col-span-2 flex flex-col gap-y-6 md:col-span-1">
-            <div className="text-h6-medium text-primary">Ycx-provided details for {providerName}</div>
+            <div className="text-h6-medium text-primary">Ycx 提供的配置 {providerName}</div>
             <div className="flex flex-col gap-y-4">
               <div className="flex flex-col gap-y-4 rounded-lg bg-layer-1 px-6 py-4">
                 {serviceDetails.map((field) => (
@@ -105,7 +105,7 @@ export function OAuthProviderForm<T extends FieldValues>(props: Props<T>) {
                 <div className="flex flex-col overflow-hidden rounded-lg">
                   <div className="flex items-center gap-x-2 bg-layer-3 px-6 py-3 text-caption-sm-medium text-secondary uppercase">
                     <MonitorOutline className="size-3.5" />
-                    Web
+                    网页端
                   </div>
                   <div className="flex flex-col gap-y-4 bg-layer-1 px-6 py-4">
                     {webServiceDetails.map((field) => (

@@ -63,7 +63,7 @@ const EXPIRY_DATE_OPTIONS = [
 /** The expiry picker's rows: the presets plus the "Custom" row that reveals the date picker. */
 const EXPIRY_SELECT_OPTIONS = [
   ...EXPIRY_DATE_OPTIONS.map(({ key, label }) => ({ value: key, label })),
-  { value: "custom", label: "Custom" },
+  { value: "custom", label: "自定义" },
 ];
 
 const defaultValues: Partial<IApiToken> = {
@@ -109,7 +109,7 @@ export function CreateApiTokenForm(props: Props) {
     if (!neverExpires && (!data.expired_at || (data.expired_at === "custom" && !customDate)))
       return setToast({
         type: "error",
-        title: "Error!",
+        title: "错误！",
         message: "Please select an expiration date.",
       });
 
@@ -202,7 +202,7 @@ export function CreateApiTokenForm(props: Props) {
                   render={({ field: { onChange, value } }) => (
                     <SelectField<string>
                       name="expired_at"
-                      aria-label="Set expiration date"
+                      aria-label="设置到期日期"
                       size="md"
                       variant="pill"
                       value={value ?? null}
@@ -216,7 +216,7 @@ export function CreateApiTokenForm(props: Props) {
                           : (EXPIRY_SELECT_OPTIONS.find((option) => option.value === expiry)?.label ?? expiry)
                       }
                       icon={<CalendarOutline className="size-3.5 shrink-0" />}
-                      placeholder="Set expiration date"
+                      placeholder="设置到期日期"
                       disabled={neverExpires}
                     />
                   )}

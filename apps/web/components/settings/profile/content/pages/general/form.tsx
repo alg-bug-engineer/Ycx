@@ -99,7 +99,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
       .then(() => {
         setToast({
           type: "success",
-          title: "Success!",
+          title: "成功！",
           message: "Profile picture deleted successfully.",
         });
         setValue("avatar_url", "");
@@ -108,8 +108,8 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
       .catch(() => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: "There was some error in deleting your profile picture. Please try again.",
+          title: "错误！",
+          message: "删除头像失败，请重试。",
         });
       })
       .finally(() => {
@@ -141,7 +141,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
       setToast({
         type: "error",
         title: t("toast.error"),
-        message: error instanceof Error ? error.message : "Failed to process cover image",
+        message: error instanceof Error ? error.message : "封面图片处理失败",
       });
       setIsLoading(false);
       return;
@@ -179,11 +179,11 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
     setPromiseToast(updatePromise, {
       loading: "Updating...",
       success: {
-        title: "Success!",
+        title: "成功！",
         message: () => `Profile updated successfully.`,
       },
       error: {
-        title: "Error!",
+        title: "错误！",
         message: () => `There was some error in updating your profile. Please try again.`,
       },
     });
@@ -348,7 +348,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                     value={value}
                     ref={ref}
                     error={errors.email?.message}
-                    placeholder="Enter your email"
+                    placeholder="请输入邮箱"
                     autoComplete="on"
                     disabled
                   />

@@ -38,8 +38,8 @@ function WorkspaceViewsPage() {
               size="2xl"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search"
-              aria-label="Search"
+              placeholder="搜索"
+              aria-label="搜索"
             />
           </InputGroup>
         </div>

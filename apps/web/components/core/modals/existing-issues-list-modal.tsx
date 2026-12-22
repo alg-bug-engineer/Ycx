@@ -239,13 +239,13 @@ export function ExistingIssuesListModal(props: Props) {
             {/* TODO: Translate here */}
             {searchTerm !== "" && (
               <h5 className="px-3 py-1 text-body-xs-regular text-secondary">
-                Search results for{" "}
+                搜索结果{" "}
                 <span className="text-primary">
                   {'"'}
                   {searchTerm}
                   {'"'}
                 </span>{" "}
-                in project:
+                所属项目
               </h5>
             )}
 

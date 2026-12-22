@@ -133,7 +133,7 @@ export const Exporter = observer(function Exporter(props: Props) {
                     logo_props: project.logo_props,
                   };
                 }}
-                placeholder="All projects"
+                placeholder="所有项目"
                 className="w-full"
               />
               <Checkbox

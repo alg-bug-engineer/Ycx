@@ -33,7 +33,7 @@ function ProjectSettingsPage() {
           variant="primary"
           size="sm"
           stretch="auto"
-          label="Start your first project"
+          label="开始您的第一个项目"
           onClick={() => toggleCreateProjectModal(true)}
         />
       </div>

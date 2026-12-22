@@ -120,9 +120,7 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
     return (
       <div className="flex flex-col gap-10">
         <span className="text-center text-body-sm-regular text-tertiary">
-          You don&apos;t seem to have any invites to a workspace and your instance admin has restricted creation of new
-          workspaces. Please ask a workspace owner or admin to invite you to a workspace first and come back to this
-          screen to join.
+          暂无工作区邀请，且管理员已限制创建工作区。请联系管理员获取邀请。
         </span>
       </div>
     );
@@ -134,7 +132,7 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
         void handleSubmit(handleCreateWorkspace)(e);
       }}
     >
-      <CommonOnboardingHeader title="Create your workspace" description="All your work — unified." />
+      <CommonOnboardingHeader title="创建您的工作区" description="集中管理你的工作" />
       <div className="flex flex-col gap-8">
         <Controller
           control={control}
@@ -164,7 +162,7 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
                   shouldValidate: true,
                 });
               }}
-              placeholder="Enter workspace name"
+              placeholder="请输入工作区名称"
               ref={ref}
               // eslint-disable-next-line jsx-a11y/no-autofocus
               autoFocus
@@ -266,13 +264,7 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
           label={t("workspace_creation.button.default")}
         />
         {hasInvitations && (
-          <Button
-            variant="ghost"
-            size="lg"
-            stretch="full"
-            onClick={handleCurrentViewChange}
-            label="Join existing workspace"
-          />
+          <Button variant="ghost" size="lg" stretch="full" onClick={handleCurrentViewChange} label="加入已有工作区" />
         )}
       </div>
     </form>

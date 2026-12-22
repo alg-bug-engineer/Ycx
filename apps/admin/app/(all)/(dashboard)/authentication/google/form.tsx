@@ -25,7 +25,7 @@ type GoogleConfigFormValues = Record<TInstanceGoogleAuthenticationConfigurationK
 
 const GOOGLE_FORM_SWITCH_FIELD: TControllerSwitchFormField<GoogleConfigFormValues> = {
   name: "ENABLE_GOOGLE_SYNC",
-  label: "Google",
+  label: "GitLab 登录设置",
 };
 
 export function InstanceGoogleConfigForm(props: Props) {
@@ -47,18 +47,18 @@ export function InstanceGoogleConfigForm(props: Props) {
     {
       key: "GOOGLE_CLIENT_ID",
       type: "text",
-      label: "Client ID",
+      label: "客户端ID",
       description: (
         <>
-          Your client ID lives in your Google API Console.{" "}
+          请在谷歌控制台查看客户端编号。{" "}
           <a
             href="https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow#creatingcred"
             target="_blank"
             className="text-accent-primary hover:underline"
             rel="noreferrer"
-            aria-label="Google OAuth client ID documentation"
+            aria-label="客户端编号文档"
           >
-            Learn more
+            了解更多
           </a>
         </>
       ),
@@ -69,18 +69,18 @@ export function InstanceGoogleConfigForm(props: Props) {
     {
       key: "GOOGLE_CLIENT_SECRET",
       type: "password",
-      label: "Client secret",
+      label: "客户端密钥",
       description: (
         <>
-          Your client secret should also be in your Google API Console.{" "}
+          请在谷歌控制台查看客户端密钥。{" "}
           <a
             href="https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid"
             target="_blank"
             className="text-accent-primary hover:underline"
             rel="noreferrer"
-            aria-label="Google OAuth client secret documentation"
+            aria-label="客户端密钥文档"
           >
-            Learn more
+            了解更多
           </a>
         </>
       ),
@@ -93,20 +93,19 @@ export function InstanceGoogleConfigForm(props: Props) {
   const GOOGLE_COMMON_SERVICE_DETAILS: TCopyField[] = [
     {
       key: "Origin_URL",
-      label: "Origin URL",
+      label: "源 URL",
       url: originURL,
       description: (
         <p>
-          We will auto-generate this. Paste this into your{" "}
-          <CodeBlock darkerShade>Authorized JavaScript origins</CodeBlock> field. For this OAuth client{" "}
+          系统会自动生成，请将其粘贴到 <CodeBlock darkerShade>授权来源</CodeBlock> 字段。此客户端的{" "}
           <a
             href="https://console.cloud.google.com/apis/credentials/oauthclient"
             target="_blank"
             className="text-accent-primary hover:underline"
             rel="noreferrer"
-            aria-label="Google Cloud Console OAuth client credentials"
+            aria-label="谷歌云控制台客户端凭据"
           >
-            here.
+            此处
           </a>
         </p>
       ),
@@ -116,20 +115,19 @@ export function InstanceGoogleConfigForm(props: Props) {
   const GOOGLE_SERVICE_DETAILS: TCopyField[] = [
     {
       key: "Callback_URI",
-      label: "Callback URI",
+      label: "回调地址",
       url: `${originURL}/auth/google/callback/`,
       description: (
         <p>
-          We will auto-generate this. Paste this into your <CodeBlock darkerShade>Authorized Redirect URI</CodeBlock>{" "}
-          field. For this OAuth client{" "}
+          系统会自动生成，请将其粘贴到 <CodeBlock darkerShade>授权重定向地址</CodeBlock> 字段。此客户端的{" "}
           <a
             href="https://console.cloud.google.com/apis/credentials/oauthclient"
             target="_blank"
             className="text-accent-primary hover:underline"
             rel="noreferrer"
-            aria-label="Google Cloud Console OAuth client credentials"
+            aria-label="谷歌云控制台客户端凭据"
           >
-            here.
+            此处
           </a>
         </p>
       ),

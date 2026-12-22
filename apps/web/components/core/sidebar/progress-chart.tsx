@@ -56,8 +56,8 @@ function ProgressChart({ distribution, totalIssues, className = "", plotTitle = 
             },
           },
         ]}
-        xAxis={{ key: "name", label: "Date" }}
-        yAxis={{ key: "current", label: "Completion" }}
+        xAxis={{ key: "name", label: "日期" }}
+        yAxis={{ key: "current", label: "完成" }}
         margin={{ bottom: 30 }}
         className="h-[370px] w-full"
         legend={{

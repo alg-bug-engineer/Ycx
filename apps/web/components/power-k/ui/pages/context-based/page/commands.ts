@@ -62,7 +62,7 @@ export const usePowerKPageContextBasedActions = (): TPowerKCommandConfig[] => {
     } catch {
       setToast({
         type: "error",
-        title: "Some error occurred",
+        title: "发生错误，请重试",
       });
     }
   }, [addToFavorites, removePageFromFavorites, isFavorite]);
