@@ -23,8 +23,8 @@ const PAGE_SORTING_KEY_OPTIONS: {
   label: string;
 }[] = [
   { key: "name", label: "名称" },
-  { key: "created_at", label: "Date created" },
-  { key: "updated_at", label: "Date modified" },
+  { key: "created_at", label: "创建时间" },
+  { key: "updated_at", label: "最近修改" },
 ];
 
 export function PageOrderByDropdown(props: Props) {

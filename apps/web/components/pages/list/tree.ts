@@ -58,3 +58,8 @@ export function directory(entries: Entry[], query = "", closed = new Set<string>
       entries.filter((e) => e.id !== id && parents.get(id) !== e.id && !paths.get(e.id)?.includes(id)),
   };
 }
+
+export function wikiName(props?: object | null) {
+  const title = props && "wiki_title" in props ? props.wiki_title : undefined;
+  return typeof title === "string" && title.trim() ? title.trim() : "知识库";
+}

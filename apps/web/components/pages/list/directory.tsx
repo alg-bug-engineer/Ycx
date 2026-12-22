@@ -4,19 +4,16 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import {
-  AddOutline,
-  ChevronRightOutline,
-  PagesOutline,
-  SearchOutline,
-  MoreHorizontalOutline,
-} from "@makeplane/propel/icons";
+import { AddOutline, ChevronRightOutline, PagesOutline, SearchOutline } from "@makeplane/propel/icons";
 import { directory } from "./tree";
 import type { Entry } from "./tree";
 
+import { createContext } from "react";
+export const MoveDocument = createContext<((id: string) => void) | null>(null);
 type Props = {
+  actions?: (id: string) => React.ReactNode;
   entries: Entry[];
   current?: string;
   base: string;
@@ -26,7 +23,7 @@ type Props = {
   children?: React.ReactNode;
 };
 
-export function DocumentDirectory({ entries, current, base, create, move, listRow, children }: Props) {
+export function DocumentDirectory({ entries, current, base, create, move, listRow, children, actions }: Props) {
   const [query, setQuery] = useState("");
   const [closed, setClosed] = useState(new Set<string>());
   const [hidden, setHidden] = useState(false);
@@ -83,96 +80,96 @@ export function DocumentDirectory({ entries, current, base, create, move, listRo
     if (parent) setClosed((prev) => new Set([...prev].filter((key) => key !== parent)));
     return run(() => move(id, parent));
   }
+  const startMove = useCallback(
+    (id: string) => {
+      setFilter("");
+      setMoving(entries.find((e) => e.id === id));
+    },
+    [entries]
+  );
   const rows = tree.rows.map((row) => (
-    <div
-      key={row.id}
-      className="wiki-row"
-      draggable={row.editable && !busy}
-      onDragStart={(event) => {
-        if (!row.editable || busy) {
+    <MoveDocument.Provider key={row.id} value={startMove}>
+      <div
+        key={row.id}
+        className="wiki-row"
+        draggable={row.editable && !busy}
+        onDragStart={(event) => {
+          if (!row.editable || busy) {
+            event.preventDefault();
+            return;
+          }
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("application/x-plane-page", row.id);
+          setDragged(row.id);
+        }}
+        onDragOver={(event) => {
+          if (!allowed.has(row.id)) return;
           event.preventDefault();
-          return;
-        }
-        event.dataTransfer.effectAllowed = "move";
-        event.dataTransfer.setData("application/x-plane-page", row.id);
-        setDragged(row.id);
-      }}
-      onDragOver={(event) => {
-        if (!allowed.has(row.id)) return;
-        event.preventDefault();
-        event.dataTransfer.dropEffect = "move";
-        setOver(row.id);
-      }}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(undefined);
-      }}
-      onDragEnd={() => {
-        setDragged(undefined);
-        setOver(undefined);
-      }}
-      onDrop={(event) => {
-        if (!dragged || !allowed.has(row.id)) return;
-        event.preventDefault();
-        setOver(undefined);
-        setDragged(undefined);
-        void relocate(dragged, row.id);
-      }}
-      data-over={over === row.id}
-      data-selected={current === row.id}
-      style={{ paddingInlineStart: Math.min(7, row.depth) * 15 + 4 }}
-    >
-      {row.branch ? (
-        <button
-          type="button"
-          disabled={!!query.trim()}
-          aria-expanded={row.open}
-          title={row.open ? "折叠子页" : "展开子页"}
-          onClick={() => toggle(row.id)}
-        >
-          <ChevronRightOutline className={row.open ? "size-3.5 rotate-90" : "size-3.5"} />
-        </button>
-      ) : (
-        <span style={{ width: 24, flexShrink: 0 }} />
-      )}
-      {listRow ? (
-        <div className="min-w-0 flex-1">{listRow(row.id)}</div>
-      ) : (
-        <Link
-          draggable={false}
-          title={row.name}
-          aria-current={current === row.id ? "page" : undefined}
-          to={base + "/" + row.id}
-          onClick={() => setMobile(false)}
-        >
-          <PagesOutline className="size-4 shrink-0" />
-          <span className="truncate">{row.name}</span>
-        </Link>
-      )}
-      {row.editable && (
-        <div className="wiki-tools">
-          {create && (
-            <button
-              type="button"
-              disabled={busy}
-              title={`在「${row.name}」下新建子页`}
-              onClick={() => void run(() => create(row.id))}
-            >
-              <AddOutline className="size-4" />
-            </button>
-          )}
+          event.dataTransfer.dropEffect = "move";
+          setOver(row.id);
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(undefined);
+        }}
+        onDragEnd={() => {
+          setDragged(undefined);
+          setOver(undefined);
+        }}
+        onDrop={(event) => {
+          if (!dragged || !allowed.has(row.id)) return;
+          event.preventDefault();
+          setOver(undefined);
+          setDragged(undefined);
+          void relocate(dragged, row.id);
+        }}
+        data-over={over === row.id}
+        data-selected={current === row.id}
+        style={{ paddingInlineStart: Math.min(7, row.depth) * 15 + 4 }}
+      >
+        {row.branch ? (
           <button
             type="button"
-            title={`移动「${row.name}」`}
-            onClick={() => {
-              setFilter("");
-              setMoving(row);
-            }}
+            disabled={!!query.trim()}
+            aria-expanded={row.open}
+            title={row.open ? "折叠子页" : "展开子页"}
+            onClick={() => toggle(row.id)}
           >
-            <MoreHorizontalOutline className="size-4" />
+            <ChevronRightOutline className={row.open ? "size-3.5 rotate-90" : "size-3.5"} />
           </button>
-        </div>
-      )}
-    </div>
+        ) : (
+          <span style={{ width: 24, flexShrink: 0 }} />
+        )}
+        {listRow ? (
+          <div className="min-w-0 flex-1">{listRow(row.id)}</div>
+        ) : (
+          <Link
+            draggable={false}
+            title={row.name}
+            aria-current={current === row.id ? "page" : undefined}
+            to={base + "/" + row.id}
+            onClick={() => setMobile(false)}
+          >
+            <PagesOutline className="size-4 shrink-0" />
+            <span className="truncate">{row.name}</span>
+          </Link>
+        )}
+        {row.editable && (
+          <div className="wiki-tools">
+            {create && (
+              <button
+                type="button"
+                disabled={busy}
+                title={`在「${row.name}」下新建子页`}
+                onClick={() => void run(() => create(row.id))}
+              >
+                <AddOutline className="size-4" />
+              </button>
+            )}
+            {!listRow && actions?.(row.id)}
+          </div>
+        )}
+      </div>
+    </MoveDocument.Provider>
   ));
   const picker = (
     <dialog className="wiki-picker" ref={dialog} onClose={() => setMoving(undefined)}>

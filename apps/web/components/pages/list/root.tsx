@@ -12,6 +12,7 @@ import type { TPageNavigationTabs } from "@plane/types";
 import { ListLayout } from "@/components/core/list";
 import { EPageStoreType, usePageStore } from "@/hooks/store";
 import { PageListBlock } from "./block";
+import { PageActions } from "../dropdowns";
 import { DocumentDirectory } from "./directory";
 
 type Props = { pageType?: TPageNavigationTabs; storeType?: EPageStoreType; children?: React.ReactNode };
@@ -72,6 +73,16 @@ export const PagesListRoot = observer(function PagesListRoot({
       base={base}
       create={store.canCurrentUserCreatePage && tab !== "archived" ? create : undefined}
       move={move}
+      actions={(id) => {
+        const page = store.getPageById(id);
+        return page ? (
+          <PageActions
+            page={page}
+            storeType={storeType}
+            optionsOrder={["rename", "directory-move", "copy-link", "make-a-copy", "archive-restore", "delete"]}
+          />
+        ) : null;
+      }}
       listRow={pageType ? (id) => <PageListBlock pageId={id} storeType={storeType} /> : undefined}
     >
       {children}

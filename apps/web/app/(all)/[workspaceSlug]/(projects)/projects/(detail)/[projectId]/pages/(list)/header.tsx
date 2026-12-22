@@ -18,8 +18,9 @@ import type { TPage } from "@plane/types";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { Header } from "@plane/blocks/layout";
 // helpers
-import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
+import { EUserProjectRoles } from "@plane/types";
 // hooks
+import { wikiName } from "@/components/pages/list/tree";
 import { useProject } from "@/hooks/store/use-project";
 // plane web imports
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
@@ -36,7 +37,22 @@ export const PagesListHeader = observer(function PagesListHeader() {
   const searchParams = useSearchParams();
   const pageType = searchParams.get("type");
   // store hooks
-  const { currentProjectDetails, loader } = useProject();
+  const { currentProjectDetails, loader, updateProject } = useProject();
+  const name = wikiName(currentProjectDetails?.logo_props);
+  const [draft, setDraft] = useState<string | null>(null);
+  const canRename = currentProjectDetails?.member_role === EUserProjectRoles.ADMIN;
+  async function save() {
+    const title = draft?.trim();
+    if (!currentProjectDetails || !workspaceSlug || !title || title.length > 60) return;
+    setDraft(null);
+    if (title === name) return;
+    const logo_props = { ...currentProjectDetails.logo_props, wiki_title: title };
+    try {
+      await updateProject(String(workspaceSlug), currentProjectDetails.id, { logo_props });
+    } catch {
+      setToast({ type: "error", title: "知识库名称保存失败，请检查项目管理权限" });
+    }
+  }
   const { canCurrentUserCreatePage, createPage } = usePageStore(EPageStoreType.PROJECT);
   // handle page create
   const handleCreatePage = async () => {
@@ -73,12 +89,49 @@ export const PagesListHeader = observer(function PagesListHeader() {
           />
           <Breadcrumbs.Item
             component={
-              <BreadcrumbLink
-                label="页面"
-                href={`/${workspaceSlug}/projects/${currentProjectDetails?.id}/pages/`}
-                icon={<PagesOutline className="h-4 w-4 text-tertiary" />}
-                isLast
-              />
+              <div className="flex items-center gap-2">
+                <PagesOutline className="size-4 text-tertiary" />
+                {draft === null ? (
+                  <button
+                    type="button"
+                    className="max-w-64 truncate font-medium"
+                    title={canRename ? "修改知识库名称" : name}
+                    disabled={!canRename}
+                    onClick={() => setDraft(name)}
+                  >
+                    {name}
+                    {canRename && <span className="ml-2 text-tertiary">✎</span>}
+                  </button>
+                ) : (
+                  <form
+                    className="flex gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void save();
+                    }}
+                  >
+                    <input
+                      ref={(element) => {
+                        if (element && document.activeElement !== element) element.focus();
+                      }}
+                      className="rounded border border-strong px-2"
+                      aria-label="知识库名称"
+                      maxLength={60}
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") setDraft(null);
+                      }}
+                    />
+                    <button type="submit" disabled={!draft.trim()}>
+                      保存
+                    </button>
+                    <button type="button" onClick={() => setDraft(null)}>
+                      取消
+                    </button>
+                  </form>
+                )}
+              </div>
             }
             isLast
           />
@@ -90,7 +143,7 @@ export const PagesListHeader = observer(function PagesListHeader() {
             variant="primary"
             size="md"
             stretch="auto"
-            label={isCreatingPage ? "添加中" : "添加页面"}
+            label={isCreatingPage ? "添加中" : "新建文档"}
             onClick={handleCreatePage}
             loading={isCreatingPage}
           />

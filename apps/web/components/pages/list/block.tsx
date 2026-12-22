@@ -50,7 +50,7 @@ export const PageListBlock = observer(function PageListBlock(props: TPageListBlo
           )}
         </span>
       }
-      title={getPageName(name)}
+      title={name?.trim() ? getPageName(name) : "未命名文档"}
       leftElementClassName="gap-2"
       itemLink={getRedirectionLink()}
       actionableItems={<BlockItemAction page={page} parentRef={parentRef} storeType={storeType} />}

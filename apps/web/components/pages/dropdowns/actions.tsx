@@ -4,7 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import { isValidElement, useMemo, useState } from "react";
+import { MoveDocument } from "../list/directory";
+import { useContext, isValidElement, useMemo, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import {
@@ -41,6 +42,8 @@ import { usePageFlag } from "@/hooks/use-page-flag";
 import type { TPageInstance } from "@/store/pages/base-page";
 
 export type TPageActions =
+  | "rename"
+  | "directory-move"
   | "full-screen"
   | "sticky-toolbar"
   | "copy-markdown"
@@ -67,9 +70,12 @@ export const PageActions = observer(function PageActions(props: Props) {
   const { extraOptions, optionsOrder, page, parentRef, storeType } = props;
   // plane hooks
   const { t } = useTranslation();
+  const moveDocument = useContext(MoveDocument);
+  const editable = page.canCurrentUserEditPage && !page.is_locked && !page.archived_at;
+  const currentName = page.name;
   // states
   const [deletePageModal, setDeletePageModal] = useState(false);
-  const [movePageModal, setMovePageModal] = useState(false);
+  const [, setMovePageModal] = useState(false);
   // params
   const { workspaceSlug } = useParams();
   // page flag
@@ -96,6 +102,24 @@ export const PageActions = observer(function PageActions(props: Props) {
   const MENU_ITEMS = useMemo(
     function MENU_ITEMS() {
       const menuItems: (TContextMenuItem & { key: TPageActions })[] = [
+        {
+          key: "rename",
+          title: "重命名",
+          shouldRender: editable,
+          action: () => {
+            const title = window.prompt("文档名称", currentName ?? "")?.trim();
+            if (title && title !== currentName) page.updateTitle(title);
+          },
+        },
+        {
+          key: "directory-move",
+          title: "移动到…",
+          icon: ExportOutline,
+          shouldRender: editable && !!moveDocument,
+          action: () => {
+            if (page.id) moveDocument?.(page.id);
+          },
+        },
         {
           key: "toggle-lock",
           action: () => {
@@ -149,11 +173,15 @@ export const PageActions = observer(function PageActions(props: Props) {
         {
           key: "delete",
           action: () => {
-            setDeletePageModal(true);
+            if (archived_at) setDeletePageModal(true);
+            else if (
+              window.confirm(`将「${currentName || "未命名文档"}」及其全部子文档移入回收站？可在“归档与回收站”中恢复。`)
+            )
+              pageOperations.toggleArchive();
           },
-          title: "删除",
+          title: archived_at ? "永久删除" : "删除",
           icon: DeleteOutline,
-          shouldRender: canCurrentUserDeletePage && !!archived_at,
+          shouldRender: canCurrentUserDeletePage && (!!archived_at || canCurrentUserArchivePage),
         },
         {
           key: "move",
@@ -170,6 +198,10 @@ export const PageActions = observer(function PageActions(props: Props) {
     },
     [
       extraOptions,
+      editable,
+      moveDocument,
+      page,
+      currentName,
       is_locked,
       canCurrentUserLockPage,
       access,

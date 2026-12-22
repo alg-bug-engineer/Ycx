@@ -81,6 +81,8 @@ export const BlockItemAction = observer(function BlockItemAction(props: Props) {
       {/* quick actions dropdown */}
       <PageActions
         optionsOrder={[
+          "rename",
+          "directory-move",
           "open-in-new-tab",
           "copy-link",
           "make-a-copy",

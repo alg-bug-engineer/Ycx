@@ -44,3 +44,11 @@ test("search expands matching paths and moving excludes descendants and current 
     ["指南", "巡检"]
   );
 });
+
+import { wikiName } from "./tree.ts";
+test("shared title and legacy project defaults", () => {
+  deepStrictEqual(
+    [wikiName(), wikiName({ wiki_title: "  " }), wikiName({ wiki_title: "  研发手册 " })],
+    ["知识库", "知识库", "研发手册"]
+  );
+});

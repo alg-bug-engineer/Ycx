@@ -28,7 +28,7 @@ const pageTabs: { key: TPageNavigationTabs; label: string }[] = [
   },
   {
     key: "archived",
-    label: "已归档",
+    label: "归档与回收站",
   },
 ];
 
