@@ -8,7 +8,7 @@ from datetime import datetime
 from django.core.serializers.json import DjangoJSONEncoder
 
 # Django imports
-from django.db import connection
+from django.db import transaction, connection
 from django.db.models import (
     Exists,
     OuterRef,
@@ -63,7 +63,7 @@ def unarchive_archive_page_and_descendants(page_id, archived_at):
     sql = """
     WITH RECURSIVE descendants AS (
         SELECT id FROM pages WHERE id = %s
-        UNION ALL
+        UNION
         SELECT pages.id FROM pages, descendants WHERE pages.parent_id = descendants.id
     )
     UPDATE pages SET archived_at = %s WHERE id IN (SELECT id FROM descendants);
@@ -96,7 +96,6 @@ class PageViewSet(BaseViewSet):
                 projects__project_projectmember__is_active=True,
                 projects__archived_at__isnull=True,
             )
-            .filter(parent__isnull=True)
             .filter(Q(owned_by=self.request.user) | Q(access=0))
             .prefetch_related("projects")
             .select_related("workspace")
@@ -167,6 +166,7 @@ class PageViewSet(BaseViewSet):
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    @transaction.atomic
     def partial_update(self, request, slug, project_id, page_id):
         try:
             page = Page.objects.get(
@@ -179,14 +179,24 @@ class PageViewSet(BaseViewSet):
             if page.is_locked:
                 return Response({"error": "Page is locked"}, status=status.HTTP_400_BAD_REQUEST)
 
-            parent = request.data.get("parent", None)
-            if parent:
-                _ = Page.objects.get(
-                    pk=parent,
-                    workspace__slug=slug,
-                    projects__id=project_id,
-                    project_pages__deleted_at__isnull=True,
-                )
+            if "parent" in request.data:
+                if page.access != Page.PUBLIC_ACCESS and page.owned_by_id != request.user.id:
+                    return Response(status=403)
+                Project.objects.select_for_update().get(pk=project_id)
+                ancestor = request.data["parent"]
+                seen = {str(page.id)}
+                while ancestor is not None:
+                    if str(ancestor) in seen:
+                        return Response({"error": "Circular page hierarchy"}, status=400)
+                    seen.add(str(ancestor))
+                    candidate = Page.objects.get(
+                        pk=ancestor, workspace__slug=slug, projects__id=project_id,
+                        project_pages__deleted_at__isnull=True, archived_at__isnull=True,
+                        access=page.access,
+                    )
+                    if candidate.access != Page.PUBLIC_ACCESS and candidate.owned_by_id != request.user.id:
+                        return Response(status=403)
+                    ancestor = candidate.parent_id
 
             # Only update access if the page owner is the requesting  user
             if page.access != request.data.get("access", page.access) and page.owned_by_id != request.user.id:
@@ -421,7 +431,6 @@ class PageViewSet(BaseViewSet):
                 projects__project_projectmember__is_active=True,
                 projects__archived_at__isnull=True,
             )
-            .filter(parent__isnull=True)
             .filter(Q(owned_by=request.user) | Q(access=0))
             .annotate(
                 project=Exists(

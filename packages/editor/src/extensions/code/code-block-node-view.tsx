@@ -9,7 +9,8 @@ import { NodeViewWrapper, NodeViewContent } from "@tiptap/react";
 import ts from "highlight.js/lib/languages/typescript";
 import { common, createLowlight } from "lowlight";
 import { CopyOutline, TickOutline } from "@makeplane/propel/icons";
-import { useState } from "react";
+import { diagramSource } from "./diagram";
+import { useEffect, useState } from "react";
 // ui
 import { IconButton } from "@makeplane/propel/components/icon-button";
 // types
@@ -28,6 +29,32 @@ export function CodeBlockComponent({ node }: Props) {
   const [copied, setCopied] = useState(false);
   // derived values
   const attrs = node.attrs as TCodeBlockAttributes;
+
+  const source = diagramSource(node.textContent, attrs.language);
+  const [editing, setEditing] = useState(false);
+  const [preview, setPreview] = useState("");
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setPreview("");
+    setFailed(false);
+    if (!source || editing) return;
+    const timer = setTimeout(async () => {
+      try {
+        const { default: mermaid } = await import("mermaid");
+        if (!active) return;
+        mermaid.initialize({ startOnLoad: false, securityLevel: "sandbox", suppressErrorRendering: true });
+        const { svg } = await mermaid.render("planeDiagram" + Math.random().toString(36).slice(2), source);
+        if (active) setPreview(svg);
+      } catch {
+        if (active) setFailed(true);
+      }
+    }, 250);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [source, editing]);
 
   const copyToClipboard = async (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
     try {
@@ -53,7 +80,20 @@ export function CodeBlockComponent({ node }: Props) {
         />
       </div>
 
-      <pre className="my-2 rounded-lg bg-layer-3 p-4 text-primary">
+      {source && (
+        <div contentEditable={false} className="my-2 rounded-lg border border-subtle p-3">
+          <button
+            type="button"
+            className="text-sm text-secondary hover:text-primary"
+            onClick={() => setEditing(!editing)}
+          >
+            {editing ? "预览图表" : "编辑源码"}
+          </button>
+          {failed && <p role="alert">无法渲染 Mermaid，请检查下方源码。</p>}
+          {preview && !editing && <div className="overflow-auto" dangerouslySetInnerHTML={{ __html: preview }} />}
+        </div>
+      )}
+      <pre hidden={Boolean(source && preview && !editing)} className="my-2 rounded-lg bg-layer-3 p-4 text-primary">
         <NodeViewContent<"code"> as="code" className="whitespace-pre-wrap" />
       </pre>
     </NodeViewWrapper>

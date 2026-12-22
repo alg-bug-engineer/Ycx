@@ -88,6 +88,15 @@ class PageSerializer(BaseSerializer):
         # Get the workspace id from the project
         project = Project.objects.get(pk=project_id)
 
+        parent = validated_data.get("parent")
+        if parent and (
+            parent.archived_at
+            or not parent.projects.filter(pk=project_id).exists()
+            or parent.access != validated_data.get("access", Page.PUBLIC_ACCESS)
+            or (parent.access != Page.PUBLIC_ACCESS and parent.owned_by_id != owned_by_id)
+        ):
+            raise serializers.ValidationError({"parent": "Invalid parent page"})
+
         # Create the page
         page = Page.objects.create(
             **validated_data,

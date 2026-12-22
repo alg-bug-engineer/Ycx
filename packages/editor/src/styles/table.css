@@ -213,3 +213,18 @@
   }
 }
 /* End insert buttons */
+
+/* The editor serializes untouched columns as 150px, including imported tables. */
+.table-wrapper table:not(:has(:is(td, th)[colwidth]:not([colwidth="150"], [colwidth=""]))) {
+  width: 100% !important;
+  min-width: 0 !important;
+  table-layout: auto;
+  col {
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  td,
+  th {
+    overflow-wrap: anywhere;
+  }
+}

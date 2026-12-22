@@ -5,34 +5,77 @@
  */
 
 import { observer } from "mobx-react";
-// types
+import { useParams, useNavigate } from "react-router";
+import { setToast } from "@plane/blocks/toast";
+import { EPageAccess } from "@plane/constants";
 import type { TPageNavigationTabs } from "@plane/types";
-// components
 import { ListLayout } from "@/components/core/list";
-// plane web hooks
-import type { EPageStoreType } from "@/hooks/store";
-import { usePageStore } from "@/hooks/store";
-// local imports
+import { EPageStoreType, usePageStore } from "@/hooks/store";
 import { PageListBlock } from "./block";
+import { DocumentDirectory } from "./directory";
 
-type TPagesListRoot = {
-  pageType: TPageNavigationTabs;
-  storeType: EPageStoreType;
-};
-
-export const PagesListRoot = observer(function PagesListRoot(props: TPagesListRoot) {
-  const { pageType, storeType } = props;
-  // store hooks
-  const { getCurrentProjectFilteredPageIdsByTab } = usePageStore(storeType);
-  // derived values
-  const filteredPageIds = getCurrentProjectFilteredPageIdsByTab(pageType);
-
-  if (!filteredPageIds) return <></>;
-  return (
-    <ListLayout>
-      {filteredPageIds.map((pageId) => (
-        <PageListBlock key={pageId} pageId={pageId} storeType={storeType} />
-      ))}
-    </ListLayout>
+type Props = { pageType?: TPageNavigationTabs; storeType?: EPageStoreType; children?: React.ReactNode };
+export const PagesListRoot = observer(function PagesListRoot({
+  pageType,
+  storeType = EPageStoreType.PROJECT,
+  children,
+}: Props) {
+  const { workspaceSlug, projectId, pageId } = useParams();
+  const navigate = useNavigate();
+  const store = usePageStore(storeType);
+  const current = pageId ? store.getPageById(pageId) : undefined;
+  const tab =
+    pageType ?? (current?.archived_at ? "archived" : current?.access === EPageAccess.PRIVATE ? "private" : "public");
+  const ids =
+    (pageType ? store.getCurrentProjectFilteredPageIdsByTab(tab) : store.getCurrentProjectPageIdsByTab(tab)) ?? [];
+  const entries = ids.flatMap((id) => {
+    const page = store.getPageById(id);
+    return page
+      ? [
+          {
+            id,
+            name: page.name?.trim() || "未命名文档",
+            parent: page.parent,
+            editable: page.canCurrentUserEditPage && !page.is_locked && !page.archived_at,
+          },
+        ]
+      : [];
+  });
+  const base = `/${workspaceSlug}/projects/${projectId}/pages`;
+  async function create(parent?: string) {
+    try {
+      const page = await store.createPage({
+        parent,
+        access: tab === "private" ? EPageAccess.PRIVATE : EPageAccess.PUBLIC,
+      });
+      if (!page?.id) throw new Error("Missing page");
+      void navigate(base + "/" + page.id);
+    } catch {
+      setToast({ type: "error", title: "新建文档失败，请刷新后重试" });
+    }
+  }
+  async function move(id: string, parent: string | null) {
+    try {
+      const page = store.getPageById(id);
+      if (!page) throw new Error("Missing page");
+      await page.update({ parent });
+      setToast({ type: "success", title: "文档已移动" });
+    } catch {
+      setToast({ type: "error", title: "移动失败，请刷新后重试" });
+    }
+  }
+  const content = (
+    <DocumentDirectory
+      key={projectId}
+      entries={entries}
+      current={pageId}
+      base={base}
+      create={store.canCurrentUserCreatePage && tab !== "archived" ? create : undefined}
+      move={move}
+      listRow={pageType ? (id) => <PageListBlock pageId={id} storeType={storeType} /> : undefined}
+    >
+      {children}
+    </DocumentDirectory>
   );
+  return pageType ? <ListLayout>{content}</ListLayout> : content;
 });

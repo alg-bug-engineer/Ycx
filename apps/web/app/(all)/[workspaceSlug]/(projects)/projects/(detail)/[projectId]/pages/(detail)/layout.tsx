@@ -5,6 +5,7 @@
  */
 
 // component
+import { PagesListRoot } from "@/components/pages/list";
 import { Outlet } from "react-router";
 import useSWR from "swr";
 import { AppHeader } from "@/components/core/app-header";
@@ -24,7 +25,9 @@ export default function ProjectPageDetailsLayout({ params }: Route.ComponentProp
     <>
       <AppHeader header={<PageDetailsHeader />} />
       <ContentWrapper>
-        <Outlet />
+        <PagesListRoot>
+          <Outlet />
+        </PagesListRoot>
       </ContentWrapper>
     </>
   );

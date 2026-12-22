@@ -84,6 +84,7 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
   isSyncingWithServer: "syncing" | "synced" | "error" = "syncing";
   // page properties
   id: string | undefined;
+  parent: string | null;
   name: string | undefined;
   logo_props: TLogoProps | undefined;
   description_json: object | undefined;
@@ -121,6 +122,7 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
     super(store, page, services);
 
     this.id = page?.id || undefined;
+    this.parent = page?.parent ?? null;
     this.name = page?.name;
     this.logo_props = page?.logo_props || undefined;
     this.description_json = page?.description_json || undefined;
@@ -146,6 +148,7 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
       isSubmitting: observable.ref,
       // page properties
       id: observable.ref,
+      parent: observable.ref,
       name: observable.ref,
       logo_props: observable.ref,
       description_json: observable.ref,
@@ -271,7 +274,14 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
    * @param {Partial<TPage>} pageData
    */
   update = async (pageData: Partial<TPage>) => {
-    const currentPage = this.asJSON;
+    if ("parent" in pageData) {
+      const result = await this.services.update(pageData);
+      runInAction(() => {
+        this.parent = result.parent ?? null;
+      });
+      return result;
+    }
+    const currentPage: Partial<TPage> = this.asJSON;
     try {
       runInAction(() => {
         Object.keys(pageData).forEach((key) => {
