@@ -18,6 +18,7 @@ import { APITokenService } from "@plane/services";
 // components
 import { CreateApiTokenModal } from "@/components/api-token/modal/create-token-modal";
 import { ApiTokensTable } from "@/components/api-token/tokens-table";
+import { AiConnect } from "@/components/api-token/ai-connect";
 import { ProfileSettingsHeading } from "@/components/settings/profile/heading";
 import { APITokenSettingsLoader } from "@/components/ui/loader/settings/api-token";
 // constants
@@ -64,6 +65,7 @@ export const APITokensProfileSettings = observer(function APITokensProfileSettin
           )
         }
       />
+      <AiConnect />
       {/* the toolbar stays while a query is set, so an emptied list can still be cleared */}
       {(tokens.length > 0 || searchQuery !== "") && (
         <div className="flex items-center justify-between gap-4">

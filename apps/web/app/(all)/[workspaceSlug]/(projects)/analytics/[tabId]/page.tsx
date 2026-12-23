@@ -19,6 +19,7 @@ import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUserPermissions } from "@/hooks/store/user";
+import { Delivery } from "@/components/analytics/delivery";
 import { useAnalyticsTabs } from "@/components/analytics/use-analytics-tabs";
 import type { Route } from "./+types/page";
 
@@ -45,7 +46,10 @@ function AnalyticsPage({ params }: Route.ComponentProps) {
   );
 
   const workspaceSlug = params.workspaceSlug;
-  const ANALYTICS_TABS = useAnalyticsTabs(workspaceSlug.toString());
+  const ANALYTICS_TABS = [
+    ...useAnalyticsTabs(workspaceSlug.toString()),
+    { key: "delivery", label: "研发效能", content: Delivery, isDisabled: false },
+  ];
 
   // the route owns the selected tab; each tab is a link to its route
   const selectedTab = tabId || ANALYTICS_TABS[0]?.key;
@@ -75,9 +79,7 @@ function AnalyticsPage({ params }: Route.ComponentProps) {
                       </TabsList>
                     </div>
 
-                    <div className="shrink-0">
-                      <AnalyticsFilterActions />
-                    </div>
+                    <div className="shrink-0">{selectedTab !== "delivery" && <AnalyticsFilterActions />}</div>
                   </div>
                   {/* Grid wrapper: Propel's TabsPanel omits className, so the single mounted panel
                       gets its fill height from a one-row grid instead. */}

@@ -13,6 +13,10 @@ export class APITokenService extends APIService {
     super(BASE_URL || API_BASE_URL);
   }
 
+  async pairDevice(client: "Cursor" | "Codex", digest: string): Promise<IApiToken> {
+    return (await this.post("/api/users/api-tokens/pair/", { client, digest })).data;
+  }
+
   /**
    * Retrieves all API tokens for a specific workspace
    * @returns {Promise<IApiToken[]>} Array of API tokens associated with the workspace

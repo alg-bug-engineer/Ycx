@@ -820,3 +820,20 @@ class IssueDescriptionVersion(ProjectBaseModel):
         except Exception as e:
             log_exception(e)
             return False
+
+
+class DeliveryEntry(models.Model):
+    issue = models.ForeignKey(Issue, on_delete=models.CASCADE)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    day = models.DateField()
+    minutes = models.PositiveIntegerField(null=True)
+    kind = models.CharField(max_length=10, choices=[("actual", "Actual"), ("estimate", "Estimate"), ("reason", "Reason")])
+    activity = models.OneToOneField(IssueActivity, null=True, on_delete=models.CASCADE)
+    note = models.CharField(max_length=500, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["issue", "author", "day"], condition=Q(kind="actual"), name="daily_card_time"),
+            models.UniqueConstraint(fields=["issue"], condition=Q(kind="estimate"), name="card_time_estimate"),
+        ]

@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 from django.urls import path
+from plane.app.views.delivery import DeliveryView
 from plane.api.views.wiki import WikiFiles, WikiPages
 from .asset import urlpatterns as asset_patterns
 from .cycle import urlpatterns as cycle_patterns
@@ -18,6 +19,7 @@ from .invite import urlpatterns as invite_patterns
 from .sticky import urlpatterns as sticky_patterns
 
 urlpatterns = [
+    path("workspaces/<str:slug>/delivery/", DeliveryView.as_view()),
     *asset_patterns,
     *cycle_patterns,
     *intake_patterns,

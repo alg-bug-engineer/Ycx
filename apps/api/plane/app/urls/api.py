@@ -3,9 +3,11 @@
 # See the LICENSE file for details.
 
 from django.urls import path
-from plane.app.views import ApiTokenEndpoint
+
+from plane.app.views.api import ApiTokenEndpoint, DevicePairEndpoint
 
 urlpatterns = [
+    path("users/api-tokens/pair/", DevicePairEndpoint.as_view(), name="api-device-pair"),
     # API Tokens
     path(
         "users/api-tokens/",

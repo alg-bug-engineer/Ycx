@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+import hashlib
+import re
+
 # Django imports
 from django.utils import timezone
 from django.db.models import Q
@@ -27,6 +30,12 @@ class APIKeyAuthentication(authentication.BaseAuthentication):
         return request.headers.get(self.auth_header_name)
 
     def validate_api_token(self, token):
+        if token.startswith("ycx_digest_"):
+            raise AuthenticationFailed("Given API token is not valid")
+        if token.startswith("ycx_device_"):
+            if not re.fullmatch(r"ycx_device_[0-9a-f]{64}", token):
+                raise AuthenticationFailed("Given API token is not valid")
+            token = "ycx_digest_" + hashlib.sha256(token.encode("ascii")).hexdigest()
         try:
             api_token = APIToken.objects.get(
                 Q(Q(expired_at__gt=timezone.now()) | Q(expired_at__isnull=True)),

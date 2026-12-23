@@ -610,6 +610,10 @@ def create_issue_activity(
     issue_activity.actor_id = issue.created_by_id
     issue_activity.save(update_fields=["created_at", "actor_id"])
     requested_data = json.loads(requested_data) if requested_data is not None else None
+    if requested_data.get("target_date"):
+        track_target_date(
+            requested_data, {}, issue_id, project_id, workspace_id, actor_id, issue_activities, epoch
+        )
     if requested_data.get("assignee_ids") is not None:
         track_assignees(
             requested_data,

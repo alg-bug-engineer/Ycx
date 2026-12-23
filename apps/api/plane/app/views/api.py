@@ -3,8 +3,13 @@
 # See the LICENSE file for details.
 
 # Python import
-from uuid import uuid4
+import re
+from datetime import timedelta
 from typing import Optional
+from uuid import uuid4
+
+from django.db import IntegrityError, transaction
+from django.utils import timezone
 
 # Third party
 from rest_framework.response import Response
@@ -60,3 +65,28 @@ class ApiTokenEndpoint(BaseAPIView):
             serializer.save()
             return Response(APITokenReadSerializer(api_token).data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class DevicePairEndpoint(BaseAPIView):
+    def post(self, request: Request) -> Response:
+        if not isinstance(request.data, dict):
+            return Response(status=status.HTTP_400_BAD_REQUEST)
+        client = request.data.get("client")
+        digest = request.data.get("digest")
+        if client not in ("Cursor", "Codex") or not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
+            return Response(status=status.HTTP_400_BAD_REQUEST)
+
+        # The unique token column atomically consumes the fingerprint, including
+        # across simultaneous approvals. Never accept the fingerprint as a key.
+        try:
+            with transaction.atomic():
+                device = APIToken.objects.create(
+                    user=request.user,
+                    user_type=int(request.user.is_bot),
+                    label=f"{client} · {digest[:8]}",
+                    token="ycx_digest_" + digest,
+                    expired_at=timezone.now() + timedelta(days=30),
+                )
+        except IntegrityError:
+            return Response(status=status.HTTP_409_CONFLICT)
+        return Response(APITokenReadSerializer(device).data, status=status.HTTP_201_CREATED)
