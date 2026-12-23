@@ -31,7 +31,7 @@ export const IssueDescriptionActivity = observer(function IssueDescriptionActivi
     >
       <>
         更新了描述
-        {showIssue ? ` of ` : ``}
+        {showIssue ? ` · ` : ``}
         {showIssue && <IssueLink activityId={activityId} />}.
       </>
     </IssueActivityBlockComponent>

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { hasWikiNavigation } from "@/components/pages/list/tree";
 import { useMemo, useCallback } from "react";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
@@ -87,7 +88,7 @@ export const useNavigationItems = ({
         href: `/${workspaceSlug}/projects/${projectId}/pages`,
         icon: PagesOutline,
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
-        shouldRender: !!project?.page_view,
+        shouldRender: hasWikiNavigation(project),
         sortOrder: 5,
       },
       {

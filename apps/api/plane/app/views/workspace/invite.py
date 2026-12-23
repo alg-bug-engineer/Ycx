@@ -27,6 +27,7 @@ from plane.app.serializers import (
     WorkSpaceMemberInvitePublicSerializer,
     WorkSpaceMemberSerializer,
 )
+from plane.app.serializers.user import employee_display_name
 from plane.app.views.base import BaseAPIView
 from plane.authentication.utils.workspace_project_join import can_claim_invites_by_email
 from plane.bgtasks.workspace_invitation_task import workspace_invitation
@@ -63,13 +64,17 @@ class WorkspaceInvitationsViewset(BaseViewSet):
 
     def provision_employee(self, request, slug):
         # A password controls a global account, so workspace privileges alone are insufficient.
-        if not InstanceAdminPermission().has_permission(request, self) or not WorkspaceMember.objects.filter(
-            workspace__slug=slug, member=request.user, role=ROLE.ADMIN.value, is_active=True
-        ).exists():
+        if (
+            not InstanceAdminPermission().has_permission(request, self)
+            or not WorkspaceMember.objects.filter(
+                workspace__slug=slug, member=request.user, role=ROLE.ADMIN.value, is_active=True
+            ).exists()
+        ):
             return Response({"error": "需要同时拥有实例和工作区管理员权限。"}, status=403)
 
         email = request.data.get("email")
         password = request.data.get("password")
+        display_name = employee_display_name(request.data["display_name"]) if "display_name" in request.data else ""
         if not isinstance(email, str) or len(email) > 254:
             return Response({"error": "请填写有效的企业邮箱。"}, status=400)
         email = email.strip().lower()
@@ -88,10 +93,17 @@ class WorkspaceInvitationsViewset(BaseViewSet):
             return Response(conflict, status=409)
         try:
             with transaction.atomic():
-                employee = User(email=email, username=uuid.uuid4().hex, first_name=email.split("@")[0][:64])
+                employee = User(
+                    email=email,
+                    username=uuid.uuid4().hex,
+                    first_name=email.split("@")[0][:64],
+                    display_name=display_name,
+                )
                 employee.set_password(password)
                 employee.save()
-                Profile.objects.create(user=employee, language="zh-CN", is_onboarded=True, last_workspace_id=workspace.id)
+                Profile.objects.create(
+                    user=employee, language="zh-CN", is_onboarded=True, last_workspace_id=workspace.id
+                )
                 WorkspaceMember.objects.create(workspace=workspace, member=employee, role=ROLE.MEMBER.value)
                 WorkspaceMemberInvite.objects.filter(
                     workspace=workspace, email__iexact=email, responded_at__isnull=True

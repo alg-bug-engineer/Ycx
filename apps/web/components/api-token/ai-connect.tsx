@@ -13,6 +13,7 @@ import { copyPrompt } from "@/components/issues/issue-detail/ai-task";
 
 export function AiConnect() {
   const { mutate } = useSWRConfig();
+  const [accepted, setAccepted] = useState(false);
   const [digest, setDigest] = useState("");
   const [pending, setPending] = useState(false);
   const [client, setClient] = useState<"Cursor" | "Codex">("Cursor");
@@ -24,6 +25,7 @@ export function AiConnect() {
     const { origin, hostname, protocol } = window.location;
     if (
       protocol !== "https:" &&
+      origin !== "http://8.149.232.39:8001" &&
       origin !== "http://192.168.106.21:10003" &&
       !["localhost", "127.0.0.1"].includes(hostname)
     ) {
@@ -63,7 +65,7 @@ env_http_headers = { "X-API-Key" = "YCX_PLANE_TOKEN" }`;
   const instruction = `请在本机为 ${client} 配置个人级远程 MCP ycx-remote，地址 ${endpoint}。仅用本机已有工具，不下载、不用代理，不改项目文件。先检查配置，有同名服务先询问。保留其他设置与注释。
 用系统安全随机数生成 32 字节，转为小写十六进制，加前缀 ycx_device_ 作为密钥。用本地脚本在同一进程内生成和写入，严禁输出密钥、已有配置或把密钥放进命令行参数、聊天或日志。限制文件仅本人可读写，无法安全写入就停止。
 ${cursor ? '在用户主目录 .cursor/mcp.json 的 mcpServers 下合并 "ycx-remote"，使用 url 和 headers 对象，headers 的 X-API-Key 填入密钥。' : '在 CODEX_HOME（默认用户主目录 .codex）下的 config.toml 合并 [mcp_servers.ycx-remote]，设置 url 和 http_headers = { "X-API-Key" = "此处由脚本写入密钥" }。'}
-对完整密钥字符串（含前缀，UTF-8，无换行）计算 SHA-256，只显示 64 位小写十六进制摘要作为配对码。提示我回到 Plane 的 API 令牌页粘贴配对码并授权，重启客户端后用 ycx-remote 查询我的任务验证。不要替我授权。`;
+对完整密钥字符串（含前缀，UTF-8，无换行）计算 SHA-256，只显示 64 位小写十六进制摘要作为配对码。提示我回到项目左侧的「AI 接入」粘贴配对码并授权，重启客户端后用 ycx-remote 查询我的任务验证。不要替我授权。`;
   async function approve() {
     if (pending || !/^[0-9a-f]{64}$/.test(digest)) return;
     setPending(true);
@@ -88,7 +90,7 @@ ${cursor ? '在用户主目录 .cursor/mcp.json 的 mcpServers 下合并 "ycx-re
   return (
     <section className="text-sm rounded-lg border border-subtle bg-surface-1 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">AI 开发工具</h2>
+        <h2 className="font-semibold">AI 接入 · 一键配置</h2>
         <div className="text-xs flex items-center gap-3 text-secondary">
           <span role="status">{message[status]}</span>
           <button
@@ -125,7 +127,13 @@ ${cursor ? '在用户主目录 .cursor/mcp.json 的 mcpServers 下合并 "ycx-re
           </button>
         ))}
       </div>
-      {status === "ready" && (
+      {endpoint.startsWith("http://8.149.232.39:") && (
+        <label className="my-3 flex items-start gap-2 text-danger-primary">
+          <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
+          我了解公网 HTTP 会明文传输个人读写令牌，可能被截获。建议使用安全网络或 HTTPS。
+        </label>
+      )}
+      {status === "ready" && (!endpoint.startsWith("http://8.149.232.39:") || accepted) && (
         <>
           <p className="mb-2">1. 将指令粘贴到本机 {client}，允许它修改个人配置。密钥保存在本机配置文件中。</p>
           <Button

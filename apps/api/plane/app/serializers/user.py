@@ -12,6 +12,15 @@ from plane.utils.url import contains_url
 from .base import BaseSerializer
 
 
+def employee_display_name(value):
+    name = value.strip() if isinstance(value, str) else ""
+    if not 1 <= len(name) <= 50 or any(not (c.isalnum() or c in "._-") for c in name):
+        raise serializers.ValidationError(
+            {"error": "显示名称限 1 至 50 个字符，支持中文、字母、数字、点、下划线和短横线。"}
+        )
+    return name
+
+
 class UserSerializer(BaseSerializer):
     def validate_first_name(self, value):
         if contains_url(value):
@@ -213,6 +222,11 @@ class ResetPasswordSerializer(serializers.Serializer):
 
 
 class ProfileSerializer(BaseSerializer):
+    language = serializers.SerializerMethodField()
+
+    def get_language(self, obj):
+        return "zh-CN"
+
     class Meta:
         model = Profile
         fields = "__all__"

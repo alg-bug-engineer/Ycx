@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { hasWikiNavigation } from "@/components/pages/list/tree";
 import {
   CreateFolderOutline,
   CyclesOutline,
@@ -90,9 +91,11 @@ export const usePowerKCreationCommandsRecord = (): Record<TPowerKCreationCommand
       icon: DocumentationOutline,
       keySequence: "nd",
       action: () => toggleCreatePageModal({ isOpen: true }),
-      isEnabled: (ctx) => Boolean(getProjectDetails(ctx)?.page_view && hasProjectMemberLevelPermissions(ctx)),
+      isEnabled: (ctx) => Boolean(hasWikiNavigation(getProjectDetails(ctx)) && hasProjectMemberLevelPermissions(ctx)),
       isVisible: (ctx) =>
-        Boolean(ctx.params.projectId && getProjectDetails(ctx)?.page_view && hasProjectMemberLevelPermissions(ctx)),
+        Boolean(
+          ctx.params.projectId && hasWikiNavigation(getProjectDetails(ctx)) && hasProjectMemberLevelPermissions(ctx)
+        ),
       closeOnSelect: true,
     },
     create_view: {

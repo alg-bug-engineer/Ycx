@@ -63,6 +63,11 @@ urlpatterns = [
         name="workspace",
     ),
     path(
+        "workspaces/<str:slug>/employees/<uuid:user_id>/display-name/",
+        WorkSpaceMemberViewSet.as_view({"patch": "rename_employee"}),
+        name="workspace-employee-display-name",
+    ),
+    path(
         "workspaces/<str:slug>/employees/",
         WorkspaceInvitationsViewset.as_view({"post": "provision_employee"}),
         name="workspace-provision-employee",

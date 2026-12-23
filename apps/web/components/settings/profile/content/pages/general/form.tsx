@@ -100,7 +100,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
         setToast({
           type: "success",
           title: "成功！",
-          message: "Profile picture deleted successfully.",
+          message: "头像已删除。",
         });
         setValue("avatar_url", "");
         return;
@@ -164,13 +164,13 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
           | PromiseRejectedResult
           | undefined;
         if (rejectedResult) {
-          throw rejectedResult.reason ?? new Error("Failed to update profile");
+          throw rejectedResult.reason ?? new Error("个人资料更新失败");
         }
         const values = results.map(
           (result) => (result as PromiseFulfilledResult<IUser | TUserProfile | undefined>).value
         );
         if (values.some((v) => v === undefined)) {
-          throw new Error("Failed to update profile");
+          throw new Error("个人资料更新失败");
         }
         return values;
       })
@@ -216,7 +216,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
             <CoverImage
               src={userCover}
               className="absolute inset-0 size-full"
-              alt={currentUser?.first_name ?? "Cover image"}
+              alt={currentUser?.first_name ?? "封面图片"}
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/10 to-black/70" />
             <div className="absolute inset-x-4 bottom-4 z-5 flex h-10 items-end justify-between gap-2">
@@ -225,7 +225,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                   type="button"
                   className="flex shrink-0 rounded-full"
                   onClick={() => setIsImageUploadModalOpen(true)}
-                  aria-label="Upload profile image"
+                  aria-label="上传头像"
                 >
                   <Avatar
                     size="xl"
@@ -258,7 +258,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
               control={control}
               name="first_name"
               rules={{
-                required: "Please enter first name",
+                required: "请输入名字",
                 validate: validatePersonName,
               }}
               render={({ field: { value, onChange, ref } }) => (
@@ -274,7 +274,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                   onChange={onChange}
                   ref={ref}
                   error={errors.first_name?.message}
-                  placeholder="Enter your first name"
+                  placeholder="请输入名字"
                   maxLength={50}
                   autoComplete="on"
                 />
@@ -298,7 +298,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                   onChange={onChange}
                   ref={ref}
                   error={errors.last_name?.message}
-                  placeholder="Enter your last name"
+                  placeholder="请输入姓氏"
                   maxLength={50}
                   autoComplete="on"
                 />
@@ -308,7 +308,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
               control={control}
               name="display_name"
               rules={{
-                required: "Display name is required.",
+                required: "请输入显示名称。",
                 validate: validateDisplayName,
               }}
               render={({ field: { value, onChange, ref } }) => (
@@ -324,7 +324,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                   onChange={onChange}
                   ref={ref}
                   error={errors?.display_name?.message}
-                  placeholder="Enter your display name"
+                  placeholder="请输入显示名称"
                   maxLength={50}
                 />
               )}
@@ -334,7 +334,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                 control={control}
                 name="email"
                 rules={{
-                  required: "Email is required.",
+                  required: "请输入邮箱。",
                 }}
                 render={({ field: { value, ref } }) => (
                   <InputField

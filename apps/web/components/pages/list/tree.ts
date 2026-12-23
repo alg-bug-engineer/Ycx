@@ -76,3 +76,18 @@ export function wikiFolders<T extends WikiPage>(pages: T[]) {
   const parents = new Set(visible.map((p) => p.parent).filter(Boolean));
   return visible.filter((p) => p.id && !p.parent && (parents.has(p.id) || p.logo_props?.emoji?.value === "128193"));
 }
+
+// Only navigate within the original directory, never into the removed subtree.
+export function removalTarget(entries: Pick<Entry, "id" | "parent">[], id: string, remaining: Set<string>) {
+  const index = entries.findIndex((e) => e.id === id);
+  if (index < 0) return;
+  const parent = entries[index].parent ?? null;
+  const sibling = (e: Pick<Entry, "id" | "parent">) => (e.parent ?? null) === parent && remaining.has(e.id);
+  for (let i = index + 1; i < entries.length; i++) if (sibling(entries[i])) return entries[i].id;
+  for (let i = index - 1; i >= 0; i--) if (sibling(entries[i])) return entries[i].id;
+  return parent && remaining.has(parent) ? parent : entries.find((e) => !e.parent && remaining.has(e.id))?.id;
+}
+
+export function hasWikiNavigation(project?: { identifier?: string; page_view?: boolean } | null) {
+  return project?.identifier === "WIKI" && !!project.page_view;
+}

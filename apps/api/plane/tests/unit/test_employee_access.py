@@ -43,10 +43,13 @@ def test_employee_provisioning(session_client, workspace, create_user):
     membership.update(role=20)
     assert session_client.post(url, {**data, "password": "V7!qB2@"}, format="json").status_code == 400
     assert session_client.post(url, {**data, "password": "12345678"}, format="json").status_code == 400
+    assert session_client.post(url, {**data, "display_name": "  "}, format="json").status_code == 400
+    data["display_name"] = "  张三  "
     result = session_client.post(url, data, format="json")
     assert result.status_code == 201
     assert data["password"] not in result.content.decode()
     employee = User.objects.get(email="staff@example.com")
+    assert employee.display_name == "张三"
     assert employee.check_password(data["password"])
     assert Profile.objects.get(user=employee).language == "zh-CN"
     assert get_redirection_path(employee) == workspace.slug
@@ -108,3 +111,38 @@ def test_assignment_message_in_local_outbox(create_user, workspace, mailoutbox, 
     assert message.to == [create_user.email]
     assert message.subject == "【Ycx · 任务分配】YC-1 验收提醒"
     assert f"{settings.WEB_URL}/{workspace.slug}/projects/{project.id}/issues/{issue.id}" in message.alternatives[0][0]
+
+
+@pytest.mark.django_db
+def test_rename_employee(session_client, workspace, create_user):
+    from plane.db.models import Issue, IssueAssignee, Project, Workspace
+
+    employee = User.objects.create(username="staff", email="staff@example.org")
+    url = reverse("workspace-employee-display-name", kwargs={"slug": workspace.slug, "user_id": employee.id})
+    data = {"display_name": "  张三  "}
+    assert session_client.patch(url, data, format="json").status_code == 404
+    membership = WorkspaceMember.objects.create(workspace=workspace, member=employee, role=15)
+    project = Project.objects.create(name="项目", identifier="YCX", workspace=workspace)
+    issue = Issue.objects.create(project=project, workspace=workspace, name="任务")
+    relation = IssueAssignee.objects.create(issue=issue, project=project, assignee=employee)
+    admin = WorkspaceMember.objects.filter(workspace=workspace, member=create_user)
+    admin.update(role=15)
+    assert session_client.patch(url, data, format="json").status_code == 403
+    admin.update(role=20)
+    for invalid in [{"display_name": x} for x in ["", None, "a" * 51, "<html>"]] + [{**data, "role": 20}]:
+        assert session_client.patch(url, invalid, format="json").status_code == 400
+    result = session_client.patch(url, data, format="json")
+    assert result.status_code == 200
+    assert result.data == {"display_name": "张三"}
+    relation.refresh_from_db()
+    assert relation.assignee.display_name == "张三"
+    assert relation.assignee.email == "staff@example.org"
+    assert relation.assignee_id == employee.id
+    membership.refresh_from_db()
+    assert membership.role == 15
+    other = Workspace.objects.create(name="Other", slug="other", owner=employee)
+    WorkspaceMember.objects.create(workspace=other, member=employee, role=20)
+    assert session_client.patch(url, {"display_name": "李四"}, format="json").status_code == 403
+    membership.is_active = False
+    membership.save()
+    assert session_client.patch(url, data, format="json").status_code == 404

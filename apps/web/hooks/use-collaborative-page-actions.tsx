@@ -76,7 +76,8 @@ export const useCollaborativePageActions = (props: Props) => {
             editorRef?.emitRealTimeUpdate(serverEventName);
           }
         }
-      } catch {
+      } catch (error) {
+        if (isPerformedByCurrentUser) throw error;
         if (actionDetails?.errorMessage) {
           setToast({
             type: "error",

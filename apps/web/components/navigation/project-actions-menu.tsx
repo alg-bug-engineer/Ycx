@@ -11,6 +11,7 @@ import {
   LinkOutline,
   LogOutOutline,
   MoreHorizontalOutline,
+  MailOutline,
   SettingsOutline,
   ShareAltOutline,
 } from "@makeplane/propel/icons";
@@ -73,6 +74,15 @@ export function ProjectActionsMenu({
               label={t("archives")}
               onClick={() => {
                 void navigate(`/${workspaceSlug}/projects/${project?.id}/archives/issues`);
+              }}
+            />
+          )}
+          {isAdmin && (
+            <MenuItem
+              icon={<Icon icon={MailOutline} />}
+              label={t("email_notifications")}
+              onClick={() => {
+                void navigate(`/${workspaceSlug}/settings/projects/${project?.id}/email/`);
               }}
             />
           )}

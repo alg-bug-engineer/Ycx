@@ -7,13 +7,13 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 // ui
-import { useParams } from "next/navigation";
+
 import { setToast } from "@plane/blocks/toast";
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { getPageName } from "@plane/utils";
 // constants
 // plane web hooks
-import { useAppRouter } from "@/hooks/use-app-router";
+
 import type { EPageStoreType } from "@/hooks/store";
 import { usePageStore } from "@/hooks/store";
 // store
@@ -41,9 +41,6 @@ export const DeletePageModal = observer(function DeletePageModal(props: TConfirm
     onClose();
   };
 
-  const router = useAppRouter();
-  const { pageId: routePageId } = useParams();
-
   const handleDelete = async () => {
     if (!pageId) return;
     setIsDeleting(true);
@@ -53,17 +50,13 @@ export const DeletePageModal = observer(function DeletePageModal(props: TConfirm
       setToast({
         type: "success",
         title: "成功！",
-        message: "Page deleted successfully.",
+        message: "文档已永久删除。",
       });
-
-      if (routePageId) {
-        router.back();
-      }
     } catch {
       setToast({
         type: "error",
         title: "错误！",
-        message: "Page could not be deleted. Please try again.",
+        message: "删除失败，请重试。",
       });
     } finally {
       setIsDeleting(false);
@@ -78,12 +71,12 @@ export const DeletePageModal = observer(function DeletePageModal(props: TConfirm
       handleSubmit={handleDelete}
       isSubmitting={isDeleting}
       isOpen={isOpen}
-      title="Delete page"
+      title="永久删除文档"
       content={
         <>
-          Are you sure you want to delete page-{" "}
-          <span className="font-medium break-words break-all text-primary">{getPageName(name)}</span> ? The Page will be
-          deleted permanently. This action cannot be undone.
+          确认永久删除「
+          <span className="font-medium break-words break-all text-primary">{getPageName(name)}</span>
+          」？此操作无法撤销。
         </>
       }
     />

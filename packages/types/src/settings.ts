@@ -22,6 +22,7 @@ export type TWorkspaceSettingsItem = {
 export type TProjectSettingsTabs =
   | "general"
   | "members"
+  | "email"
   | "features_cycles"
   | "features_modules"
   | "features_views"

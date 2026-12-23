@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { activityState } from "@/helpers/activity-label";
 import { observer } from "mobx-react";
 // hooks
 import { StateOutline } from "@makeplane/propel/icons";
@@ -31,8 +32,8 @@ export const IssueStateActivity = observer(function IssueStateActivity(props: TI
       ends={ends}
     >
       <>
-        将状态设为 <span className="font-medium text-primary">{activity.new_value}</span>
-        {showIssue ? ` for ` : ``}
+        将状态设为 <span className="font-medium text-primary">{activityState(activity.new_value)}</span>
+        {showIssue ? ` · ` : ``}
         {showIssue && <IssueLink activityId={activityId} />}.
       </>
     </IssueActivityBlockComponent>

@@ -75,8 +75,22 @@ export class WorkspaceService extends APIService {
       });
   }
 
-  async provisionEmployee(workspaceSlug: string, email: string, password: string): Promise<void> {
-    await this.post(`/api/workspaces/${workspaceSlug}/employees/`, { email, password }).catch((error) => {
+  async renameEmployee(workspaceSlug: string, userId: string, displayName: string): Promise<string> {
+    return this.patch(`/api/workspaces/${workspaceSlug}/employees/${userId}/display-name/`, {
+      display_name: displayName,
+    })
+      .then(({ data }) => data.display_name)
+      .catch((error) => {
+        throw new Error(error?.response?.data?.error ?? "修改失败，请检查管理员权限和网络连接。");
+      });
+  }
+
+  async provisionEmployee(workspaceSlug: string, email: string, password: string, displayName?: string): Promise<void> {
+    await this.post(`/api/workspaces/${workspaceSlug}/employees/`, {
+      email,
+      password,
+      display_name: displayName || undefined,
+    }).catch((error) => {
       throw new Error(error?.response?.data?.error ?? "创建失败，请检查管理员权限和网络连接。");
     });
   }

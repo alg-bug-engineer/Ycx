@@ -25,7 +25,9 @@ from plane.db.models import (
     UserNotificationPreference,
     ProjectMember,
 )
+from django.conf import settings
 from django.db.models import Subquery
+from plane.bgtasks.email_notification_task import queue_assignment_emails
 
 # Third Party imports
 from celery import shared_task
@@ -218,6 +220,18 @@ def notifications(
             "issue_draft.activity.updated",
             "issue_draft.activity.deleted",
         ]:
+            if settings.CARD_SMTP_HOST and type in {"issue.activity.created", "issue.activity.updated"}:
+                try:
+                    queue_assignment_emails(
+                        issue_id,
+                        project_id,
+                        actor_id,
+                        type == "issue.activity.created",
+                        requested_data,
+                        current_instance,
+                    )
+                except Exception as exc:
+                    log_exception(exc)
             # Create Notifications
             bulk_notifications = []
             bulk_email_logs = []
@@ -668,7 +682,9 @@ def notifications(
             )
             # Bulk create notifications
             Notification.objects.bulk_create(bulk_notifications, batch_size=100)
-            EmailNotificationLog.objects.bulk_create(bulk_email_logs, batch_size=100, ignore_conflicts=True)
+            # The dedicated transport only sends new assignments, never subscriber digests.
+            if not settings.CARD_SMTP_HOST:
+                EmailNotificationLog.objects.bulk_create(bulk_email_logs, batch_size=100, ignore_conflicts=True)
         return
     except Exception as e:
         log_exception(e)

@@ -4,15 +4,11 @@
  * See the LICENSE file for details.
  */
 
-import { initPromise, i18nInstance } from "./instance";
-import { LANGUAGE_STORAGE_KEY } from "../constants/language";
+import { initPromise } from "./instance";
+import { FALLBACK_LANGUAGE } from "../constants/language";
 import type { TLanguage } from "../types";
 
-export async function setLanguage(lng: TLanguage): Promise<void> {
+export async function setLanguage(_lng: TLanguage): Promise<void> {
   await initPromise;
-  await i18nInstance.changeLanguage(lng);
-  if (typeof window !== "undefined") {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, lng);
-    document.documentElement.lang = lng;
-  }
+  if (typeof document !== "undefined") document.documentElement.lang = FALLBACK_LANGUAGE;
 }

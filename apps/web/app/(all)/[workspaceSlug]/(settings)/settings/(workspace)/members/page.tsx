@@ -178,6 +178,7 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
               if (savingEmployee) return;
               const fields = new FormData(event.currentTarget);
               const email = String(fields.get("email") ?? "").trim();
+              const displayName = String(fields.get("display_name") ?? "").trim();
               const password = String(fields.get("password") ?? "");
               if (
                 !email ||
@@ -192,7 +193,7 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
               }
               setSavingEmployee(true);
               try {
-                await new WorkspaceService().provisionEmployee(workspaceSlug, email, password);
+                await new WorkspaceService().provisionEmployee(workspaceSlug, email, password, displayName);
                 setShowEmployee(false);
                 setToast({
                   type: "success",
@@ -216,6 +217,15 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
             <p className="text-body-sm-regular text-secondary">
               新账号将以普通成员身份加入当前工作区，无需确认邀请。系统不会通过邮件发送密码。
             </p>
+            <InputField
+              size="lg"
+              orientation="vertical"
+              name="display_name"
+              label="显示名称（选填）"
+              placeholder="如张三，留空时使用邮箱前缀"
+              maxLength={50}
+              autoComplete="off"
+            />
             <InputField
               size="lg"
               orientation="vertical"

@@ -112,7 +112,7 @@ export const AdminSidebarDropdown = observer(function AdminSidebarDropdown() {
                 render={
                   <IconButton variant="ghost" size="lg" type="button" aria-label="账号菜单">
                     <Avatar
-                      alt={currentUser.display_name ?? "Admin user"}
+                      alt={currentUser.display_name ?? "管理员"}
                       fallback={currentUser.display_name?.[0]?.toUpperCase()}
                       src={getFileURL(currentUser.avatar_url)}
                       size="sm"

@@ -21,6 +21,8 @@ from plane.app.serializers import (
     WorkspaceMemberMeSerializer,
     WorkSpaceMemberSerializer,
 )
+from plane.app.serializers.user import employee_display_name
+from plane.license.api.permissions import InstanceAdminPermission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import Project, ProjectMember, WorkspaceMember, DraftIssue
 from plane.utils.cache import invalidate_cache
@@ -61,6 +63,39 @@ class WorkSpaceMemberViewSet(BaseViewSet):
             .filter(workspace__slug=self.kwargs.get("slug"))
             .select_related("member", "member__avatar_asset")
         )
+
+    @allow_permission(allowed_roles=[ROLE.ADMIN], level="WORKSPACE")
+    def rename_employee(self, request, slug, user_id):
+        if not isinstance(request.data, dict) or set(request.data) != {"display_name"}:
+            return Response({"error": "仅支持修改显示名称。"}, status=400)
+        name = employee_display_name(request.data["display_name"])
+        with transaction.atomic():
+            membership = (
+                WorkspaceMember.objects.select_for_update()
+                .select_related("member")
+                .filter(
+                    workspace__slug=slug,
+                    member_id=user_id,
+                    is_active=True,
+                    member__is_bot=False,
+                    member__is_active=True,
+                )
+                .first()
+            )
+            if not membership:
+                return Response({"error": "找不到有效的工作区成员。"}, status=404)
+            # Display names belong to the account, so guard changes affecting other workspaces.
+            if request.user.id != user_id and not InstanceAdminPermission().has_permission(request, self):
+                if (
+                    WorkspaceMember.objects.filter(member_id=user_id)
+                    .exclude(workspace_id=membership.workspace_id)
+                    .exists()
+                ):
+                    return Response({"error": "此账号加入了多个工作区，请联系实例管理员修改。"}, status=403)
+            employee = membership.member
+            employee.display_name = name
+            employee.save(update_fields=["display_name", "updated_at"])
+        return Response({"display_name": name})
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def list(self, request, slug):

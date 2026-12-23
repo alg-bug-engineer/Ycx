@@ -112,7 +112,7 @@ export const MemberSelect = observer(function MemberSelect(props: MemberSelectWe
   const toOption = useCallback(
     (id: string): MemberOption => {
       const member = getUserDetails(id);
-      const name = member?.display_name ?? "";
+      const name = member?.display_name?.trim() || [member?.first_name, member?.last_name].filter(Boolean).join(" ");
       return {
         id,
         display_name: id === currentUser?.id ? `${name} (${youLabel})` : name,

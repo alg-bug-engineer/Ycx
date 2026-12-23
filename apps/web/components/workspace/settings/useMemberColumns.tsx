@@ -11,7 +11,7 @@ import { useTranslation } from "@plane/i18n";
 import { renderFormattedDate } from "@plane/utils";
 import { MemberHeaderColumn } from "@/components/project/member-header-column";
 import type { RowData } from "@/components/workspace/settings/member-columns";
-import { AccountTypeColumn, NameColumn } from "@/components/workspace/settings/member-columns";
+import { AccountTypeColumn, DisplayNameColumn, NameColumn } from "@/components/workspace/settings/member-columns";
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import type { IMemberFilters } from "@/store/member/utils";
@@ -68,7 +68,13 @@ export const useMemberColumns = () => {
     {
       key: "Display name",
       content: t("workspace_settings.settings.members.details.display_name"),
-      tdRender: (rowData: RowData) => <div className="w-32 truncate">{rowData.member.display_name}</div>,
+      tdRender: (rowData: RowData) => (
+        <DisplayNameColumn
+          rowData={rowData}
+          workspaceSlug={workspaceSlug}
+          editable={isAdmin && !isSuspended(rowData)}
+        />
+      ),
       thRender: () => (
         <MemberHeaderColumn
           property="display_name"

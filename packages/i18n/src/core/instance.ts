@@ -8,7 +8,7 @@ import { createInstance } from "i18next";
 import { initReactI18next } from "react-i18next";
 import ICU from "i18next-icu";
 import resourcesToBackend from "i18next-resources-to-backend";
-import { SUPPORTED_LANGUAGES, FALLBACK_LANGUAGE, LANGUAGE_STORAGE_KEY } from "../constants/language";
+import { FALLBACK_LANGUAGE } from "../constants/language";
 import { NAMESPACES, DEFAULT_NAMESPACE } from "../constants/namespaces";
 
 import type { i18n as I18nInstance } from "i18next";
@@ -19,23 +19,21 @@ i18nInstance
   .use(ICU)
   .use(initReactI18next)
   .use(
-    resourcesToBackend(async (language: string, namespace: string) => {
+    resourcesToBackend(async (_language: string, namespace: string) => {
       // Apply branding only to bundled messages, before user content is interpolated.
-      const messages = await import(`../locales/${language}/${namespace}.json`);
+      const messages = await import(`../locales/zh-CN/${namespace}.json`);
       return JSON.parse(JSON.stringify(messages.default), (_key, value: unknown) =>
         typeof value === "string" ? value.replace(/\bPlane\b/g, "Ycx") : value
       );
     })
   );
 
-const initialLng =
-  typeof window !== "undefined" ? localStorage.getItem(LANGUAGE_STORAGE_KEY) || FALLBACK_LANGUAGE : FALLBACK_LANGUAGE;
-
 export const initPromise = i18nInstance
   .init({
-    lng: initialLng,
-    fallbackLng: "en",
-    supportedLngs: SUPPORTED_LANGUAGES.map((l) => l.value),
+    lng: FALLBACK_LANGUAGE,
+    fallbackLng: false,
+    supportedLngs: [FALLBACK_LANGUAGE],
+    load: "currentOnly",
     ns: NAMESPACES,
     defaultNS: DEFAULT_NAMESPACE,
     // fallbackNS ensures all namespaces are searched for any key, so components

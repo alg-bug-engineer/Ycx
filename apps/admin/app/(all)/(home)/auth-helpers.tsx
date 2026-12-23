@@ -93,7 +93,7 @@ export const authErrorHandler = (errorCode: EAdminAuthErrorCodes, email?: string
       type: EErrorAlertType.BANNER_ALERT,
       code: errorCode,
       title: errorCodeMessages[errorCode]?.title || "Error",
-      message: errorCodeMessages[errorCode]?.message(email) || "Something went wrong. Please try again.",
+      message: errorCodeMessages[errorCode]?.message(email) || "操作失败，请重试。",
     };
 
   return undefined;

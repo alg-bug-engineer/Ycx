@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { activityPriority } from "@/helpers/activity-label";
 import { observer } from "mobx-react";
 import { PriorityOutline } from "@makeplane/propel/icons";
 // hooks
@@ -30,8 +31,8 @@ export const IssuePriorityActivity = observer(function IssuePriorityActivity(pro
       ends={ends}
     >
       <>
-        将优先级设为 <span className="font-medium text-primary">{activity.new_value}</span>
-        {showIssue ? ` for ` : ``}
+        将优先级设为 <span className="font-medium text-primary">{activityPriority(activity.new_value)}</span>
+        {showIssue ? ` · ` : ``}
         {showIssue && <IssueLink activityId={activityId} />}.
       </>
     </IssueActivityBlockComponent>

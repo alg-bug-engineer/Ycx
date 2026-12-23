@@ -33,7 +33,7 @@ export const PreferencesProfileSettings = observer(function PreferencesProfileSe
           <ProfileSettingsDefaultPreferencesList />
         </section>
         <section className="flex flex-col gap-y-3">
-          <div className="text-h6-medium text-primary">{t("language_and_time")}</div>
+          <div className="text-h6-medium text-primary">时间与日历</div>
           <ProfileSettingsLanguageAndTimezonePreferencesList />
         </section>
       </div>

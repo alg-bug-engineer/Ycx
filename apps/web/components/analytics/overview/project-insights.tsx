@@ -53,6 +53,11 @@ const ProjectInsights = observer(function ProjectInsights() {
       )
   );
 
+  const localizedInsights = projectInsightsData?.map((item) => ({
+    key: item.key,
+    count: item.count,
+    name: t(item.key),
+  }));
   return (
     <AnalyticsSectionWrapper
       title={`${t("workspace_analytics.project_insights")}`}
@@ -70,16 +75,16 @@ const ProjectInsights = observer(function ProjectInsights() {
         />
       ) : (
         <div className="gap-8 xl:flex">
-          {projectInsightsData && (
+          {localizedInsights && (
             <Suspense fallback={<ProjectInsightsLoader />}>
               <RadarChart
                 className={cn(ANALYTICS_CHART_HEIGHT_CLASSNAME, "w-full text-accent-primary xl:w-3/5")}
-                data={projectInsightsData}
+                data={localizedInsights}
                 dataKey="key"
                 radars={[
                   {
                     key: "count",
-                    name: "Count",
+                    name: "数量",
                     fill: "var(--text-color-accent-primary)",
                     stroke: "var(--text-color-accent-primary)",
                     fillOpacity: 0.6,
@@ -103,9 +108,9 @@ const ProjectInsights = observer(function ProjectInsights() {
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between text-body-xs-regular text-tertiary">
                 <div>{t("workspace_analytics.trend_on_charts")}</div>
-                <div>{t("common.work_items")}</div>
+                <div>数量</div>
               </div>
-              {projectInsightsData?.map((item) => (
+              {localizedInsights?.map((item) => (
                 <div key={item.key} className="flex items-center justify-between text-body-xs-regular text-primary">
                   <div>{item.name}</div>
                   <div className="flex items-center gap-1">

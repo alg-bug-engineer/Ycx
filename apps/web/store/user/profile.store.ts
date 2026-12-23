@@ -7,8 +7,6 @@
 import { cloneDeep, set } from "lodash-es";
 import { action, makeObservable, observable, runInAction } from "mobx";
 // plane imports
-import { setLanguage } from "@plane/i18n";
-import type { TLanguage } from "@plane/i18n";
 // types
 import type { IUserTheme, TUserProfile } from "@plane/types";
 import { EStartOfTheWeek } from "@plane/types";
@@ -64,7 +62,7 @@ export class ProfileStore implements IUserProfileStore {
     has_marketing_email_consent: false,
     created_at: "",
     updated_at: "",
-    language: "",
+    language: "zh-CN",
     start_of_the_week: EStartOfTheWeek.SUNDAY,
   };
 
@@ -111,9 +109,6 @@ export class ProfileStore implements IUserProfileStore {
         this.isLoading = false;
         this.data = userProfile;
       });
-      if (userProfile.language) {
-        void setLanguage(userProfile.language as TLanguage);
-      }
       return userProfile;
     } catch (error) {
       runInAction(() => {
@@ -137,9 +132,6 @@ export class ProfileStore implements IUserProfileStore {
     try {
       if (currentUserProfileData) {
         this.mutateUserProfile(data);
-      }
-      if (data.language) {
-        void setLanguage(data.language as TLanguage);
       }
       const userProfile = await this.userService.updateCurrentUserProfile(data);
       return userProfile;

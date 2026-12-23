@@ -67,7 +67,7 @@ export const IssueLinkActivity = observer(function IssueLinkActivity(props: TIss
             </a>
           </>
         )}
-        {showIssue && (activity.verb === "created" ? ` to ` : ` from `)}
+        {showIssue && " · "}
         {showIssue && <IssueLink activityId={activityId} />}.
       </>
     </IssueActivityBlockComponent>

@@ -45,7 +45,7 @@ export const STATE_GROUPS: {
   },
   cancelled: {
     key: "cancelled",
-    label: "Canceled",
+    label: "已取消",
     defaultStateName: "Cancelled",
     color: "#dc2626",
   },

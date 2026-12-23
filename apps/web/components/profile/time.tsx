@@ -17,7 +17,7 @@ export function ProfileSidebarTime(props: Props) {
   const { currentTime } = useCurrentTime();
 
   // Create a date object for the current time in the specified timezone
-  const formatter = new Intl.DateTimeFormat("en-US", {
+  const formatter = new Intl.DateTimeFormat("zh-CN", {
     timeZone: timeZone,
     hour12: false, // Use 24-hour format
     hour: "2-digit",
@@ -27,7 +27,7 @@ export function ProfileSidebarTime(props: Props) {
 
   return (
     <span>
-      {timeString} <span className="text-secondary">{timeZone}</span>
+      {timeString} <span className="text-secondary">{timeZone === "UTC" ? "协调世界时" : timeZone}</span>
     </span>
   );
 }

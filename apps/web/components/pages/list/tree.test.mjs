@@ -67,3 +67,21 @@ test("wiki only lists public root folders, including empty peers", () => {
     ["a", "c"]
   );
 });
+
+import { removalTarget } from "./tree.ts";
+test("移入回收站后留在原目录，排除已移走的子树", () => {
+  const entries = [{ id: "a" }, { id: "b" }, { id: "c", parent: "b" }, { id: "d" }];
+  deepStrictEqual(removalTarget(entries, "b", new Set(["a", "d"])), "d");
+  deepStrictEqual(removalTarget(entries, "d", new Set(["a", "b", "c"])), "b");
+  deepStrictEqual(removalTarget(entries, "c", new Set(["a", "b", "d"])), "b");
+  deepStrictEqual(removalTarget(entries, "c", new Set(["a", "d"])), "a");
+  deepStrictEqual(removalTarget(entries, "a", new Set()), undefined);
+});
+
+import { hasWikiNavigation } from "./tree.ts";
+test("只有启用了文档的团队 Wiki 提供页面入口", () => {
+  deepStrictEqual(hasWikiNavigation({ identifier: "YCX", page_view: true }), false);
+  deepStrictEqual(hasWikiNavigation({ identifier: "WIKI", page_view: true }), true);
+  deepStrictEqual(hasWikiNavigation({ identifier: "WIKI", page_view: false }), false);
+  deepStrictEqual(hasWikiNavigation(), false);
+});

@@ -11,19 +11,13 @@ export const getRelationActivityContent = (activity: TIssueActivity | undefined)
 
   switch (activity.field) {
     case "blocking":
-      return activity.old_value === ""
-        ? `marked this work item is blocking work item `
-        : `removed the blocking work item `;
+      return activity.old_value === "" ? `标记此项阻塞了 ` : `移除了阻塞项 `;
     case "blocked_by":
-      return activity.old_value === ""
-        ? `marked this work item is being blocked by `
-        : `removed this work item being blocked by work item `;
+      return activity.old_value === "" ? `标记此项被以下工作项阻塞 ` : `移除了此项的阻塞关系 `;
     case "duplicate":
-      return activity.old_value === ""
-        ? `marked this work item as duplicate of `
-        : `removed this work item as a duplicate of `;
+      return activity.old_value === "" ? `将此项标为重复，原工作项为 ` : `移除了重复关联 `;
     case "relates_to":
-      return activity.old_value === "" ? `marked that this work item relates to ` : `removed the relation from `;
+      return activity.old_value === "" ? `关联了工作项 ` : `取消关联工作项 `;
   }
 
   return;

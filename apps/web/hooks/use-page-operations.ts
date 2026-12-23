@@ -112,7 +112,7 @@ export const usePageOperations = (
             setToast({
               type: "success",
               title: "成功！",
-              message: "Page restored successfully.",
+              message: "文档已恢复。",
             });
           } catch (_error) {
             setToast({
@@ -127,7 +127,7 @@ export const usePageOperations = (
             setToast({
               type: "success",
               title: "成功！",
-              message: "Page archived successfully.",
+              message: "文档已移入归档与回收站。",
             });
           } catch (_error) {
             setToast({

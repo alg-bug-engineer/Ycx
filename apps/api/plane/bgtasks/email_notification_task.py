@@ -2,9 +2,13 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+import json
 import logging
 import re
 from datetime import datetime
+from pathlib import Path
+from smtplib import SMTPException
+from uuid import UUID
 
 from bs4 import BeautifulSoup
 
@@ -18,7 +22,9 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 
 # Module imports
-from plane.db.models import EmailNotificationLog, Issue, User
+from plane.db.models import EmailNotificationLog, Issue, IssueAssignee, ProjectMember, User
+from plane.utils.assignment_mail import assignment_config
+from plane.utils.instance_config_variables.core import ASSIGNMENT_DEFAULTS
 from plane.license.utils.instance_value import get_email_configuration
 from plane.settings.redis import redis_instance
 from plane.utils.email import generate_plain_text_from_html
@@ -55,8 +61,19 @@ def release_lock(lock_id):
 
 @shared_task
 def stack_email_notification():
+    if settings.CARD_SMTP_HOST:
+        for pk in EmailNotificationLog.objects.filter(
+            entity="assignment", sent_at__isnull=True, processed_at__isnull=True
+        ).values_list("pk", flat=True):
+            deliver_assignment.delay(str(pk))
+        return
     # get all email notifications
-    email_notifications = EmailNotificationLog.objects.filter(processed_at__isnull=True).order_by("receiver").values()
+    email_notifications = (
+        EmailNotificationLog.objects.filter(processed_at__isnull=True)
+        .exclude(entity="assignment")
+        .order_by("receiver")
+        .values()
+    )
 
     # Create the below format for each of the issues
     # {"issue_id" : { "actor_id1": [ { data }, { data } ], "actor_id2": [ { data }, { data } ] }}
@@ -326,3 +343,137 @@ def send_email_notification(issue_id, notification_data, receiver_id, email_noti
         log_exception(e)
         release_lock(lock_id=lock_id)
         return
+
+
+def assignment_ids(snapshot):
+    data = json.loads(snapshot or "{}") or {}
+    values = data.get("assignee_ids", data.get("assignees")) or []
+    return {UUID(str(value["id"] if isinstance(value, dict) else value)) for value in values}
+
+
+def queue_assignment_emails(issue_id, project_id, actor_id, created, requested, previous):
+    # The saved relation also covers project defaults and self-assignment on creation.
+    assignments = IssueAssignee.objects.filter(
+        issue_id=issue_id, project_id=project_id, issue__is_draft=False, issue__deleted_at__isnull=True
+    )
+    if not created:
+        added = assignment_ids(requested) - assignment_ids(previous)
+        if not added:
+            return
+        assignments = assignments.filter(assignee_id__in=added)
+    if settings.CARD_SMTP_PASSWORD_FILE and not Path(settings.CARD_SMTP_PASSWORD_FILE).is_file():
+        logging.getLogger("plane.worker").warning("Assignment mail skipped: SMTP credentials not configured")
+        return
+    if assignment_config(project_id)["CARD_MAIL_ENABLED"] != "1":
+        return
+    for relation in assignments:
+        # One durable notification per saved assignment, including redelivered events.
+        log, new = EmailNotificationLog.objects.get_or_create(
+            pk=relation.id,
+            defaults={
+                "entity": "assignment",
+                "entity_name": "issue",
+                "entity_identifier": issue_id,
+                "triggered_by_id": actor_id,
+                "receiver_id": relation.assignee_id,
+                "data": {},
+            },
+        )
+        if new:
+            deliver_assignment.delay(str(log.pk))
+
+
+def card_connection():
+    security = settings.CARD_SMTP_SECURITY
+    if security not in {"ssl", "starttls"}:
+        raise ValueError("CARD_SMTP_SECURITY must be ssl or starttls")
+    password = settings.CARD_SMTP_PASSWORD
+    if settings.CARD_SMTP_PASSWORD_FILE:
+        password = Path(settings.CARD_SMTP_PASSWORD_FILE).read_text().strip()
+    if settings.CARD_SMTP_USER and not password:
+        raise ValueError("Card SMTP credentials missing")
+    return get_connection(
+        backend="django.core.mail.backends.smtp.EmailBackend",
+        host=settings.CARD_SMTP_HOST,
+        port=int(settings.CARD_SMTP_PORT),
+        username=settings.CARD_SMTP_USER,
+        password=password,
+        use_tls=security == "starttls",
+        use_ssl=security == "ssl",
+        timeout=15,
+    )
+
+
+def assignment_message(issue, user, config):
+    identifier = f"{issue.project.identifier}-{issue.sequence_id}"
+    base = (settings.WEB_URL or settings.APP_BASE_URL).rstrip("/")
+    fields = {
+        "编号": identifier,
+        "标题": issue.name,
+        "负责人": user.display_name or user.email,
+        "项目": issue.project.name,
+        "截止日期": str(issue.target_date or "未设置"),
+        "链接": f"{base}/{issue.project.workspace.slug}/browse/{identifier}",
+    }
+
+    def render(key):
+        return re.sub(r"\{([^{}]+)\}", lambda m: fields.get(m[1], m[0]), config[key] or ASSIGNMENT_DEFAULTS[key])
+
+    return EmailMultiAlternatives(
+        subject=remove_unwanted_characters(render("CARD_MAIL_SUBJECT")),
+        body=render("CARD_MAIL_BODY"),
+        from_email=settings.CARD_EMAIL_FROM,
+        to=[user.email],
+        connection=card_connection(),
+    )
+
+
+@shared_task(autoretry_for=(SMTPException, OSError), retry_backoff=60, max_retries=3)
+def deliver_assignment(log_id):
+    if not settings.CARD_SMTP_HOST:
+        return
+    lock = f"assignment-email:{log_id}"
+    if not acquire_lock(lock):
+        return
+    try:
+        log = EmailNotificationLog.objects.filter(
+            pk=log_id, entity="assignment", processed_at__isnull=True, sent_at__isnull=True
+        ).first()
+        if not log:
+            return
+        relation = (
+            IssueAssignee.objects.select_related("assignee", "issue__project__workspace")
+            .filter(
+                issue_id=log.entity_identifier,
+                assignee_id=log.receiver_id,
+                issue__deleted_at__isnull=True,
+                issue__is_draft=False,
+                assignee__is_active=True,
+                assignee__is_bot=False,
+            )
+            .first()
+        )
+        config = assignment_config(relation.project_id) if relation else None
+        if (
+            not relation
+            or not relation.assignee.email
+            or config["CARD_MAIL_ENABLED"] != "1"
+            or not ProjectMember.objects.filter(
+                project_id=relation.project_id, member_id=log.receiver_id, is_active=True, role__gte=15
+            ).exists()
+        ):
+            log.processed_at = timezone.now()
+            log.save(update_fields=["processed_at"])
+            return
+        try:
+            if not assignment_message(relation.issue, relation.assignee, config).send():
+                raise SMTPException("Assignment email not accepted")
+        except (SMTPException, OSError):
+            if deliver_assignment.request.retries >= 3:
+                log.processed_at = timezone.now()
+                log.save(update_fields=["processed_at"])
+            raise
+        log.sent_at = log.processed_at = timezone.now()
+        log.save(update_fields=["sent_at", "processed_at"])
+    finally:
+        release_lock(lock)

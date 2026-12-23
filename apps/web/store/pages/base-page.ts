@@ -417,49 +417,35 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
   archive = async ({ shouldSync = true, archived_at }: { shouldSync?: boolean; archived_at?: string | null }) => {
     if (!this.id) return undefined;
 
-    try {
-      runInAction(() => {
-        this.archived_at = archived_at ?? new Date().toISOString();
-      });
-
-      if (this.rootStore.favorite.entityMap[this.id]) this.rootStore.favorite.removeFavoriteFromStore(this.id);
-
-      if (shouldSync) {
-        const response = await this.services.archive();
-        runInAction(() => {
-          this.archived_at = response.archived_at;
-        });
-      }
-    } catch (error) {
-      console.error(error);
-      runInAction(() => {
-        this.archived_at = null;
-      });
-    }
+    const timestamp = shouldSync
+      ? (await this.services.archive()).archived_at
+      : (archived_at ?? new Date().toISOString());
+    this.syncArchiveTree(timestamp);
+    if (this.rootStore.favorite.entityMap[this.id]) this.rootStore.favorite.removeFavoriteFromStore(this.id);
   };
 
-  /**
-   * @description restore the page
-   */
   restore = async ({ shouldSync = true }: { shouldSync?: boolean }) => {
-    const archivedAtBeforeRestore = this.archived_at;
-
-    try {
-      runInAction(() => {
-        this.archived_at = null;
-      });
-
-      if (shouldSync) {
-        await this.services.restore();
-      }
-    } catch (error) {
-      console.error(error);
-      runInAction(() => {
-        this.archived_at = archivedAtBeforeRestore;
-      });
-      throw error;
-    }
+    if (shouldSync) await this.services.restore();
+    this.syncArchiveTree(null);
   };
+
+  private syncArchiveTree(timestamp: string | null) {
+    if (!this.id) return;
+    const pages = this.rootStore.projectPages.data;
+    const children = new Map<string, string[]>();
+    for (const page of Object.values(pages)) {
+      if (!page.parent || !page.id) continue;
+      if (!children.has(page.parent)) children.set(page.parent, []);
+      children.get(page.parent)?.push(page.id);
+    }
+    const subtree = new Set([this.id]);
+    for (const id of subtree) for (const child of children.get(id) ?? []) subtree.add(child);
+    runInAction(() => {
+      if (!timestamp && this.parent && pages[this.parent]?.archived_at) this.parent = null;
+      this.archived_at = timestamp;
+      for (const id of subtree) pages[id]?.mutateProperties({ archived_at: timestamp });
+    });
+  }
 
   updatePageLogo = async (value: ChangeHandlerPayload) => {
     const originalLogoProps = { ...this.logo_props };

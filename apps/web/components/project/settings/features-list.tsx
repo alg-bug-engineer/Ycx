@@ -59,7 +59,7 @@ const PROJECT_FEATURES_LIST = {
     key: "pages",
     property: "page_view",
     title: "页面",
-    description: "Write anything like you write anything.",
+    description: "管理团队 Wiki 的文档和目录。",
     icon: <PagesOutline className="h-5 w-5 flex-shrink-0 text-tertiary" />,
     isPro: false,
     isEnabled: true,
@@ -112,34 +112,36 @@ export const ProjectFeaturesList = observer(function ProjectFeaturesList(props: 
         description={t("projects_and_issues_description")}
         variant="h5"
       />
-      {Object.entries(PROJECT_FEATURES_LIST).map(([featureItemKey, featureItem]) => (
-        <SettingsBoxedControlItem
-          key={featureItemKey}
-          title={
-            <span>
-              {t("common.actions.enable")} <span className="lowercase">{t(featureItem.key)}</span>
-            </span>
-          }
-          titleAccessory={
-            featureItem.isPro ? (
-              <Tooltip label="Pro feature">
-                <UpgradeBadge className="rounded-sm" />
-              </Tooltip>
-            ) : undefined
-          }
-          description={t(`${featureItem.key}_description`)}
-          control={
-            <ProjectFeatureToggle
-              workspaceSlug={workspaceSlug}
-              projectId={projectId}
-              featureItem={featureItem}
-              value={Boolean(currentProjectDetails?.[featureItem.property as keyof IProject])}
-              handleSubmit={handleSubmit}
-              disabled={!isAdmin}
-            />
-          }
-        />
-      ))}
+      {Object.entries(PROJECT_FEATURES_LIST)
+        .filter(([key]) => key !== "pages" || currentProjectDetails?.identifier === "WIKI")
+        .map(([featureItemKey, featureItem]) => (
+          <SettingsBoxedControlItem
+            key={featureItemKey}
+            title={
+              <span>
+                {t("common.actions.enable")} <span className="lowercase">{t(featureItem.key)}</span>
+              </span>
+            }
+            titleAccessory={
+              featureItem.isPro ? (
+                <Tooltip label="Pro feature">
+                  <UpgradeBadge className="rounded-sm" />
+                </Tooltip>
+              ) : undefined
+            }
+            description={t(`${featureItem.key}_description`)}
+            control={
+              <ProjectFeatureToggle
+                workspaceSlug={workspaceSlug}
+                projectId={projectId}
+                featureItem={featureItem}
+                value={Boolean(currentProjectDetails?.[featureItem.property as keyof IProject])}
+                handleSubmit={handleSubmit}
+                disabled={!isAdmin}
+              />
+            }
+          />
+        ))}
     </section>
   );
 });

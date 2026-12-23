@@ -27,7 +27,7 @@ export const InstanceFailureView = observer(function InstanceFailureView() {
       <div className="mt-10 flex w-full flex-grow flex-col items-center justify-center py-6">
         <div className="relative flex w-full max-w-[22.5rem] flex-col gap-6">
           <div className="relative flex flex-col items-center justify-center space-y-4">
-            <img src={instanceImage} alt="Instance failure illustration" />
+            <img src={instanceImage} alt="实例异常" />
             <h3 className="text-center text-h4-medium text-on-color">获取实例信息失败</h3>
             <p className="text-center text-body-sm-medium">请检查网络连接后重试。</p>
           </div>

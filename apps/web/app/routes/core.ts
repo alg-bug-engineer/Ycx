@@ -297,6 +297,10 @@ export const coreRoutes: RouteConfigEntry[] = [
               ":workspaceSlug/settings/projects/:projectId",
               "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/page.tsx"
             ),
+            route(
+              ":workspaceSlug/settings/projects/:projectId/email",
+              "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/email/page.tsx"
+            ),
             // Project Members
             route(
               ":workspaceSlug/settings/projects/:projectId/members",

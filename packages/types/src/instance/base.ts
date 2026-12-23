@@ -80,6 +80,9 @@ export interface IInstanceAdmin {
 
 export type TInstanceConfigurationKeys =
   | TInstanceAIConfigurationKeys
+  | "CARD_MAIL_ENABLED"
+  | "CARD_MAIL_SUBJECT"
+  | "CARD_MAIL_BODY"
   | TInstanceEmailConfigurationKeys
   | TInstanceImageConfigurationKeys
   | TInstanceAuthenticationKeys

@@ -64,14 +64,14 @@ export function WorkspaceCreateForm() {
       .then(async (res) => {
         if (res.status === true && !RESTRICTED_URLS.includes(formData.slug)) {
           setSlugError(false);
-          await createWorkspace(formData)
+          return createWorkspace(formData)
             .then(async () => {
               setToast({
                 type: "success",
                 title: "成功！",
                 message: "工作区创建成功",
               });
-              router.push(`/workspace`);
+              return router.push(`/workspace`);
             })
             .catch(() => {
               setToast({
@@ -80,7 +80,8 @@ export function WorkspaceCreateForm() {
                 message: "工作区创建失败。请重试。",
               });
             });
-        } else setSlugError(true);
+        }
+        return setSlugError(true);
       })
       .catch(() => {
         setToast({
@@ -157,7 +158,7 @@ export function WorkspaceCreateForm() {
               placeholder="工作区名称"
               error={
                 slugError
-                  ? "This URL is taken. Try something else."
+                  ? "此地址已被占用，请换一个。"
                   : invalidSlug
                     ? "URLs can contain only ( - ), ( _ ) and alphanumeric characters."
                     : errors.slug?.message
@@ -176,7 +177,7 @@ export function WorkspaceCreateForm() {
             <Controller
               name="organization_size"
               control={control}
-              rules={{ required: "This is a required field." }}
+              rules={{ required: "此项为必填项。" }}
               render={({ field: { value, onChange } }) => (
                 <Select value={value} onValueChange={onChange}>
                   <SelectTrigger

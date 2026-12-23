@@ -104,19 +104,19 @@ export const ANALYTICS_INSIGHTS_FIELDS: Record<TAnalyticsTabsBase, IInsightField
 
 export const ANALYTICS_DURATION_FILTER_OPTIONS = [
   {
-    name: "Yesterday",
+    name: "昨天",
     value: "yesterday",
   },
   {
-    name: "Last 7 days",
+    name: "近 7 天",
     value: "last_7_days",
   },
   {
-    name: "Last 30 days",
+    name: "近 30 天",
     value: "last_30_days",
   },
   {
-    name: "Last 3 months",
+    name: "近 3 个月",
     value: "last_3_months",
   },
 ];
@@ -124,7 +124,7 @@ export const ANALYTICS_DURATION_FILTER_OPTIONS = [
 export const ANALYTICS_X_AXIS_VALUES: { value: ChartXAxisProperty; label: string }[] = [
   {
     value: ChartXAxisProperty.STATES,
-    label: "State name",
+    label: "状态名称",
   },
   {
     value: ChartXAxisProperty.STATE_GROUPS,
@@ -144,7 +144,7 @@ export const ANALYTICS_X_AXIS_VALUES: { value: ChartXAxisProperty; label: string
   },
   {
     value: ChartXAxisProperty.ESTIMATE_POINTS,
-    label: "Estimate point",
+    label: "估算点数",
   },
   {
     value: ChartXAxisProperty.CYCLES,
@@ -156,7 +156,7 @@ export const ANALYTICS_X_AXIS_VALUES: { value: ChartXAxisProperty; label: string
   },
   {
     value: ChartXAxisProperty.COMPLETED_AT,
-    label: "Completed date",
+    label: "完成日期",
   },
   {
     value: ChartXAxisProperty.TARGET_DATE,

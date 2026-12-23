@@ -337,6 +337,8 @@ export class ProjectPageStore implements IProjectPageStore {
 
       await this.service.remove(workspaceSlug, projectId, pageId);
       runInAction(() => {
+        for (const page of Object.values(this.data))
+          if (page.parent === pageId) page.mutateProperties({ parent: null });
         unset(this.data, [pageId]);
         if (this.rootStore.favorite.entityMap[pageId]) this.rootStore.favorite.removeFavoriteFromStore(pageId);
       });
@@ -363,6 +365,8 @@ export class ProjectPageStore implements IProjectPageStore {
     try {
       await this.service.move(workspaceSlug, projectId, pageId, newProjectId);
       runInAction(() => {
+        for (const page of Object.values(this.data))
+          if (page.parent === pageId) page.mutateProperties({ parent: null });
         unset(this.data, [pageId]);
       });
     } catch (error) {

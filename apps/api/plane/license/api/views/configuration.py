@@ -34,14 +34,23 @@ class InstanceConfigurationEndpoint(BaseAPIView):
 
     @cache_response(60 * 60 * 2, user=False)
     def get(self, request):
-        instance_configurations = InstanceConfiguration.objects.all()
+        instance_configurations = InstanceConfiguration.objects.exclude(category="PROJECT_MAIL")
         serializer = InstanceConfigurationSerializer(instance_configurations, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     @invalidate_cache(path="/api/instances/configurations/", user=False)
     @invalidate_cache(path="/api/instances/", user=False)
     def patch(self, request):
-        configurations = InstanceConfiguration.objects.filter(key__in=request.data.keys())
+        for key, limit in (("CARD_MAIL_SUBJECT", 200), ("CARD_MAIL_BODY", 5000)):
+            if key in request.data:
+                text = request.data[key]
+                if not isinstance(text, str) or not text.strip() or len(text) > limit:
+                    return Response({"error": "请填写有效的邮件模板"}, status=status.HTTP_400_BAD_REQUEST)
+                if key == "CARD_MAIL_SUBJECT" and ("\n" in text or "\r" in text):
+                    return Response({"error": "标题不能换行"}, status=status.HTTP_400_BAD_REQUEST)
+        configurations = InstanceConfiguration.objects.filter(key__in=request.data.keys()).exclude(
+            category="PROJECT_MAIL"
+        )
 
         bulk_configurations = []
         for configuration in configurations:

@@ -22,6 +22,7 @@ import {
   LinkOutline,
   LogOutOutline,
   MoreHorizontalOutline,
+  MailOutline,
   SettingsOutline,
   ShareAltOutline,
 } from "@makeplane/propel/icons";
@@ -413,6 +414,15 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
                           label={t("archives")}
                           onClick={() => {
                             router.push(`/${workspaceSlug}/projects/${project?.id}/archives/issues`);
+                          }}
+                        />
+                      )}
+                      {isAdmin && (
+                        <MenuItem
+                          icon={<Icon icon={MailOutline} />}
+                          label={t("email_notifications")}
+                          onClick={() => {
+                            router.push(`/${workspaceSlug}/settings/projects/${project?.id}/email/`);
                           }}
                         />
                       )}

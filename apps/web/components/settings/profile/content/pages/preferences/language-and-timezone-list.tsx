@@ -6,25 +6,19 @@
 
 import { observer } from "mobx-react";
 // plane imports
-import { SelectField } from "@makeplane/propel/components/select-field";
-import { SUPPORTED_LANGUAGES, useTranslation } from "@plane/i18n";
+import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 // components
 import { TimezoneSelect } from "@/components/global/timezone-select";
 import { StartOfWeekPreference } from "@/components/profile/start-of-week-preference";
 import { SettingsControlItem } from "@/components/settings/control-item";
 // hooks
-import { useUser, useUserProfile } from "@/hooks/store/user";
+import { useUser } from "@/hooks/store/user";
 
 export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
   function ProfileSettingsLanguageAndTimezonePreferencesList() {
     // store hooks
-    const {
-      data: user,
-      updateCurrentUser,
-      userProfile: { data: profile },
-    } = useUser();
-    const { updateUserProfile } = useUserProfile();
+    const { data: user, updateCurrentUser } = useUser();
     // translation
     const { t } = useTranslation();
 
@@ -33,30 +27,13 @@ export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
         await updateCurrentUser({ user_timezone: value });
         setToast({
           title: "成功！",
-          message: "Timezone updated successfully",
+          message: "时区已更新",
           type: "success",
         });
       } catch (_error) {
         setToast({
           title: "错误！",
-          message: "Failed to update timezone",
-          type: "error",
-        });
-      }
-    };
-
-    const handleLanguageChange = async (value: string) => {
-      try {
-        await updateUserProfile({ language: value });
-        setToast({
-          title: "成功！",
-          message: "Language updated successfully",
-          type: "success",
-        });
-      } catch (_error) {
-        setToast({
-          title: "错误！",
-          message: "Failed to update language",
+          message: "更新时区失败",
           type: "error",
         });
       }
@@ -78,27 +55,10 @@ export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
             />
           }
         />
-        <SettingsControlItem
-          title={t("language")}
-          description={t("language_setting")}
-          control={
-            <SelectField<string>
-              aria-label={t("language")}
-              size="md"
-              width="fit"
-              options={SUPPORTED_LANGUAGES}
-              value={profile?.language ?? null}
-              onValueChange={(value) => {
-                if (value !== null) void handleLanguageChange(value);
-              }}
-              placeholder="Select a language"
-            />
-          }
-        />
         <StartOfWeekPreference
           option={{
-            title: "First day of the week",
-            description: "This will change how all calendars in your app look.",
+            title: "每周起始日",
+            description: "设置所有日历每周从哪一天开始。",
           }}
         />
       </div>

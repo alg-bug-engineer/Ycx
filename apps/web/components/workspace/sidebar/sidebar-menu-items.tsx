@@ -7,7 +7,7 @@
 import React, { useMemo } from "react";
 import { observer } from "mobx-react";
 import { Collapsible } from "@makeplane/propel/components/collapsible";
-import { MoreHorizontalOutline } from "@makeplane/propel/icons";
+import { KeyOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
 // plane imports
 import {
   WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS,
@@ -100,6 +100,13 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
           // oxlint-disable-next-line react/no-array-index-key
           <SidebarItemBase key={`static_${_index}`} item={item} />
         ))}
+        <a
+          href="/settings/profile/api-tokens/"
+          className="flex h-8 items-center gap-2 rounded-md px-2 text-body-sm-medium text-secondary hover:bg-layer-2 hover:text-primary"
+        >
+          <KeyOutline width={16} height={16} aria-hidden="true" />
+          AI 接入
+        </a>
       </div>
       <Collapsible
         placement="sidebar"

@@ -4,13 +4,28 @@
  * See the LICENSE file for details.
  */
 
+import { useState } from "react";
+import { runInAction } from "mobx";
+import { Button } from "@makeplane/propel/components/button";
+import {
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogHeader,
+  DialogHeading,
+  DialogMain,
+  DialogTitle,
+} from "@makeplane/propel/components/dialog";
+import { InputField } from "@makeplane/propel/components/input-field";
+import { WorkspaceService } from "@/services/workspace.service";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 // plane imports
 import { ROLE, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { DeactivatedUserOutline, DeleteOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
+import { DeactivatedUserOutline, DeleteOutline, EditOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Badge } from "@makeplane/propel/components/badge";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -173,5 +188,124 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
         />
       )}
     </>
+  );
+});
+
+export const DisplayNameColumn = observer(function DisplayNameColumn({
+  rowData,
+  workspaceSlug,
+  editable,
+}: {
+  rowData: RowData;
+  workspaceSlug: string;
+  editable: boolean;
+}) {
+  const { member } = rowData;
+  const { memberMap } = useMember();
+  const { data: currentUser } = useUser();
+  const name = memberMap[member.id]?.display_name ?? member.display_name ?? "";
+  const [draft, setDraft] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  async function save() {
+    if (saving || !draft?.trim() || draft.trim() === name) return;
+    setSaving(true);
+    setError("");
+    try {
+      const updated = await new WorkspaceService().renameEmployee(workspaceSlug, member.id, draft.trim());
+      runInAction(() => {
+        const user = memberMap[member.id];
+        if (user) user.display_name = updated;
+        if (currentUser?.id === member.id) currentUser.display_name = updated;
+      });
+      setDraft(null);
+      setToast({ type: "success", title: "显示名称已更新" });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "保存失败，请重试。");
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <div className="flex w-40 items-center gap-1">
+      <span className="truncate" title={name}>
+        {name}
+      </span>
+      {editable && (
+        <>
+          <IconButton
+            variant="ghost"
+            size="sm"
+            aria-label={`修改 ${name} 的显示名称`}
+            icon={<Icon icon={EditOutline} />}
+            onClick={() => {
+              setError("");
+              setDraft(name);
+            }}
+          />
+          <Dialog
+            open={draft !== null}
+            onOpenChange={(open) => {
+              if (!open && !saving) setDraft(null);
+            }}
+          >
+            <DialogContent size="md">
+              <DialogMain>
+                <DialogHeader>
+                  <DialogHeading>
+                    <DialogTitle>修改显示名称</DialogTitle>
+                  </DialogHeading>
+                </DialogHeader>
+                <DialogBody>
+                  <div className="space-y-3">
+                    <p className="text-body-sm-regular text-secondary">
+                      {member.email} · 此名称将用于卡片负责人和成员搜索，不会更改登录邮箱。
+                    </p>
+                    <InputField
+                      label="显示名称"
+                      size="lg"
+                      orientation="vertical"
+                      value={draft ?? ""}
+                      onChange={(event) => setDraft(event.target.value)}
+                      maxLength={50}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                          event.preventDefault();
+                          void save();
+                        }
+                      }}
+                    />
+                    {error && (
+                      <p role="alert" className="text-danger-primary">
+                        {error}
+                      </p>
+                    )}
+                  </div>
+                </DialogBody>
+              </DialogMain>
+              <DialogActions>
+                <Button
+                  size="md"
+                  stretch="auto"
+                  variant="secondary"
+                  label="取消"
+                  disabled={saving}
+                  onClick={() => setDraft(null)}
+                />
+                <Button
+                  size="md"
+                  stretch="auto"
+                  variant="primary"
+                  label="保存"
+                  loading={saving}
+                  disabled={saving || !draft?.trim() || draft.trim() === name}
+                  onClick={() => void save()}
+                />
+              </DialogActions>
+            </DialogContent>
+          </Dialog>
+        </>
+      )}
+    </div>
   );
 });

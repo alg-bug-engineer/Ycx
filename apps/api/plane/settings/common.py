@@ -345,6 +345,15 @@ TIME_ZONE = "UTC"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Email settings
+# Optional transport for work item notifications only.
+CARD_SMTP_HOST = os.environ.get("CARD_SMTP_HOST", "").strip()
+CARD_SMTP_PORT = os.environ.get("CARD_SMTP_PORT", "465")
+CARD_SMTP_SECURITY = os.environ.get("CARD_SMTP_SECURITY", "ssl")
+CARD_SMTP_USER = os.environ.get("CARD_SMTP_USER", "")
+CARD_SMTP_PASSWORD = os.environ.get("CARD_SMTP_PASSWORD", "")
+CARD_SMTP_PASSWORD_FILE = os.environ.get("CARD_SMTP_PASSWORD_FILE", "")
+CARD_EMAIL_FROM = os.environ.get("CARD_EMAIL_FROM") or CARD_SMTP_USER
+
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 
 # Storage Settings

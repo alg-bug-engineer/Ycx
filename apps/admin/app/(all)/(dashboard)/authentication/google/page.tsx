@@ -44,21 +44,19 @@ const InstanceGoogleAuthenticationPage = observer(function InstanceGoogleAuthent
     const updateConfigPromise = updateInstanceConfigurations(payload);
 
     setPromiseToast(updateConfigPromise, {
-      loading: "Saving Configuration",
+      loading: "正在保存配置",
       success: {
         title: "配置已保存",
         message: () => `Google authentication is now ${value === "1" ? "active" : "disabled"}.`,
       },
       error: {
         title: "错误",
-        message: () => "Failed to save configuration",
+        message: () => "保存配置失败",
       },
     });
 
     await updateConfigPromise
-      .then(() => {
-        setIsSubmitting(false);
-      })
+      .then(() => setIsSubmitting(false))
       .catch((err) => {
         console.error(err);
         setIsSubmitting(false);

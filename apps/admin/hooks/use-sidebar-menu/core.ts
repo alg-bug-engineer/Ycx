@@ -21,37 +21,37 @@ export type TCoreSidebarMenuKey = "general" | "email" | "workspace" | "authentic
 export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem> = {
   general: {
     Icon: SettingsOutline,
-    name: "General",
+    name: "常规",
     description: "查看实例基本信息。",
     href: `/general/`,
   },
   email: {
     Icon: MailOutline,
-    name: "Email",
+    name: "邮件通知",
     description: "配置邮件服务。",
     href: `/email/`,
   },
   workspace: {
     Icon: WorkspaceOutline,
-    name: "Workspaces",
+    name: "工作区",
     description: "管理全部工作区。",
     href: `/workspace/`,
   },
   authentication: {
     Icon: LockOutline,
-    name: "Authentication",
+    name: "身份验证",
     description: "管理登录方式。",
     href: `/authentication/`,
   },
   ai: {
     Icon: AiStarFourOutline,
-    name: "Artificial intelligence",
+    name: "人工智能",
     description: "配置智能助手凭据。",
     href: `/ai/`,
   },
   image: {
     Icon: ImageOutline,
-    name: "Images in Plane",
+    name: "第三方图库",
     description: "设置第三方图库。",
     href: `/image/`,
   },

@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+import { useLayoutEffect, useRef } from "react";
+import { removalTarget } from "./tree";
 import { observer } from "mobx-react";
 import { useParams, useNavigate } from "react-router";
 import { setToast } from "@plane/blocks/toast";
@@ -25,8 +27,26 @@ export const PagesListRoot = observer(function PagesListRoot({
   const navigate = useNavigate();
   const store = usePageStore(storeType);
   const current = pageId ? store.getPageById(pageId) : undefined;
+  const previous = useRef<{
+    base: string;
+    id: string;
+    tab: TPageNavigationTabs;
+    entries: { id: string; parent?: string | null }[];
+  } | null>(null);
+  const base = `/${workspaceSlug}/projects/${projectId}/pages`;
+  const last = previous.current;
+  const removed =
+    !pageType &&
+    last &&
+    last.base === base &&
+    last.id === pageId &&
+    (!current || (current.archived_at && last.tab !== "archived"))
+      ? last
+      : null;
   const tab =
-    pageType ?? (current?.archived_at ? "archived" : current?.access === EPageAccess.PRIVATE ? "private" : "public");
+    pageType ??
+    removed?.tab ??
+    (current?.archived_at ? "archived" : current?.access === EPageAccess.PRIVATE ? "private" : "public");
   const ids =
     (pageType ? store.getCurrentProjectFilteredPageIdsByTab(tab) : store.getCurrentProjectPageIdsByTab(tab)) ?? [];
   const entries = ids.flatMap((id) => {
@@ -42,7 +62,15 @@ export const PagesListRoot = observer(function PagesListRoot({
         ]
       : [];
   });
-  const base = `/${workspaceSlug}/projects/${projectId}/pages`;
+  useLayoutEffect(() => {
+    if (removed) {
+      const target = removalTarget(removed.entries, removed.id, new Set(ids));
+      const list = removed.tab === "public" ? base : base + "?type=" + removed.tab;
+      void navigate(target ? base + "/" + target : list, { replace: true });
+      return;
+    }
+    previous.current = !pageType && pageId && current ? { base, id: pageId, tab, entries } : null;
+  });
   async function create(parent?: string) {
     try {
       const page = await store.createPage({

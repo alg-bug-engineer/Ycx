@@ -73,14 +73,14 @@ const InstanceAuthenticationPage = observer(function InstanceAuthenticationPage(
       const updateConfigPromise = updateInstanceConfigurations(payload);
 
       setPromiseToast(updateConfigPromise, {
-        loading: "Saving configuration",
+        loading: "正在保存配置",
         success: {
           title: "成功",
-          message: () => "Configuration saved successfully",
+          message: () => "配置已保存",
         },
         error: {
           title: "错误",
-          message: () => "Failed to save configuration",
+          message: () => "保存配置失败",
         },
       });
 

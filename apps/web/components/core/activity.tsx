@@ -31,7 +31,8 @@ import {
 import { BlockedIcon, BlockerIcon } from "@plane/blocks/icons";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { IIssueActivity } from "@plane/types";
-import { renderFormattedDate, generateWorkItemLink, capitalizeFirstLetter } from "@plane/utils";
+import { renderFormattedDate, generateWorkItemLink } from "@plane/utils";
+import { activityState, activityPriority } from "@/helpers/activity-label";
 // helpers
 import { useLabel } from "@/hooks/store/use-label";
 import { usePlatformOS } from "@/hooks/use-platform-os";
@@ -69,7 +70,7 @@ export function IssueLink({ activity }: { activity: IIssueActivity }) {
         </a>
       ) : (
         <span className="inline-flex items-center gap-1 font-medium whitespace-nowrap text-primary">
-          {" a work item"}{" "}
+          {" 一个工作项"}{" "}
         </span>
       )}
     </Tooltip>
@@ -115,20 +116,20 @@ const LabelPill = observer(function LabelPill({ labelId, workspaceSlug }: { labe
 
 const inboxActivityMessage = {
   declined: {
-    showIssue: "declined work item",
-    noIssue: "declined this work item from intake.",
+    showIssue: "拒绝了工作项",
+    noIssue: "拒绝了此工作项。",
   },
   snoozed: {
-    showIssue: "snoozed work item",
-    noIssue: "snoozed this work item.",
+    showIssue: "暂缓了工作项",
+    noIssue: "暂缓了此工作项。",
   },
   accepted: {
-    showIssue: "accepted work item",
-    noIssue: "accepted this work item from intake.",
+    showIssue: "接受了工作项",
+    noIssue: "接受了此工作项。",
   },
   markedDuplicate: {
-    showIssue: "declined work item",
-    noIssue: "declined this work item from intake by marking a duplicate work item.",
+    showIssue: "拒绝了工作项",
+    noIssue: "将此工作项标为重复并拒绝。",
   },
 };
 
@@ -143,7 +144,7 @@ const getInboxUserActivityMessage = (activity: IIssueActivity, showIssue: boolea
     case "2":
       return showIssue ? inboxActivityMessage.markedDuplicate.showIssue : inboxActivityMessage.markedDuplicate.noIssue;
     default:
-      return "updated intake work item status.";
+      return "更新了收集箱工作项状态。";
   }
 };
 
@@ -158,7 +159,7 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            added a new assignee <UserLink activity={activity} />
+            添加了负责人 <UserLink activity={activity} />
             {showIssue && (
               <>
                 {" "}
@@ -170,7 +171,7 @@ const activityDetails: {
       else
         return (
           <>
-            removed the assignee <UserLink activity={activity} />
+            移除了负责人 <UserLink activity={activity} />
             {showIssue && (
               <>
                 {" "}
@@ -187,13 +188,13 @@ const activityDetails: {
       if (activity.new_value === "restore")
         return (
           <>
-            restored <IssueLink activity={activity} />
+            恢复了 <IssueLink activity={activity} />
           </>
         );
       else
         return (
           <>
-            archived <IssueLink activity={activity} />
+            归档了 <IssueLink activity={activity} />
           </>
         );
     },
@@ -204,7 +205,7 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            uploaded a new attachment
+            上传了附件
             {showIssue && (
               <>
                 {" "}
@@ -216,7 +217,7 @@ const activityDetails: {
       else
         return (
           <>
-            removed an attachment
+            移除了附件
             {showIssue && (
               <>
                 {" "}
@@ -282,7 +283,7 @@ const activityDetails: {
       else if (activity.verb === "converted")
         return (
           <>
-            转换了 <IssueLink activity={activity} /> to an epic
+            转换了 <IssueLink activity={activity} /> 为史诗
           </>
         );
       else
@@ -305,7 +306,7 @@ const activityDetails: {
       else if (activity.verb === "converted")
         return (
           <>
-            转换了 <IssueLink activity={activity} /> to a work item
+            转换了 <IssueLink activity={activity} /> 为工作项
           </>
         );
       else
@@ -322,7 +323,7 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <span className="overflow-hidden">
-            added a new label{" "}
+            添加了标签{" "}
             <span className="inline-flex items-center gap-2 rounded-full border border-strong px-2 py-0.5 text-caption-sm-regular">
               <LabelPill labelId={activity.new_identifier ?? ""} workspaceSlug={workspaceSlug} />
               <span className="line-clamp-1 flex-shrink font-medium break-all text-primary">{activity.new_value}</span>
@@ -338,7 +339,7 @@ const activityDetails: {
       else
         return (
           <>
-            removed the label{" "}
+            移除了标签{" "}
             <span className="inline-flex items-center gap-2 rounded-full border border-strong px-2 py-0.5 text-caption-sm-regular">
               <LabelPill labelId={activity.old_identifier ?? ""} workspaceSlug={workspaceSlug} />
               <span className="line-clamp-1 flex-shrink font-medium break-all text-primary">{activity.old_value}</span>
@@ -359,7 +360,7 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            added this{" "}
+            添加了此项{" "}
             <a
               href={`${activity.new_value}`}
               target="_blank"
@@ -425,8 +426,8 @@ const activityDetails: {
         return (
           <>
             <span className="flex-shrink-0">
-              添加了 {showIssue ? <IssueLink activity={activity} /> : "this work item"}{" "}
-              <span className="whitespace-nowrap">to the cycle</span>{" "}
+              添加了 {showIssue ? <IssueLink activity={activity} /> : "此工作项"}{" "}
+              <span className="whitespace-nowrap">至周期</span>{" "}
             </span>
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/cycles/${activity.new_identifier}`}
@@ -455,7 +456,7 @@ const activityDetails: {
       else
         return (
           <>
-            移除了 <IssueLink activity={activity} /> from the cycle{" "}
+            移除了 <IssueLink activity={activity} /> 所在的周期{" "}
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/cycles/${activity.old_identifier}`}
               target="_blank"
@@ -474,7 +475,7 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            添加了 {showIssue ? <IssueLink activity={activity} /> : "this work item"} to the module{" "}
+            添加了 {showIssue ? <IssueLink activity={activity} /> : "此工作项"} 至模块{" "}
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/modules/${activity.new_identifier}`}
               target="_blank"
@@ -502,7 +503,7 @@ const activityDetails: {
       else
         return (
           <>
-            移除了 <IssueLink activity={activity} /> from the module{" "}
+            移除了 <IssueLink activity={activity} /> 所在的模块{" "}
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/modules/${activity.old_identifier}`}
               target="_blank"
@@ -519,7 +520,7 @@ const activityDetails: {
   name: {
     message: (activity, showIssue) => (
       <>
-        set the title to <span className="break-all">{activity.new_value}</span>
+        将标题设为 <span className="break-all">{activity.new_value}</span>
         {showIssue && (
           <>
             {" "}
@@ -535,7 +536,7 @@ const activityDetails: {
       if (!activity.new_value)
         return (
           <>
-            removed the parent <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>
+            移除了父工作项 <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>
             {showIssue && (
               <>
                 {" "}
@@ -547,7 +548,7 @@ const activityDetails: {
       else
         return (
           <>
-            set the parent to <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>
+            将父工作项设为 <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>
             {showIssue && (
               <>
                 {" "}
@@ -562,10 +563,7 @@ const activityDetails: {
   priority: {
     message: (activity, showIssue) => (
       <>
-        将优先级设为{" "}
-        <span className="font-medium text-primary">
-          {activity.new_value ? capitalizeFirstLetter(activity.new_value) : "None"}
-        </span>
+        将优先级设为 <span className="font-medium text-primary">{activityPriority(activity.new_value)}</span>
         {showIssue && (
           <>
             {" "}
@@ -581,14 +579,14 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            marked that {showIssue ? <IssueLink activity={activity} /> : "this work item"} relates to{" "}
+            标记了 {showIssue ? <IssueLink activity={activity} /> : "此工作项"} 关联{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
           </>
         );
       else
         return (
           <>
-            removed the relation from{" "}
+            移除了与以下工作项的关联{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
           </>
         );
@@ -600,15 +598,14 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            标记了 {showIssue ? <IssueLink activity={activity} /> : "this work item"} is blocking work item{" "}
+            标记了 {showIssue ? <IssueLink activity={activity} /> : "此工作项"} 阻塞了{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
           </>
         );
       else
         return (
           <>
-            removed the blocking work item{" "}
-            <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
+            移除了阻塞项 <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
           </>
         );
     },
@@ -619,14 +616,14 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            标记了 {showIssue ? <IssueLink activity={activity} /> : "this work item"} is being blocked by{" "}
+            标记了 {showIssue ? <IssueLink activity={activity} /> : "此工作项"} 被以下工作项阻塞{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
           </>
         );
       else
         return (
           <>
-            移除了 {showIssue ? <IssueLink activity={activity} /> : "this work item"} being blocked by work item{" "}
+            移除了 {showIssue ? <IssueLink activity={activity} /> : "此工作项"} 的阻塞项{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
           </>
         );
@@ -638,14 +635,14 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            标记了 {showIssue ? <IssueLink activity={activity} /> : "this work item"} as duplicate of{" "}
+            标记了 {showIssue ? <IssueLink activity={activity} /> : "此工作项"} 重复于{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
           </>
         );
       else
         return (
           <>
-            移除了 {showIssue ? <IssueLink activity={activity} /> : "this work item"} as a duplicate of{" "}
+            移除了 {showIssue ? <IssueLink activity={activity} /> : "此工作项"} 的重复关联{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
           </>
         );
@@ -655,7 +652,7 @@ const activityDetails: {
   state: {
     message: (activity, showIssue) => (
       <>
-        将状态设为 <span className="font-medium break-all text-primary">{activity.new_value}</span>
+        将状态设为 <span className="font-medium break-all text-primary">{activityState(activity.new_value)}</span>
         {showIssue && (
           <>
             {" "}
@@ -671,7 +668,7 @@ const activityDetails: {
       if (!activity.new_value)
         return (
           <>
-            removed the start date
+            移除了开始日期
             {showIssue && (
               <>
                 {" "}
@@ -703,7 +700,7 @@ const activityDetails: {
       if (!activity.new_value)
         return (
           <>
-            removed the due date
+            移除了截止日期
             {showIssue && (
               <>
                 {" "}
@@ -715,12 +712,13 @@ const activityDetails: {
       else
         return (
           <>
-            set the due date to{" "}
+            将截止日期设为{" "}
             <span className="font-medium whitespace-nowrap text-primary">
               {renderFormattedDate(activity.new_value)}
             </span>
             {showIssue && (
               <>
+                {" · "}
                 <IssueLink activity={activity} />
               </>
             )}
@@ -739,7 +737,7 @@ const activityDetails: {
             <IssueLink activity={activity} />
           </>
         )}
-        {activity.verb === "2" && ` from intake by marking a duplicate work item.`}
+        {activity.verb === "2" && `，已标记为重复。`}
       </>
     ),
     icon: <IntakeOutline className="size-3 text-secondary" aria-hidden="true" />,
