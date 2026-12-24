@@ -3,14 +3,12 @@
 # See the LICENSE file for details.
 
 from contextvars import ContextVar
-import argparse
 import hashlib
 import json
 import os
 import re
 from html import escape
 from html.parser import HTMLParser
-from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -22,38 +20,20 @@ class DirectOnly(HTTPRedirectHandler):
         raise ValueError("Plane 返回重定向，请检查服务地址")
 
 
-DEFAULT_BASE = "http://192.168.106.21:10003"
-
-
 request_key = ContextVar("request_key", default=None)
-remote_only = False
 
 
-def credential(base):
-    if remote_only:
-        key = request_key.get()
-        if not key:
-            raise ValueError("缺少个人 API 令牌")
-        return key
-    key = os.getenv("PLANE_API_KEY")
+def credential():
+    key = request_key.get()
     if not key:
-        filename = os.getenv("YCX_TOKEN_FILE")
-        if not filename and base != DEFAULT_BASE:
-            raise ValueError("自定义服务地址需显式配置 YCX_TOKEN_FILE 或 PLANE_API_KEY")
-        try:
-            key = Path(filename or "~/.codex/plane-mcp/shensi.token").expanduser().read_text(encoding="utf-8-sig")
-        except OSError:
-            raise ValueError("未找到可读的个人密钥，请运行 install.py 或配置 YCX_TOKEN_FILE") from None
-    key = key.strip()
-    if not key or not key.isascii() or not key.isprintable():
-        raise ValueError("个人密钥为空或格式错误")
+        raise ValueError("缺少个人 API 令牌")
     return key
 
 
 def api(path, payload=None):
-    base = os.getenv("PLANE_BASE_URL", "http://192.168.106.21:10003").rstrip("/")
+    base = os.environ["PLANE_BASE_URL"].rstrip("/")
     slug = os.getenv("PLANE_WORKSPACE_SLUG", "ycx")
-    key = credential(base)
+    key = credential()
     url = f"{base}/api/v1/users/me/" if path == "users/me/" else f"{base}/api/v1/workspaces/{slug}/{path}"
     req = Request(url,
                   data=json.dumps(payload).encode() if payload else None,
@@ -222,23 +202,3 @@ def set_card_time(identifier: str, minutes: int, day: str = "", estimate: bool =
     if publish:
         api("delivery/", payload)
     return dict(card=card["card"], previous_minutes=old, published=publish, **payload)
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("identifier", nargs="?")
-    args = parser.parse_args()
-    if args.identifier:
-        try:
-            print(json.dumps(get_task_context(args.identifier), ensure_ascii=False, indent=2))
-        except (ValueError, OSError) as exc:
-            parser.exit(1, str(exc)+"\n")
-    else:
-        from mcp.server.fastmcp import FastMCP
-        server = FastMCP("ycx-dev")
-        server.tool()(get_my_tasks)
-        server.tool()(get_task_context)
-        server.tool()(save_progress)
-        server.tool()(get_delivery)
-        server.tool()(set_card_time)
-        server.run(transport="stdio")
