@@ -87,10 +87,14 @@ def get_llm_config() -> LLMConfig | None:
         ]
     )
     provider = (provider or "").lower()
+    if not api_key and provider == "openai" and (base_url or "").rstrip("/") == "https://api.openai.com/v1":
+        api_key = os.environ.get("OPENAI_API_KEY")
+    if not api_key and provider == "openai" and (base_url or "").rstrip("/") == "https://api.deepseek.com":
+        api_key = os.environ.get("DEEPSEEK_API_KEY")
     if not api_key or api_key == KEY_MASK or not api_key.isascii() or not api_key.isprintable() or " " in api_key:
         return None
     if provider == "openai":
-        model = model or "gpt-4o-mini"
+        model = model or ("deepseek-flash" if base_url == "https://api.deepseek.com" else "gpt-4o-mini")
     else:
         models = LEGACY_MODELS.get(provider)
         if not models or (model and model not in models):
@@ -104,31 +108,68 @@ def get_llm_config() -> LLMConfig | None:
         return None
 
 
-def chat_completion(config: LLMConfig, messages: list[dict[str, str]]) -> str | None:
-    """Use one settings snapshot per request. Never follow redirects or log provider bodies."""
+class GatewayError(Exception):
+    """Safe, fixed diagnostics for the instance administrator."""
+
+
+def gateway(config, payload=None):
+    listing = payload is None
     try:
         response = pinned_fetch(
-            "POST",
-            f"{config.base_url}/chat/completions",
+            "GET" if listing else "POST",
+            config.base_url + ("/models" if listing else "/chat/completions"),
             headers={"Authorization": f"Bearer {config.api_key}"},
-            json={"model": config.model, "messages": messages},
             allowed_hosts=settings.LLM_ALLOWED_HOSTS,
             timeout=(4, 25),
             stream=True,
+            **({} if listing else {"json": payload}),
         )
-        if response.status_code != 200:
+        code = response.status_code
+        if code != 200:
             response.close()
-            logger.warning("LLM request failed with HTTP %d", response.status_code)
-            return None
+            reason = {
+                401: "密钥无效或已过期",
+                402: "账户余额不足",
+                403: "访问被拒绝，请检查权限和服务地区",
+                404: "请检查接口路径或模型名称",
+                429: "请检查额度与调用频率",
+            }.get(code, "服务商未接受请求")
+            raise GatewayError(f"HTTP {code} · {reason}")
         body, truncated = read_capped_body(response, max_bytes=1024 * 1024, max_seconds=25)
         if truncated:
-            return None
-        text = json.loads(body)["choices"][0]["message"]["content"]
-        if not isinstance(text, str) or config.api_key in text:
-            return None
-        return text.strip() or None
-    except (requests.RequestException, ValueError, TypeError, KeyError, IndexError, RecursionError) as exc:
-        logger.warning("LLM request failed (%s)", type(exc).__name__)
+            raise GatewayError("响应过大或读取超时")
+        data = json.loads(body)
+        if listing:
+            ids = {
+                item["id"]
+                for item in data["data"]
+                if isinstance(item, dict)
+                and isinstance(item.get("id"), str)
+                and 0 < len(item["id"]) <= 256
+                and config.api_key not in item["id"]
+            }
+            if not ids:
+                raise GatewayError("没有可选模型，请手动输入")
+            return sorted(ids)
+        text = data["choices"][0]["message"]["content"]
+        if not isinstance(text, str) or not text.strip() or config.api_key in text:
+            raise GatewayError("未收到有效文本回复")
+        return text.strip()
+    except requests.Timeout:
+        raise GatewayError("服务器连接或读取超时") from None
+    except requests.exceptions.SSLError:
+        raise GatewayError("服务器无法验证接口证书") from None
+    except requests.RequestException:
+        raise GatewayError("服务器无法连接接口，请检查网络出口、域名解析和地址") from None
+    except (ValueError, TypeError, KeyError, IndexError, RecursionError):
+        raise GatewayError("地址被拒绝或响应格式不兼容") from None
+
+
+def chat_completion(config: LLMConfig, messages: list[dict[str, str]]) -> str | None:
+    try:
+        return gateway(config, {"model": config.model, "messages": messages})
+    except GatewayError as exc:
+        logger.warning("LLM request failed (%s)", exc)
         return None
 
 

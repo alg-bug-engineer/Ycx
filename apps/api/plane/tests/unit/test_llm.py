@@ -181,3 +181,24 @@ def test_gateway_cannot_echo_credentials(admin, mocker):
         json.dumps({"choices": [{"message": {"content": CONFIG["LLM_API_KEY"]}}]}).encode()
     ]
     assert llm.summarize_daily_report("sample") is None
+
+
+def test_model_listing(admin, mocker, monkeypatch):
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "local-only")
+    assert (
+        admin.patch(
+            URL, {"LLM_BASE_URL": "https://api.deepseek.com", "LLM_MODEL": "deepseek-flash"}, format="json"
+        ).status_code
+        == 200
+    )
+    fetch = mocker.patch.object(llm, "pinned_fetch")
+    fetch.return_value.status_code = 200
+    fetch.return_value.iter_content.return_value = [b'{"data":[{"id":"deepseek-flash"},{"id":"local-only"}]}']
+    url = "/api/instances/ai-credentials-check/"
+    assert admin.post(url, {"list_models": True}, format="json").data == {"models": ["deepseek-flash"]}
+    assert fetch.call_args.args == ("GET", "https://api.deepseek.com/models")
+    fetch.side_effect = requests.ConnectionError("local-only")
+    response = admin.post(url)
+    assert response.status_code == 502 and "local-only" not in str(response.data)
+    assert admin.patch(URL, {"LLM_BASE_URL": "https://other.example"}, format="json").status_code == 200
+    assert llm.get_llm_config() is None

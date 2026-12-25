@@ -31,10 +31,13 @@ export function InstanceAIForm({ config }: { config: IFormattedInstanceConfigura
   const { updateInstanceConfigurations } = useInstance();
   const [clearing, setClearing] = useState(false);
   const [testing, setTesting] = useState(false);
+  const [models, setModels] = useState<string[]>([]);
+  const [diagnostic, setDiagnostic] = useState("");
   const hasKey = Boolean(config.LLM_API_KEY);
   const {
     handleSubmit,
     control,
+    watch,
     reset,
     setValue,
     formState: { errors, isSubmitting, isDirty },
@@ -51,8 +54,8 @@ export function InstanceAIForm({ config }: { config: IFormattedInstanceConfigura
       key: "LLM_BASE_URL",
       type: "text",
       label: "接口根地址（Base URL）",
-      description: "填写到版本路径，例如 /v1。系统会自动追加 /chat/completions。默认仅允许公网 HTTPS。",
-      placeholder: "https://api.openai.com/v1",
+      description: "DeepSeek 使用 https://api.deepseek.com。系统会自动追加 /chat/completions。默认仅允许公网 HTTPS。",
+      placeholder: "https://api.deepseek.com",
       error: Boolean(errors.LLM_BASE_URL),
       required: true,
     },
@@ -91,6 +94,8 @@ export function InstanceAIForm({ config }: { config: IFormattedInstanceConfigura
         LLM_PROVIDER: "openai",
         ...(apiKey ? { LLM_API_KEY: apiKey } : {}),
       });
+      setModels([]);
+      setDiagnostic("");
       reset({ LLM_BASE_URL: baseUrl, LLM_MODEL: model, LLM_API_KEY: "" });
       setToast({ type: "success", title: "AI 设置已保存" });
     } catch (error) {
@@ -98,24 +103,32 @@ export function InstanceAIForm({ config }: { config: IFormattedInstanceConfigura
     }
   };
 
-  const testConnection = async () => {
+  const urlChanged = watch("LLM_BASE_URL") !== (config.LLM_BASE_URL || "https://api.openai.com/v1");
+  const testConnection = async (listing = false) => {
     setTesting(true);
+    setDiagnostic("");
     try {
-      await instanceService.post("/api/instances/ai-credentials-check/");
-      setToast({ type: "success", title: "接口测试成功，已收到模型回复" });
-    } catch {
-      setToast({ type: "error", title: "接口测试失败", message: "请检查接口地址、密钥、模型名称及服务器网络。" });
+      const response = await instanceService.post("/api/instances/ai-credentials-check/", { list_models: listing });
+      if (listing) setModels(response.data.models);
+      setToast({ type: "success", title: listing ? "已获取模型，请选择后保存" : "接口测试成功，已收到模型回复" });
+    } catch (error) {
+      const e = error as { response?: { data?: { error?: string } }; error?: string };
+      const message = e?.response?.data?.error ?? e?.error ?? "请求失败，请检查服务器网络和接口地址";
+      setDiagnostic(message);
+      setToast({ type: "error", title: listing ? "无法获取模型" : "接口测试失败", message });
     } finally {
       setTesting(false);
     }
   };
 
   const clearKey = async () => {
-    if (!window.confirm("清除密钥后，所有工作区的智能助手将暂停使用，个人日报仅发送卡片明细。继续吗？")) return;
+    if (!window.confirm("清除已保存的密钥？若服务器仍配置了对应的环境变量，接口将继续使用该密钥。")) return;
     setClearing(true);
     try {
       await updateInstanceConfigurations({ LLM_API_KEY: "" });
       setValue("LLM_API_KEY", "", { shouldDirty: true });
+      setModels([]);
+      setDiagnostic("");
       setToast({ type: "success", title: "接口密钥已清除" });
     } catch (error) {
       showSaveError(error);
@@ -128,9 +141,9 @@ export function InstanceAIForm({ config }: { config: IFormattedInstanceConfigura
     <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
       <fieldset className="min-w-0 space-y-6" disabled={isSubmitting || clearing || testing}>
         <div className="space-y-2">
-          <h2 className="text-h6-medium text-primary">OpenAI 兼容接口</h2>
+          <h2 className="text-h6-medium text-primary">DeepSeek 与兼容接口</h2>
           <p className="text-body-sm-regular text-secondary">
-            {hasKey ? "已配置密钥。" : "尚未配置密钥，个人日报仅发送卡片明细。"}
+            {hasKey ? "已配置密钥。" : "未保存密钥，可使用服务端对应的环境变量。"}
             启用 AI 日报后，员工的相关卡片内容会发送到此接口，请选用受信任的服务。
           </p>
         </div>
@@ -151,6 +164,56 @@ export function InstanceAIForm({ config }: { config: IFormattedInstanceConfigura
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Button
+            type="button"
+            stretch="auto"
+            label="使用 DeepSeek"
+            variant="secondary"
+            size="md"
+            onClick={() => {
+              setValue("LLM_BASE_URL", "https://api.deepseek.com", { shouldDirty: true });
+              setValue("LLM_MODEL", "deepseek-flash", { shouldDirty: true });
+              setValue("LLM_API_KEY", "", { shouldDirty: true });
+              setModels([]);
+              setDiagnostic("请填写 DeepSeek 专用密钥，保存后测试。原密钥不会转发。");
+            }}
+          />
+          <select
+            aria-label="选择模型"
+            className="max-w-full rounded-md border border-subtle bg-surface-1 p-2"
+            value=""
+            onChange={(e) => setValue("LLM_MODEL", e.target.value, { shouldDirty: true })}
+          >
+            <option disabled value="">
+              {models.length ? "选择接口返回的模型" : "常用模型（可手填）"}
+            </option>
+            {(models.length && !urlChanged
+              ? models
+              : watch("LLM_BASE_URL").includes("api.deepseek.com")
+                ? ["deepseek-flash", "deepseek-v4-pro"]
+                : ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "gpt-4.1"]
+            ).map((id) => (
+              <option key={id} value={id}>
+                {id}
+              </option>
+            ))}
+          </select>
+          <Button
+            variant="secondary"
+            size="md"
+            stretch="auto"
+            label="获取已保存接口的模型"
+            disabled={urlChanged || !!watch("LLM_API_KEY") || testing}
+            onClick={() => void testConnection(true)}
+            type="button"
+          />
+          {diagnostic && (
+            <p role="alert" className="text-danger-primary">
+              {diagnostic}
+            </p>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
             variant="primary"
             size="md"
             stretch="auto"
@@ -165,7 +228,7 @@ export function InstanceAIForm({ config }: { config: IFormattedInstanceConfigura
             size="md"
             stretch="auto"
             loading={testing}
-            disabled={!hasKey || isDirty || isSubmitting || clearing}
+            disabled={isDirty || isSubmitting || clearing}
             onClick={() => void testConnection()}
             label={testing ? "测试中…" : "测试已保存的接口"}
           />

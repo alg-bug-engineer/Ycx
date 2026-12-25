@@ -202,3 +202,21 @@ def test_closure_source_cannot_be_forged_by_ordinary_api_comments(card, api_key_
     response = api_key_client.post(url, payload, format="json")
     assert response.status_code == 400 and "external_source" in response.data
     assert not card.issue.issue_comments.exists()
+
+
+def test_periodic_target_required_before_completion(card, endpoint):
+    from django.utils import timezone
+    from plane.db.models.issue import CardPlan, CardRun
+
+    parent = Issue.objects.create(project=card.project, state=card.todo, name="daily")
+    run = CardRun.objects.create(
+        plan=CardPlan.objects.create(issue=parent),
+        issue=card.issue,
+        target=3,
+        day=timezone.now().date(),
+        due=timezone.now(),
+    )
+    assert endpoint.patch(card.done.pk, result_text="done").status_code == 400
+    run.actual = 3
+    run.save()
+    assert endpoint.patch(card.done.pk, result_text="done").status_code == endpoint.success

@@ -30,7 +30,7 @@ from plane.license.api.serializers import InstanceConfigurationSerializer
 from plane.license.utils.encryption import encrypt_data
 from plane.utils.cache import invalidate_cache
 from plane.utils.instance_config_variables.core import llm_config_variables
-from plane.utils.llm import KEY_MASK, chat_completion, get_llm_config, normalize_base_url
+from plane.utils.llm import KEY_MASK, GatewayError, gateway, get_llm_config, normalize_base_url
 from plane.license.utils.instance_value import get_email_configuration
 
 
@@ -135,9 +135,13 @@ class AICredentialCheckEndpoint(BaseAPIView):
         # address or prompt with the instance credential.
         config = get_llm_config()
         if not config or config.provider != "openai":
-            return Response({"error": "请先保存 OpenAI 接口设置和密钥。"}, status=status.HTTP_400_BAD_REQUEST)
-        if not chat_completion(config, [{"role": "user", "content": "Reply only with OK."}]):
-            return Response({"error": "接口测试失败，请检查地址、密钥和模型。"}, status=status.HTTP_502_BAD_GATEWAY)
+            return Response({"error": "请先保存接口设置并配置对应的密钥。"}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            if isinstance(request.data, dict) and request.data.get("list_models") is True:
+                return Response({"models": gateway(config)})
+            gateway(config, {"model": config.model, "messages": [{"role": "user", "content": "Reply only with OK."}]})
+        except GatewayError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

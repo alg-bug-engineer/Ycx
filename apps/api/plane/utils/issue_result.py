@@ -53,6 +53,10 @@ class IssueResultMixin(serializers.Serializer):
         self.closing = bool(state and state.pk != previous and state.group in CLOSED_GROUPS)
         if (text or attachment_id) and (not state or state.group not in CLOSED_GROUPS):
             raise serializers.ValidationError({"result_text": "仅在完成或取消卡片时填写结果。"})
+        if self.closing and state.group == "completed" and self.instance:
+            run = getattr(self.instance, "card_run", None)
+            if run and run.actual < run.target:
+                raise serializers.ValidationError({"result_text": "请在「周期任务」中登记达到目标的实际完成量。"})
         if self.closing and not text and not attachment_id:
             raise serializers.ValidationError({"result_text": "关闭卡片时请填写结果说明或选择结果附件。"})
         if self.closing and attachment_id and not self.instance:

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useAdminEntry } from "@/hooks/use-admin-entry";
 import { useState, useEffect } from "react";
 import { observer } from "mobx-react";
 import { LogOutOutline, PreferencesOutline, SettingsOutline } from "@makeplane/propel/icons";
@@ -13,13 +14,13 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@makeplane/propel/components/menu";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { IconButton } from "@makeplane/propel/elements/icon-button";
-import { GOD_MODE_URL } from "@plane/constants";
+
 import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import { getFileURL } from "@plane/utils";
 // components
 import { CoverImage } from "@/components/common/cover-image";
-import { ensureTrailingSlash } from "@/app/compat/next/helper";
+
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
@@ -34,7 +35,7 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
   const { signOut } = useUser();
   const { toggleProfileSettingsModal } = useCommandPalette();
   // derived values
-  const isUserInstanceAdmin = false;
+  const adminUrl = useAdminEntry();
   // translation
   const { t } = useTranslation();
 
@@ -120,12 +121,12 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
                   })
                 }
               />
-              {isUserInstanceAdmin && (
+              {adminUrl && (
                 <MenuItem
                   variant="accent"
                   label={t("enter_god_mode")}
                   // God mode is the admin app, usually on another origin, which router navigation refuses to leave for.
-                  onClick={() => window.location.assign(ensureTrailingSlash(GOD_MODE_URL))}
+                  onClick={() => window.location.assign(adminUrl)}
                 />
               )}
             </div>

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { CardPlans } from "@/components/issues/card-plans";
 import { useRef } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
@@ -220,6 +221,14 @@ export const IssuePeekOverviewHeader = observer(function IssuePeekOverviewHeader
               {projectIdentifier && issueDetails?.sequence_id ? (
                 <AiTask identifier={projectIdentifier + "-" + issueDetails.sequence_id} />
               ) : null}
+              {projectIdentifier && (
+                <CardPlans
+                  workspaceSlug={workspaceSlug}
+                  projectId={projectId}
+                  issueId={issueId}
+                  identifier={projectIdentifier}
+                />
+              )}
               <IssueSubscription workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} />
             </>
           )}

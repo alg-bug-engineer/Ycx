@@ -5,6 +5,7 @@
 """Development settings"""
 
 import os
+from pathlib import Path
 
 from .common import *  # noqa
 
@@ -88,3 +89,13 @@ LOGGING = {
         },
     },
 }
+
+
+# Only load the local DeepSeek profile in development, outside the build context.
+
+_profile = Path(os.path.dirname(os.path.dirname(__file__))).parent / ".env.local"
+if _profile.is_file():
+    for _line in _profile.read_text().splitlines():
+        _name, _, _value = _line.partition("=")
+        if _name in {"DEEPSEEK_API_KEY", "LLM_BASE_URL", "LLM_MODEL", "LLM_PROVIDER"}:
+            os.environ.setdefault(_name, _value.strip())

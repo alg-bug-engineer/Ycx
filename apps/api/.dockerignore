@@ -8,3 +8,5 @@ venv
 # Host bytecode (patterns are anchored to the context root, hence **/).
 **/__pycache__
 **/*.pyc
+
+.env.local

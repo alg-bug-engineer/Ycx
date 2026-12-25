@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { CardPlans } from "@/components/issues/card-plans";
 import { useRef } from "react";
 import { observer } from "mobx-react";
 // plane imports
@@ -150,6 +151,14 @@ export const IssueDetailQuickActions = observer(function IssueDetailQuickActions
               {projectIdentifier && issue?.sequence_id ? (
                 <AiTask identifier={projectIdentifier + "-" + issue.sequence_id} />
               ) : null}
+              {projectIdentifier && (
+                <CardPlans
+                  workspaceSlug={workspaceSlug}
+                  projectId={projectId}
+                  issueId={issueId}
+                  identifier={projectIdentifier}
+                />
+              )}
               <IssueSubscription workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} />
             </>
           )}

@@ -4,10 +4,11 @@
  * See the LICENSE file for details.
  */
 
+import { useAdminEntry } from "@/hooks/use-admin-entry";
 import React, { useMemo } from "react";
 import { observer } from "mobx-react";
 import { Collapsible } from "@makeplane/propel/components/collapsible";
-import { KeyOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
+import { KeyOutline, MoreHorizontalOutline, SettingsOutline } from "@makeplane/propel/icons";
 // plane imports
 import {
   WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS,
@@ -29,6 +30,7 @@ import {
 import { SidebarItemBase } from "./sidebar-item";
 
 export const SidebarMenuItems = observer(function SidebarMenuItems() {
+  const adminUrl = useAdminEntry();
   // routers
   const { setValue: toggleWorkspaceMenu, storedValue: isWorkspaceMenuOpen } = useLocalStorage<boolean>(
     "is_workspace_menu_open",
@@ -107,6 +109,18 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
           <KeyOutline width={16} height={16} aria-hidden="true" />
           AI 接入
         </a>
+        {adminUrl && (
+          <a
+            href={adminUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="实例管理后台 · 人工智能、邮件通知和身份验证"
+            className="flex h-8 items-center gap-2 rounded-md px-2 text-body-sm-medium text-secondary hover:bg-layer-2 hover:text-primary"
+          >
+            <SettingsOutline width={16} height={16} aria-hidden="true" />
+            管理后台
+          </a>
+        )}
       </div>
       <Collapsible
         placement="sidebar"

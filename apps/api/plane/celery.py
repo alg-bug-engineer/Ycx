@@ -28,6 +28,10 @@ app = Celery("plane")
 app.config_from_object("django.conf:settings", namespace="CELERY")
 
 app.conf.beat_schedule = {
+    "generate-card-plans": {
+        "task": "plane.bgtasks.card_plan_task.dispatch_card_plans",
+        "schedule": crontab(minute="*"),
+    },
     "project-daily-reports": {
         "task": "plane.bgtasks.daily_report_task.dispatch_daily_reports",
         "schedule": crontab(minute="*"),

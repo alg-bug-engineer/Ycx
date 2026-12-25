@@ -132,8 +132,19 @@ def report_issues(project, day, user_id):
         .order_by("-created_at")[:3]
     )
     return (
-        issues.select_related("state")
-        .only("id", "name", "sequence_id", "state", "created_at", "updated_at", "completed_at", "target_date")
+        issues.select_related("state", "card_run", "card_plan")
+        .only(
+            "card_run",
+            "card_plan",
+            "id",
+            "name",
+            "sequence_id",
+            "state",
+            "created_at",
+            "updated_at",
+            "completed_at",
+            "target_date",
+        )
         .prefetch_related(
             Prefetch("issue_activity", queryset=changes, to_attr="changes"),
             Prefetch("deliveryentry_set", queryset=logs, to_attr="hours_today"),
@@ -173,6 +184,16 @@ def card_row(issue, project, day, personal):
     )
     minutes = sum(log.minutes for log in issue.hours_today) if issue.hours_today else None
     labels = []
+    run = getattr(issue, "card_run", None)
+    if run:
+        labels.append(f"周期完成量 {run.actual}/{run.target} · {timezone.localtime(run.due, REPORT_ZONE):%H:%M} 截止")
+        if open_card and timezone.now() > run.due and not late:
+            labels.append("当日已超时")
+        if done and issue.completed_at > run.due and not finished_late:
+            labels.append("当日晚交")
+    elif getattr(getattr(issue, "card_plan", None), "frequency", None):
+        labels.append("周期父卡")
+        late = finished_late = 0
     if created:
         labels.append("今日新增")
     if done:
@@ -204,6 +225,8 @@ def card_row(issue, project, day, personal):
         "group": group,
         "due": str(due or "未设置"),
         "labels": " · ".join(labels),
+        "hour_late": "当日已超时" in labels,
+        "hour_done_late": "当日晚交" in labels,
         "result": result,
         "created": created,
         "done": done,
@@ -234,6 +257,7 @@ def build_report(project, day, user_id=None):
         f"今日完成 {sum(c['done'] for c in cards)}",
         f"其中晚交 {sum(c['done'] and c['finished_late'] > 0 for c in cards)}",
         f"当前逾期 {sum(c['late'] > 0 for c in cards)} 张（合计 {sum(c['late'] for c in cards)} 天）",
+        f"当日超时 {sum(c['hour_late'] for c in cards)} 张，小时级晚交 {sum(c['hour_done_late'] for c in cards)} 张",
         f"今日顺延 {sum(c['postponed'] > 0 for c in cards)} 张（合计 {sum(c['postponed'] for c in cards)} 天）",
         f"今日登记工时 {sum(minutes)} 分钟" if minutes else "今日无工时记录",
     ]

@@ -4,6 +4,7 @@
 
 from django.urls import path
 
+from plane.app.views.project.card_plan import CardPlanEndpoint
 from plane.app.views.project.mail import ProjectMailEndpoint
 from plane.app.views.project.daily_report import DailyReportEndpoint
 from plane.app.views import (
@@ -24,6 +25,8 @@ from plane.app.views import (
 
 
 urlpatterns = [
+    path("workspaces/<str:slug>/projects/<uuid:project_id>/card-plans/", CardPlanEndpoint.as_view()),
+    path("workspaces/<str:slug>/projects/<uuid:project_id>/card-plans/<uuid:issue_id>/", CardPlanEndpoint.as_view()),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/daily-reports/",
         DailyReportEndpoint.as_view(),

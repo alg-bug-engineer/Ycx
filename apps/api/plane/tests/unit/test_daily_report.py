@@ -306,3 +306,49 @@ def test_failed_and_skipped_report_logs_follow_mail_retention(team, settings):
         )
     delete_email_notification_logs()
     assert set(EmailNotificationLog.all_objects.values_list("processed_at", flat=True)) == {NOW, None}
+
+
+def test_repeating_task(team, mocker):
+    from plane.bgtasks.card_plan_task import dispatch_card_plans
+    from plane.db.models.issue import CardRun
+
+    parent = team.card("日常")
+    url = team.url.replace("daily-reports/", f"card-plans/{parent.id}/")
+    data = {
+        "starts": str(DAY),
+        "ends": str(DAY),
+        "frequency": "daily",
+        "generate": "08:00",
+        "deadline": "18:00",
+        "target": 3,
+    }
+    assert team.client.put(url, data, format="json").status_code == 200
+    assert team.client.put(url, {"category": "日常"}, format="json").status_code == 200
+    dispatch_card_plans()
+    dispatch_card_plans()
+    run = CardRun.objects.get(plan_id=parent.id)
+    assert run.issue.parent == parent and run.issue.card_plan.category == "日常"
+    assert run.issue.assignees.filter(pk=team.employee.pk).exists()
+    assert team.client.get(url).data["history"][0]["status"] == "逾期"
+    assert team.client.put(url.replace(str(parent.pk), str(run.pk)), {"actual": 3}, format="json").status_code == 200
+    assert team.client.get(url).data["history"][0]["actual"] == 3
+    assert team.client.get(url.split(str(parent.id))[0]).status_code == 200
+    assert "当日已超时" in report_text(build_report(team.project, DAY))
+
+
+def test_plan_calendar():
+    from plane.bgtasks.card_plan_task import scheduled
+    from datetime import date, time
+
+    plan = SimpleNamespace(
+        starts=date(2027, 1, 31), ends=date(2027, 4, 1), generate=time(8), skip=[], frequency="monthly"
+    )
+    now = datetime(2027, 2, 28, 8)
+    assert scheduled(plan, now)
+    assert not scheduled(plan, now.replace(hour=7))
+    plan.frequency = "weekdays"
+    assert not scheduled(plan, now)
+    plan.frequency = "weekly"
+    assert scheduled(plan, now)
+    plan.skip = [now.date()]
+    assert not scheduled(plan, now)

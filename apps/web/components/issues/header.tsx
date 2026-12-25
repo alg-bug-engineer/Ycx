@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { CardPlans } from "@/components/issues/card-plans";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // icons
@@ -110,6 +111,13 @@ export const IssuesHeader = observer(function IssuesHeader() {
       </Header.LeftItem>
       <Header.RightItem>
         <div className="hidden gap-2 md:flex">
+          {currentProjectDetails?.identifier && projectId && workspaceSlug && (
+            <CardPlans
+              workspaceSlug={String(workspaceSlug)}
+              projectId={String(projectId)}
+              identifier={currentProjectDetails.identifier}
+            />
+          )}
           <HeaderFilters
             projectId={projectId}
             currentProjectDetails={currentProjectDetails}

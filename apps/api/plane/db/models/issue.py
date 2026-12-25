@@ -840,3 +840,27 @@ class DeliveryEntry(models.Model):
             ),
             models.UniqueConstraint(fields=["issue"], condition=Q(kind="estimate"), name="card_time_estimate"),
         ]
+
+
+class CardPlan(models.Model):
+    issue = models.OneToOneField(Issue, primary_key=True, on_delete=models.CASCADE, related_name="card_plan")
+    category = models.CharField(max_length=32, blank=True)
+    frequency = models.CharField(max_length=12, blank=True, db_index=True)
+    starts = models.DateField(null=True)
+    ends = models.DateField(null=True)
+    generate = models.TimeField(null=True)
+    deadline = models.TimeField(null=True)
+    target = models.PositiveIntegerField(default=1)
+    skip = ArrayField(models.DateField(), default=list)
+
+
+class CardRun(models.Model):
+    issue = models.OneToOneField(Issue, primary_key=True, on_delete=models.CASCADE, related_name="card_run")
+    plan = models.ForeignKey(CardPlan, on_delete=models.CASCADE, related_name="runs")
+    day = models.DateField()
+    due = models.DateTimeField()
+    target = models.PositiveIntegerField()
+    actual = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["plan", "day"], name="one_card_per_plan_day")]
