@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+import { CardMarkers, cardEdge, useCardAppearance } from "@/components/issues/card-markers";
+import { cardStyle } from "@/helpers/card-style";
 import type { MutableRefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
@@ -54,6 +56,7 @@ interface IssueBlockProps {
 }
 
 interface IssueDetailsBlockProps {
+  appearance: ReturnType<typeof cardStyle>;
   cardRef: React.RefObject<HTMLElement | null>;
   issue: TIssue;
   displayProperties: IIssueDisplayProperties | undefined;
@@ -97,7 +100,7 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
 
   return (
     <>
-      <div className="relative">
+      <div className="relative flex flex-wrap items-center gap-2 pr-5">
         {issue.project_id && (
           <IssueIdentifier
             issueId={issue.id}
@@ -107,6 +110,10 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
             displayProperties={displayProperties}
           />
         )}
+        <CardMarkers
+          style={props.appearance}
+          owners={displayProperties?.assignee ? (issue.assignee_ids ?? []) : undefined}
+        />
         {/* oxlint-disable-next-line jsx_a11y/click-events-have-key-events oxlint-disable-next-line jsx_a11y/no-static-element-interactions */}
         <div
           className={cn("absolute -top-1 right-0", {
@@ -239,7 +246,13 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
     // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
   }, [cardRef?.current, issue?.id, isDragAllowed, canDropOverIssue, setIsCurrentBlockDragging, setIsDraggingOverBlock]);
 
+  const meta = useCardAppearance(
+    workspaceSlug && issue?.project_id && !isEpic
+      ? "/api/workspaces/" + workspaceSlug + "/projects/" + issue.project_id + "/card-plans/"
+      : null
+  );
   if (!issue) return null;
+  const appearance = cardStyle(meta?.[issue.id], !!issue.parent_id);
 
   return (
     <>
@@ -261,6 +274,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
       >
         <ControlLink
           id={getIssueBlockId(issueId, groupId, subGroupId)}
+          style={cardEdge(appearance.accent)}
           href={workItemLink}
           ref={cardRef}
           className={cn(
@@ -281,6 +295,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
             defaultValue={shouldRenderByDefault}
           >
             <KanbanIssueDetailsBlock
+              appearance={appearance}
               cardRef={cardRef}
               issue={issue}
               displayProperties={displayProperties}

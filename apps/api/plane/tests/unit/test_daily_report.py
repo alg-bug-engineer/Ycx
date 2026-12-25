@@ -332,7 +332,12 @@ def test_repeating_task(team, mocker):
     assert team.client.get(url).data["history"][0]["status"] == "逾期"
     assert team.client.put(url.replace(str(parent.pk), str(run.pk)), {"actual": 3}, format="json").status_code == 200
     assert team.client.get(url).data["history"][0]["actual"] == 3
-    assert team.client.get(url.split(str(parent.id))[0]).status_code == 200
+    board = url.split(str(parent.id))[0]
+    cards = team.client.get(board).data
+    assert any(card["id"] == run.pk and team.employee.id in card["owners"] for card in cards)
+    meta = team.client.get(board + "?appearance=1").data
+    assert meta[str(parent.pk)] == {"category": "日常", "frequency": "daily", "run": False}
+    assert meta[str(run.pk)]["run"] is True
     assert "当日已超时" in report_text(build_report(team.project, DAY))
 
 

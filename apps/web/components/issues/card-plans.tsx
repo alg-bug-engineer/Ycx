@@ -4,12 +4,16 @@
  * See the LICENSE file for details.
  */
 import { useState, useRef } from "react";
-import useSWR from "swr";
+import { CardMarkers, cardEdge, useCardAppearance } from "./card-markers";
+import { cardStyle } from "@/helpers/card-style";
+import useSWR, { mutate as refresh } from "swr";
 import { ProjectService } from "@/services/project/project.service";
 import { setToast } from "@plane/blocks/toast";
 
 const api = new ProjectService();
 type Card = {
+  owners?: string[];
+  parent_id?: string;
   id: string;
   sequence_id: number;
   name: string;
@@ -41,6 +45,7 @@ const field = "rounded-md border border-subtle bg-surface-1 px-3 py-2 text-body-
 const fetcher = async (key: string) => (await api.get(key)).data;
 
 function Board({ url, link, identifier }: { url: string; link: string; identifier: string }) {
+  const meta = useCardAppearance(url);
   const { data, error, mutate } = useSWR<Card[]>(url, fetcher);
   const [custom, setCustom] = useState<string[]>([]);
   const [search, setSearch] = useState("");
@@ -68,7 +73,7 @@ function Board({ url, link, identifier }: { url: string; link: string; identifie
     setBusy(true);
     try {
       await api.put(url + id + "/", { category });
-      await mutate();
+      await Promise.all([mutate(), refresh(url + "?appearance=1")]);
     } catch {
       setToast({ type: "error", title: "分类保存失败" });
     } finally {
@@ -111,34 +116,50 @@ function Board({ url, link, identifier }: { url: string; link: string; identifie
                 {cat || "未分类"} · {matches.length}
               </h3>
               <div className="max-h-[55vh] space-y-2 overflow-auto">
-                {matches.map((c) => (
-                  <article key={c.id} className="space-y-2 rounded-md border border-subtle bg-surface-1 p-3">
-                    <a
-                      className="block hover:text-accent-primary"
-                      href={link + c.sequence_id + "/"}
-                      target="_blank"
-                      rel="noreferrer"
+                {matches.map((c) => {
+                  const style = cardStyle(
+                    {
+                      ...meta?.[c.id],
+                      category: cat,
+                      frequency: meta?.[c.id]?.frequency ?? "",
+                      run: meta?.[c.id]?.run ?? false,
+                    },
+                    !!c.parent_id
+                  );
+                  return (
+                    <article
+                      style={cardEdge(style.accent)}
+                      key={c.id}
+                      className="space-y-2 rounded-md border border-subtle bg-surface-1 p-3"
                     >
-                      <span className="block text-secondary">
-                        {identifier}-{c.sequence_id}
-                      </span>
-                      {c.name}
-                    </a>
-                    <select
-                      aria-label={"移动分类 " + c.sequence_id}
-                      className="w-full text-secondary"
-                      disabled={busy}
-                      value={cat}
-                      onChange={(e) => void move(c.id, e.target.value)}
-                    >
-                      {categories.map((x) => (
-                        <option key={x} value={x}>
-                          {x || "未分类"}
-                        </option>
-                      ))}
-                    </select>
-                  </article>
-                ))}
+                      <CardMarkers style={style} owners={c.owners} />
+                      <a
+                        className="block hover:text-accent-primary"
+                        href={link + c.sequence_id + "/"}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <span className="block text-secondary">
+                          {identifier}-{c.sequence_id}
+                        </span>
+                        {c.name}
+                      </a>
+                      <select
+                        aria-label={"移动分类 " + c.sequence_id}
+                        className="w-full text-secondary"
+                        disabled={busy}
+                        value={cat}
+                        onChange={(e) => void move(c.id, e.target.value)}
+                      >
+                        {categories.map((x) => (
+                          <option key={x} value={x}>
+                            {x || "未分类"}
+                          </option>
+                        ))}
+                      </select>
+                    </article>
+                  );
+                })}
               </div>
             </section>
           );
@@ -182,7 +203,7 @@ function Plan({ url, link }: { url: string; link: string }) {
         setBusy(true);
         try {
           await api.put(url, payload);
-          await mutate();
+          await Promise.all([mutate(), refresh(url.replace(/[^/]+\/$/, "") + "?appearance=1")]);
           setToast({ type: "success", title: "已保存" });
         } catch {
           setToast({ type: "error", title: "保存失败，请检查时间、日期和权限" });

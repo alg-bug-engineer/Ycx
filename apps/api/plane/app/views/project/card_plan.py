@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+from django.contrib.postgres.expressions import ArraySubquery
 from django.db import transaction
 from django.db.models import Exists, OuterRef
 from django.shortcuts import get_object_or_404
@@ -11,7 +12,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
 from plane.app.views.base import BaseAPIView
-from plane.db.models import Issue, ProjectMember, WorkspaceMember
+from plane.db.models import Issue, IssueAssignee, ProjectMember, WorkspaceMember
 from plane.db.models.issue import CardPlan, CardRun, IssueRelation
 from plane.utils.daily_report import REPORT_ZONE
 
@@ -57,6 +58,17 @@ class CardPlanEndpoint(BaseAPIView):
     def get(self, request, slug, project_id, issue_id=None):
         issues = self.scope(request, slug, project_id)
         if not issue_id:
+            if request.query_params.get("appearance") == "1":
+                plans = issues.filter(card_plan__isnull=False).values_list(
+                    "pk", "card_plan__category", "card_plan__frequency"
+                )
+                meta = {
+                    str(pk): {"category": category, "frequency": freq, "run": False} for pk, category, freq in plans
+                }
+                for pk in CardRun.objects.filter(issue__in=issues).values_list("pk", flat=True):
+                    meta.setdefault(str(pk), {"category": "", "frequency": ""})["run"] = True
+                return Response(meta)
+            owners = IssueAssignee.objects.filter(issue_id=OuterRef("pk"), project_id=project_id).values("assignee_id")
             relations = IssueRelation.objects.filter(
                 project_id=project_id,
                 relation_type="blocked_by",
@@ -66,11 +78,22 @@ class CardPlanEndpoint(BaseAPIView):
             rows = (
                 issues.exclude(state__group__in=["completed", "cancelled"])
                 .annotate(
+                    owners=ArraySubquery(owners),
                     blocking=Exists(relations.filter(related_issue_id=OuterRef("pk"))),
                     blocked=Exists(relations.filter(issue_id=OuterRef("pk"))),
                 )
                 .order_by("-sequence_id")
-                .values("id", "sequence_id", "name", "state__group", "card_plan__category", "blocking", "blocked")
+                .values(
+                    "id",
+                    "owners",
+                    "parent_id",
+                    "sequence_id",
+                    "name",
+                    "state__group",
+                    "card_plan__category",
+                    "blocking",
+                    "blocked",
+                )
             )
             return Response(list(rows))
         card = get_object_or_404(issues, id=issue_id)
