@@ -111,6 +111,7 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
           />
         )}
         <CardMarkers
+          creator={issue.created_by}
           style={props.appearance}
           owners={displayProperties?.assignee ? (issue.assignee_ids ?? []) : undefined}
         />

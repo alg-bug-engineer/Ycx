@@ -32,11 +32,14 @@ function chip(color: string) {
 export const CardMarkers = observer(function CardMarkers({
   style,
   owners,
+  creator,
 }: {
   style: ReturnType<typeof cardStyle>;
+  creator?: string;
   owners?: string[];
 }) {
   const { getUserDetails } = useMember();
+  const creatorName = creator && (getUserDetails(creator)?.display_name || "成员 " + creator.slice(0, 4));
   const people = (owners ?? []).map((id) => ({
     id,
     name: getUserDetails(id)?.display_name || "成员 " + id.slice(0, 4),
@@ -69,6 +72,11 @@ export const CardMarkers = observer(function CardMarkers({
             .join("、")}
         >
           +{people.length - 2}
+        </span>
+      )}
+      {creatorName && (
+        <span title={"创建人 · " + creatorName} className="max-w-32 truncate text-tertiary">
+          创建人 · {creatorName}
         </span>
       )}
     </span>
