@@ -27,6 +27,7 @@ export const BoardShortcuts = observer(function BoardShortcuts({ filter }: { fil
       {options.map(([property, label]) => (
         <Button
           key={property}
+          stretch="auto"
           size="sm"
           variant="secondary"
           onClick={() => {
@@ -46,7 +47,7 @@ export const BoardShortcuts = observer(function BoardShortcuts({ filter }: { fil
         onFilterSelect={() => filter.toggleVisibility(true)}
       />
       {conditions.length > 0 && !filter.isVisible && (
-        <Button size="sm" variant="secondary" onClick={() => filter.toggleVisibility(true)}>
+        <Button stretch="auto" size="sm" variant="secondary" onClick={() => filter.toggleVisibility(true)}>
           已选 {conditions.length} 项
         </Button>
       )}
