@@ -6,6 +6,7 @@
 
 import { lazy, Suspense } from "react";
 import { observer } from "mobx-react";
+import { IssueResultDialog } from "@/components/issues/issue-result-dialog";
 
 const ProfileSettingsModal = lazy(() =>
   import("@/components/settings/profile/modal").then((module) => ({
@@ -22,11 +23,15 @@ type TGlobalModalsProps = {
  *
  * This includes:
  * - Profile settings modal
+ * - Issue result dialog
  */
 export const GlobalModals = observer(function GlobalModals(_props: TGlobalModalsProps) {
   return (
-    <Suspense fallback={null}>
-      <ProfileSettingsModal />
-    </Suspense>
+    <>
+      <IssueResultDialog />
+      <Suspense fallback={null}>
+        <ProfileSettingsModal />
+      </Suspense>
+    </>
   );
 });

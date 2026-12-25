@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <body style="margin:0;background:#f5f6f8;color:#1e293b;font:14px/1.65 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+    <div style="max-width:740px;margin:20px auto;background:white;padding:24px;border:1px solid #e2e8f0;border-radius:12px">
+      <div style="color:#475569">{{ project }} &nbsp; / &nbsp; {{ day }}（北京时间）</div>
+      <h1 style="font-size:22px;margin:6px 0 16px">{{ kind }}</h1>
+      <div style="background:#eff6ff;border-radius:8px;padding:16px;color:#1e3a8a">
+        <strong>{{ progress }}</strong>
+        <div style="margin-top:6px;color:#475569">{{ stats }}</div>
+      </div>
+      {% if summary %}
+        <h2 style="font-size:16px;margin:22px 0 6px">AI 总结</h2>
+        <div style="overflow-wrap:anywhere">{{ summary|linebreaksbr }}</div>
+        <p style="color:#64748b;font-size:12px">内容由 AI 根据卡片生成，请核对下方明细。</p>
+      {% elif fallback %}
+        <p>AI 暂不可用，以下为系统根据卡片记录整理的日报。</p>
+      {% endif %}
+      <h2 style="font-size:16px;margin:24px 0 6px">卡片明细</h2>
+      {% for card in cards %}
+        <div style="border-top:1px solid #e2e8f0;padding:14px 0;overflow-wrap:anywhere">
+          <a href="{{ card.url }}" style="color:#1d4ed8;text-decoration:none">{{ card.code }}</a>
+          &nbsp; <strong>{{ card.title }}</strong>
+          <div style="color:#475569">{{ card.state }} {% if card.owners %} · {{ card.owners }}{% endif %} · 截止 {{ card.due }}</div>
+          {% if card.labels %}<div style="color:{% if card.late %}#b91c1c{% elif card.done %}#047857{% else %}#475569{% endif %}">{{ card.labels }}</div>{% endif %}
+          {% if card.result %}<div>{{ card.result }}</div>{% endif %}
+        </div>
+      {% empty %}
+        <p>本项目暂无卡片。</p>
+      {% endfor %}
+      <div style="border-top:1px solid #e2e8f0;padding-top:12px;color:#64748b;font-size:12px">
+        逾期按未完成卡片超过当前截止日的自然日计算。已完成卡片单列晚交天数。顺延统计今天向后调整截止日期的累计天数。
+      </div>
+    </div>
+  </body>
+</html>

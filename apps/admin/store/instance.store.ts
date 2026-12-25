@@ -183,11 +183,10 @@ export class InstanceStore implements IInstanceStore {
     try {
       const response = await this.instanceService.updateConfigurations(data);
       runInAction(() => {
-        this.instanceConfigurations = this.instanceConfigurations?.map((config) => {
-          const item = response.find((item) => item.key === config.key);
-          if (item) return item;
-          return config;
-        });
+        // Older instances may receive a newly created setting on their first save.
+        const configs = new Map(this.instanceConfigurations?.map((item) => [item.key, item]));
+        for (const item of response) configs.set(item.key, item);
+        this.instanceConfigurations = Array.from(configs.values());
       });
       return response;
     } catch (error) {

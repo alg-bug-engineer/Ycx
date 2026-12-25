@@ -9,6 +9,7 @@ import { CloudOffOutline, DotFilled } from "@makeplane/propel/icons";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { Badge } from "@makeplane/propel/components/badge";
 import { Icon } from "@makeplane/propel/components/icon";
+import { AUTO_SAVE_SECONDS } from "@/hooks/use-auto-save";
 
 type Props = {
   syncStatus: "syncing" | "synced" | "error";
@@ -21,8 +22,7 @@ const BADGE_CONTENT = {
   },
   error: {
     label: "Connection lost",
-    tooltipLabel:
-      "Connection lost. We're having trouble connecting to the websocket server. Your changes will be synced and saved every 10 seconds.",
+    tooltipLabel: `Connection lost. We'll try to save your changes every ${AUTO_SAVE_SECONDS} seconds while reconnecting.`,
   },
 };
 

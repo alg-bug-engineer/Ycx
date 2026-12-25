@@ -5,6 +5,7 @@
  */
 
 import { useRef } from "react";
+import { handleIssueUpdateError } from "@/helpers/issue-update-error";
 import { observer } from "mobx-react";
 // types
 import type { IIssueDisplayProperties, TIssue } from "@plane/types";
@@ -35,7 +36,7 @@ export const IssueColumn = observer(function IssueColumn(props: Props) {
   if (!Column) return null;
 
   const handleUpdateIssue = async (issue: TIssue, data: Partial<TIssue>) => {
-    if (updateIssue) await updateIssue(issue.project_id, issue.id, data);
+    if (updateIssue) await updateIssue(issue.project_id, issue.id, data).catch(handleIssueUpdateError);
   };
 
   return (

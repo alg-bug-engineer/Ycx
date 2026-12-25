@@ -12,12 +12,15 @@ from smtplib import (
 )
 
 # Django imports
+from django.conf import settings
 from django.core.mail import BadHeaderError, EmailMultiAlternatives, get_connection
+from django.db import transaction
 from django.db.models import Q, Case, When, Value
 
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
+from rest_framework.exceptions import ValidationError
 
 # Module imports
 from .base import BaseAPIView
@@ -25,22 +28,72 @@ from plane.license.api.permissions import InstanceAdminPermission
 from plane.license.models import InstanceConfiguration
 from plane.license.api.serializers import InstanceConfigurationSerializer
 from plane.license.utils.encryption import encrypt_data
-from plane.utils.cache import cache_response, invalidate_cache
+from plane.utils.cache import invalidate_cache
+from plane.utils.instance_config_variables.core import llm_config_variables
+from plane.utils.llm import KEY_MASK, chat_completion, get_llm_config, normalize_base_url
 from plane.license.utils.instance_value import get_email_configuration
+
+
+PROJECT_SETTINGS = ("PROJECT_MAIL", "PROJECT_REMINDERS", "PROJECT_DAILY_REPORTS")
+
+
+def validate_ai_settings(data):
+    limits = {"LLM_API_KEY": 4096, "LLM_BASE_URL": 2048, "LLM_MODEL": 256, "LLM_PROVIDER": 64}
+    if not limits.keys() & data.keys():
+        return
+    if not settings.SKIP_ENV_VAR:
+        raise ValidationError({"error": "当前实例由环境变量管理 AI 设置，请联系部署管理员。"})
+    for key in limits.keys() & data.keys():
+        value = data[key]
+        if not isinstance(value, str) or not value.isprintable() or len(value) > limits[key]:
+            raise ValidationError({"error": "请填写有效的 AI 设置。"})
+        data[key] = value.strip()
+
+    if "LLM_API_KEY" in data:
+        key = data["LLM_API_KEY"]
+        if key == KEY_MASK or not key.isascii() or " " in key:
+            raise ValidationError({"error": "请填写有效的接口密钥。"})
+    if "LLM_BASE_URL" in data:
+        try:
+            data["LLM_BASE_URL"] = normalize_base_url(data["LLM_BASE_URL"])
+        except ValueError:
+            raise ValidationError({"error": "请输入有效的 HTTPS 接口根地址，不含密钥、参数或 /chat/completions。"})
+
+    # Serialize concurrent edits across the URL and its credential. Older
+    # installations may not have run configure_instance for the new URL yet.
+    current = {}
+    for item in llm_config_variables:
+        if item["key"] not in limits:
+            continue
+        defaults = item.copy()
+        name = defaults.pop("key")
+        if defaults["is_encrypted"]:
+            defaults["value"] = encrypt_data(defaults["value"])
+        row, _ = InstanceConfiguration.objects.select_for_update().get_or_create(key=name, defaults=defaults)
+        current[name] = row.value
+    if (
+        "LLM_BASE_URL" in data
+        and data["LLM_BASE_URL"] != (current["LLM_BASE_URL"] or "").rstrip("/")
+        and current["LLM_API_KEY"]
+        and "LLM_API_KEY" not in data
+    ):
+        raise ValidationError({"error": "更换接口地址时，请重新输入对应的密钥或先清除原密钥。"})
 
 
 class InstanceConfigurationEndpoint(BaseAPIView):
     permission_classes = [InstanceAdminPermission]
 
-    @cache_response(60 * 60 * 2, user=False)
     def get(self, request):
-        instance_configurations = InstanceConfiguration.objects.exclude(category="PROJECT_MAIL")
+        instance_configurations = InstanceConfiguration.objects.exclude(category__in=PROJECT_SETTINGS)
         serializer = InstanceConfigurationSerializer(instance_configurations, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.data, headers={"Cache-Control": "private, no-store"})
 
     @invalidate_cache(path="/api/instances/configurations/", user=False)
     @invalidate_cache(path="/api/instances/", user=False)
+    @transaction.atomic
     def patch(self, request):
+        if not isinstance(request.data, dict):
+            raise ValidationError({"error": "请提交有效的配置对象。"})
         for key, limit in (("CARD_MAIL_SUBJECT", 200), ("CARD_MAIL_BODY", 5000)):
             if key in request.data:
                 text = request.data[key]
@@ -48,24 +101,44 @@ class InstanceConfigurationEndpoint(BaseAPIView):
                     return Response({"error": "请填写有效的邮件模板"}, status=status.HTTP_400_BAD_REQUEST)
                 if key == "CARD_MAIL_SUBJECT" and ("\n" in text or "\r" in text):
                     return Response({"error": "标题不能换行"}, status=status.HTTP_400_BAD_REQUEST)
-        configurations = InstanceConfiguration.objects.filter(key__in=request.data.keys()).exclude(
-            category="PROJECT_MAIL"
+        data = request.data.copy()
+        validate_ai_settings(data)
+        configurations = InstanceConfiguration.objects.filter(key__in=data.keys()).exclude(
+            category__in=PROJECT_SETTINGS
         )
 
         bulk_configurations = []
         for configuration in configurations:
-            raw_value = request.data.get(configuration.key, configuration.value)
+            raw_value = data.get(configuration.key, configuration.value)
             value = "" if raw_value is None else str(raw_value).strip()
+            if configuration.key == "LLM_API_KEY":
+                configuration.is_encrypted = True
             if configuration.is_encrypted:
                 configuration.value = encrypt_data(value)
+                if configuration.key == "LLM_API_KEY" and value and not configuration.value:
+                    raise ValidationError({"error": "密钥加密失败，请检查服务配置。"})
             else:
                 configuration.value = value
             bulk_configurations.append(configuration)
 
-        InstanceConfiguration.objects.bulk_update(bulk_configurations, ["value"], batch_size=100)
+        InstanceConfiguration.objects.bulk_update(bulk_configurations, ["value", "is_encrypted"], batch_size=100)
 
         serializer = InstanceConfigurationSerializer(configurations, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.data, headers={"Cache-Control": "private, no-store"})
+
+
+class AICredentialCheckEndpoint(BaseAPIView):
+    permission_classes = [InstanceAdminPermission]
+
+    def post(self, request):
+        # Only test the saved configuration. Never pair a request-supplied
+        # address or prompt with the instance credential.
+        config = get_llm_config()
+        if not config or config.provider != "openai":
+            return Response({"error": "请先保存 OpenAI 接口设置和密钥。"}, status=status.HTTP_400_BAD_REQUEST)
+        if not chat_completion(config, [{"role": "user", "content": "Reply only with OK."}]):
+            return Response({"error": "接口测试失败，请检查地址、密钥和模型。"}, status=status.HTTP_502_BAD_GATEWAY)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class DisableEmailFeatureEndpoint(BaseAPIView):

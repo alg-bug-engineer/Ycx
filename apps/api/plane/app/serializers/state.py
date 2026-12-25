@@ -7,6 +7,7 @@ from .base import BaseSerializer
 from rest_framework import serializers
 
 from plane.db.models import State, StateGroup
+from plane.utils.issue_result import validate_state_group
 
 
 class StateSerializer(BaseSerializer):
@@ -32,6 +33,7 @@ class StateSerializer(BaseSerializer):
     def validate(self, attrs):
         if attrs.get("group") == StateGroup.TRIAGE.value:
             raise serializers.ValidationError("Cannot create triage state")
+        validate_state_group(self.instance, attrs.get("group"))
         return attrs
 
 

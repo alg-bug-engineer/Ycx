@@ -51,6 +51,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useWorkspaceDraftIssues } from "@/hooks/store/workspace-draft";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { IssueResultCancelled } from "@/store/issue/issue-result.store";
 import { useProjectIssueProperties } from "@/hooks/use-project-issue-properties";
 
 export interface IssueFormProps {
@@ -132,10 +133,11 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   const { moveIssue } = useWorkspaceDraftIssues();
 
   const {
+    result,
     issue: { getIssueById },
   } = useIssueDetail();
   const { fetchCycles } = useProjectIssueProperties();
-  const { getStateById } = useProjectState();
+  const { getStateById, getProjectDefaultStateId } = useProjectState();
 
   // form info
   const methods = useForm<TIssue>({
@@ -243,7 +245,16 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     // this condition helps to move the issues from draft to project issues
     if (formData.hasOwnProperty("is_draft")) submitData.is_draft = formData.is_draft;
 
-    await onSubmit(submitData, is_draft_issue)
+    const evidence =
+      data?.id || isDraft || is_draft_issue
+        ? {}
+        : await result.forCreation(
+            formData,
+            getStateById(formData.state_id || getProjectDefaultStateId(formData.project_id))
+          );
+    if (!evidence) return;
+
+    await onSubmit({ ...submitData, ...evidence }, is_draft_issue)
       .then(() => {
         setGptAssistantModal(false);
         if (isCreateMoreToggleEnabled && workItemTemplateId) {
@@ -264,12 +275,19 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
         }
       })
       .catch((error) => {
+        if (error instanceof IssueResultCancelled) return;
         console.error(error);
       });
   };
 
   const handleMoveToProjects = async () => {
     if (!data?.id || !data?.project_id || !data) return;
+    const values = getValues();
+    const evidence = await result.forCreation(
+      values,
+      getStateById(values.state_id || getProjectDefaultStateId(values.project_id))
+    );
+    if (!evidence) return;
     setIsMoving(true);
     try {
       await handleCreateUpdatePropertyValues({
@@ -282,7 +300,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
 
       await moveIssue(workspaceSlug.toString(), data.id, {
         ...data,
-        ...getValues(),
+        ...values,
+        ...evidence,
       } as TWorkspaceDraftIssue);
     } catch {
       setToast({

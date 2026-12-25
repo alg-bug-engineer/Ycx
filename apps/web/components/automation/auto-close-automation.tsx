@@ -53,8 +53,6 @@ export const AutoCloseAutomation = observer(function AutoCloseAutomation(props: 
 
   const options = (projectStates ?? []).filter((state) => state.group === "cancelled");
 
-  const multipleOptions = (options ?? []).length > 1;
-
   const defaultState = projectStates?.find((s) => s.group === "cancelled")?.id || null;
 
   const selectedOption = projectStates?.find((s) => s.id === (currentProjectDetails?.default_state ?? defaultState));
@@ -110,20 +108,14 @@ export const AutoCloseAutomation = observer(function AutoCloseAutomation(props: 
       <div>
         <SettingsBoxedControlItem
           title={t("project_settings.automations.auto-close.title")}
-          description={t("project_settings.automations.auto-close.description")}
+          description="关闭卡片需提供结果说明或附件，系统已暂停自动转为已完成或已取消状态。"
           className={cn({ "rounded-b-none": autoCloseStatus })}
           control={
             <Switch
               size="md"
               checked={autoCloseStatus}
-              onCheckedChange={() => {
-                if (currentProjectDetails?.close_in === 0) {
-                  void handleChange({ close_in: 1, default_state: defaultState });
-                } else {
-                  void handleChange({ close_in: 0, default_state: null });
-                }
-              }}
-              disabled={!isAdmin}
+              onCheckedChange={() => void handleChange({ close_in: 0, default_state: null })}
+              disabled={!isAdmin || !autoCloseStatus}
               aria-label={t("project_settings.automations.auto-close.title")}
             />
           }
@@ -145,9 +137,9 @@ export const AutoCloseAutomation = observer(function AutoCloseAutomation(props: 
                 getOptionLabel={(option) => option.label}
                 showSearch={false}
                 pinSelected={false}
-                disabled={!isAdmin}
+                disabled
               >
-                <Select.Trigger variant="select-md" disabled={!isAdmin}>
+                <Select.Trigger variant="select-md" disabled>
                   <Select.Value />
                 </Select.Trigger>
               </Select>
@@ -157,7 +149,7 @@ export const AutoCloseAutomation = observer(function AutoCloseAutomation(props: 
                 getValues={() => options}
                 value={selectedOption ?? null}
                 onChange={(val) => void handleChange({ default_state: val })}
-                disabled={!multipleOptions}
+                disabled
                 getOptionValue={(state) => state.id}
                 getOptionLabel={(state) => state.name}
                 getOptionIcon={(state) => (

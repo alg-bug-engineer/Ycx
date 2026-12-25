@@ -11,7 +11,7 @@ from django.db.models import Q
 
 # Third party imports
 from rest_framework import authentication
-from rest_framework.exceptions import AuthenticationFailed
+from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
 
 # Module imports
 from plane.db.models import APIToken
@@ -29,7 +29,7 @@ class APIKeyAuthentication(authentication.BaseAuthentication):
     def get_api_token(self, request):
         return request.headers.get(self.auth_header_name)
 
-    def validate_api_token(self, token):
+    def validate_api_token(self, token, workspace_slug=None):
         if token.startswith("ycx_digest_"):
             raise AuthenticationFailed("Given API token is not valid")
         if token.startswith("ycx_device_"):
@@ -46,6 +46,11 @@ class APIKeyAuthentication(authentication.BaseAuthentication):
         except APIToken.DoesNotExist:
             raise AuthenticationFailed("Given API token is not valid")
 
+        # Workspace-scoped credentials must not inherit access to every other
+        # workspace their owner belongs to. Unscoped routes (users/me) still work.
+        if workspace_slug is not None and api_token.workspace_id and api_token.workspace.slug != workspace_slug:
+            raise PermissionDenied("This API token does not have access to this workspace.")
+
         # save api token last used
         api_token.last_used = timezone.now()
         api_token.save(update_fields=["last_used"])
@@ -57,7 +62,8 @@ class APIKeyAuthentication(authentication.BaseAuthentication):
             return None
 
         # Validate the API token
-        user, token = self.validate_api_token(token)
+        workspace_slug = request.parser_context.get("kwargs", {}).get("slug")
+        user, token = self.validate_api_token(token, workspace_slug=workspace_slug)
 
         # Mark the underlying Django request, which is the one APITokenLogMiddleware sees
         getattr(request, "_request", request).api_key_authenticated = True

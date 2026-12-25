@@ -54,6 +54,11 @@ DEBUG = int(os.environ.get("DEBUG", "0"))
 # Self-hosted mode
 IS_SELF_MANAGED = True
 
+# Internal AI gateways must be trusted explicitly by the operator.
+LLM_ALLOWED_HOSTS = {
+    host.strip().rstrip(".").lower() for host in os.environ.get("LLM_ALLOWED_HOSTS", "").split(",") if host.strip()
+}
+
 # Webhook IP allowlist — comma-separated IPs or CIDR ranges that are allowed as
 # webhook targets even if they resolve to private networks.
 # Example: "10.0.0.0/8,192.168.1.0/24,172.16.0.5"
@@ -409,6 +414,7 @@ CELERY_IMPORTS = (
     "plane.bgtasks.exporter_expired_task",
     "plane.bgtasks.file_asset_task",
     "plane.bgtasks.email_notification_task",
+    "plane.bgtasks.daily_report_task",
     "plane.bgtasks.cleanup_task",
     "plane.license.bgtasks.telemetry_metrics",
     # management tasks

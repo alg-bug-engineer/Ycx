@@ -70,7 +70,7 @@ def stack_email_notification():
     # get all email notifications
     email_notifications = (
         EmailNotificationLog.objects.filter(processed_at__isnull=True)
-        .exclude(entity="assignment")
+        .exclude(entity__in=["assignment", "daily_report"])
         .order_by("receiver")
         .values()
     )

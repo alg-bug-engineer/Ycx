@@ -8,6 +8,7 @@ from django.db import transaction
 # Module imports
 from .base import BaseSerializer
 from plane.db.models import State, StateGroup
+from plane.utils.issue_result import validate_state_group
 from rest_framework import serializers
 
 
@@ -22,6 +23,7 @@ class StateSerializer(BaseSerializer):
     def validate(self, data):
         if data.get("group", None) == StateGroup.TRIAGE.value:
             raise serializers.ValidationError("Cannot create triage state")
+        validate_state_group(self.instance, data.get("group"))
         return data
 
     def save(self, **kwargs):

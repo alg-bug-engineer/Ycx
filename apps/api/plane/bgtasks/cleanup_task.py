@@ -10,7 +10,7 @@ from typing import Callable, Iterable
 # Django imports
 from django.conf import settings
 from django.utils import timezone
-from django.db.models import F, Window, Subquery
+from django.db.models import F, Q, Window, Subquery
 from django.db.models.functions import RowNumber
 
 # Third party imports
@@ -98,7 +98,9 @@ def get_email_logs_queryset():
     cutoff_time = timezone.now() - timedelta(days=settings.EMAIL_LOG_RETENTION_DAYS)
     logger.info(f"Email logs cutoff time: {cutoff_time}")
     return (
-        EmailNotificationLog.all_objects.filter(sent_at__lte=cutoff_time)
+        EmailNotificationLog.all_objects.filter(
+            Q(sent_at__lte=cutoff_time) | Q(entity="daily_report", processed_at__lte=cutoff_time)
+        )
         .values_list("id", flat=True)
         .iterator(chunk_size=BATCH_SIZE)
     )

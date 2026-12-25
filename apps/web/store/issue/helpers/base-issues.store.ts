@@ -35,6 +35,7 @@ import { CycleService } from "@/services/cycle.service";
 import { IssueArchiveService, IssueService } from "@/services/issue";
 import { ModuleService } from "@/services/module.service";
 //
+import { needsIssueResult } from "../issue-result.store";
 import type { IIssueRootStore } from "../root.store";
 import {
   getDifference,
@@ -559,8 +560,25 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     data: Partial<TIssue>,
     shouldSync = true
   ) {
-    // Store Before state of the issue
-    const issueBeforeUpdate = clone(this.rootIssueStore.issues.getIssueById(issueId));
+    const { issues, issueDetail, rootStore } = this.rootIssueStore;
+    const current = issues.getIssueById(issueId);
+    const targetId = data.state_id === null ? rootStore.state.getProjectDefaultStateId(projectId) : data.state_id;
+    const state = rootStore.state.getStateById(targetId);
+    if (targetId && data.state_id === null) data = { ...data, state_id: targetId };
+    const closing = shouldSync && needsIssueResult(state, current?.state_id);
+    if (closing) {
+      // Keep result fields out of the local issue map and wait for the server before moving the card.
+      await issueDetail.result.request(
+        { title: data.name ?? current?.name ?? "", stateName: state.name, card: { workspaceSlug, projectId, issueId } },
+        (result) => this.issueService.patchIssue(workspaceSlug, projectId, issueId, { ...data, ...result })
+      );
+      if (issueDetail.comment.getCommentsByIssueId(issueId)) {
+        void issueDetail
+          .fetchComments(workspaceSlug, projectId, issueId, "mutate")
+          .catch(() => console.warn("卡片已关闭，请刷新查看最新结果。"));
+      }
+    }
+    const issueBeforeUpdate = clone(issues.getIssueById(issueId));
     try {
       // Update the Respective Stores
       this.rootIssueStore.issues.updateIssue(issueId, data);
@@ -576,7 +594,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
       } as TIssue);
 
       // call API to update the issue
-      await this.issueService.patchIssue(workspaceSlug, projectId, issueId, data);
+      if (!closing) await this.issueService.patchIssue(workspaceSlug, projectId, issueId, data);
 
       // call fetch Parent Stats
       this.fetchParentStats(workspaceSlug, projectId);
@@ -721,6 +739,15 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
    */
   bulkUpdateProperties = async (workspaceSlug: string, projectId: string, data: TBulkOperationsPayload) => {
     const issueIds = data.issue_ids;
+    const states = this.rootIssueStore.rootStore.state;
+    const stateId = data.properties.state_id;
+    const state = states.getStateById(stateId === null ? states.getProjectDefaultStateId(projectId) : stateId);
+    if (
+      state &&
+      issueIds.some((id) => needsIssueResult(state, this.rootIssueStore.issues.getIssueById(id)?.state_id))
+    ) {
+      throw new Error("请逐张关闭卡片，并分别提供结果说明或附件。");
+    }
     // make request to update issue properties
     await this.issueService.bulkOperations(workspaceSlug, projectId, data);
     // update issues in the store

@@ -28,6 +28,10 @@ app = Celery("plane")
 app.config_from_object("django.conf:settings", namespace="CELERY")
 
 app.conf.beat_schedule = {
+    "project-daily-reports": {
+        "task": "plane.bgtasks.daily_report_task.dispatch_daily_reports",
+        "schedule": crontab(minute="*"),
+    },
     # Intra day recurring jobs
     "check-every-five-minutes-to-send-email-notifications": {
         "task": "plane.bgtasks.email_notification_task.stack_email_notification",

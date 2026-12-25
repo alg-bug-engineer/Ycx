@@ -44,6 +44,7 @@ from plane.db.models import (
     ProjectMember,
     EstimatePoint,
 )
+from plane.utils.issue_result import IssueResultMixin
 from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
@@ -80,7 +81,7 @@ class IssueProjectLiteSerializer(BaseSerializer):
 
 ##TODO: Find a better way to write this serializer
 ## Find a better approach to save manytomany?
-class IssueCreateSerializer(BaseSerializer):
+class IssueCreateSerializer(IssueResultMixin, BaseSerializer):
     # ids
     state_id = serializers.PrimaryKeyRelatedField(
         source="state", queryset=State.all_state_objects.all(), required=False, allow_null=True
@@ -205,7 +206,7 @@ class IssueCreateSerializer(BaseSerializer):
         ):
             raise serializers.ValidationError("Estimate point is not valid please pass a valid estimate_point_id")
 
-        return attrs
+        return super().validate(attrs)
 
     def create(self, validated_data):
         assignees = validated_data.pop("assignee_ids", None)

@@ -20,16 +20,18 @@ const InstanceAIPage = observer(function InstanceAIPage(_props: Route.ComponentP
   // store
   const { fetchInstanceConfigurations, formattedConfig } = useInstance();
 
-  useSWR("INSTANCE_CONFIGURATIONS", () => fetchInstanceConfigurations());
+  const { error } = useSWR("INSTANCE_CONFIGURATIONS", () => fetchInstanceConfigurations());
 
   return (
     <PageWrapper
       header={{
-        title: "工作区智能助手",
-        description: "配置接口凭据后，可在所有工作区使用智能助手。",
+        title: "人工智能",
+        description: "所有工作区的智能助手和个人日报共用此接口。日报发送时间和收件人在项目的邮件通知中设置。",
       }}
     >
-      {formattedConfig ? (
+      {error ? (
+        <p role="alert">加载 AI 设置失败，请检查实例管理权限后刷新。</p>
+      ) : formattedConfig ? (
         <InstanceAIForm config={formattedConfig} />
       ) : (
         <Skeleton className="space-y-8">

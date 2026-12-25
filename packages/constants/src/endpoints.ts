@@ -17,7 +17,8 @@ export const SPACE_BASE_PATH = process.env.VITE_SPACE_BASE_PATH || "";
 export const SITES_URL = encodeURI(`${SPACE_BASE_URL}${SPACE_BASE_PATH}`);
 // Live App Base Url
 export const LIVE_BASE_URL = process.env.VITE_LIVE_BASE_URL || "";
-export const LIVE_BASE_PATH = process.env.VITE_LIVE_BASE_PATH || "";
+// The bundled Live service and reverse proxy both mount collaboration under /live.
+export const LIVE_BASE_PATH = (process.env.VITE_LIVE_BASE_PATH?.trim() || "/live").replace(/\/+$/, "");
 export const LIVE_URL = encodeURI(`${LIVE_BASE_URL}${LIVE_BASE_PATH}`);
 // Web App Base Url
 export const WEB_BASE_URL = process.env.VITE_WEB_BASE_URL || "";

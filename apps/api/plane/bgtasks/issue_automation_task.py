@@ -16,9 +16,10 @@ from django.utils import timezone
 
 # Module imports
 from plane.bgtasks.issue_activities_task import issue_activity
-from plane.db.models import IntakeIssue, Issue, Project, State
+from plane.db.models import IntakeIssue, Issue, Project
 from plane.db.models.intake import IntakeIssueStatus
 from plane.utils.exception_logger import log_exception
+from plane.utils.issue_result import CLOSED_GROUPS
 
 logger = logging.getLogger("plane.worker")
 
@@ -99,6 +100,12 @@ def close_old_issues():
             project_id = project.id
             close_in = project.close_in
 
+            # The legacy fallback is "cancelled". Inactivity alone cannot
+            # supply a result, so only allow automatic moves to open states.
+            close_state = project.default_state
+            if not close_state or close_state.project_id != project_id or close_state.group in CLOSED_GROUPS:
+                continue
+
             # Get all the issues whose updated_at in less that the close_in month
             issues = Issue.issue_objects.filter(
                 Q(
@@ -120,11 +127,6 @@ def close_old_issues():
 
             # Check if Issues
             if issues:
-                if project.default_state is None:
-                    close_state = State.objects.filter(group="cancelled").first()
-                else:
-                    close_state = project.default_state
-
                 issues_to_update = []
                 for issue in issues:
                     issue.state = close_state

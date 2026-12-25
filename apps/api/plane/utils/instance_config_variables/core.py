@@ -213,7 +213,15 @@ smtp_config_variables = [
     },
 ]
 
+# Preserve the previous SDK's OPENAI_BASE_URL when upgrading an existing instance.
+DEFAULT_LLM_BASE_URL = os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1"
 llm_config_variables = [
+    {
+        "key": "LLM_BASE_URL",
+        "value": os.environ.get("LLM_BASE_URL") or DEFAULT_LLM_BASE_URL,
+        "category": "AI",
+        "is_encrypted": False,
+    },
     {
         "key": "LLM_API_KEY",
         "value": os.environ.get("LLM_API_KEY"),

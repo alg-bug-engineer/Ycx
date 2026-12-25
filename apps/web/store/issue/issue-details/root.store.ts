@@ -18,6 +18,7 @@ import type {
   TWorkItemWidgets,
 } from "@plane/types";
 // plane web store
+import { IssueResultStore } from "../issue-result.store";
 import { IssueActivityStore } from "./activity.store";
 import type { IIssueActivityStore, IIssueActivityStoreActions, TActivityLoader } from "./activity.store";
 import type { IIssueRootStore } from "../root.store";
@@ -110,6 +111,7 @@ export interface IIssueDetail
   setIssueCrudOperationState: (state: TIssueCrudOperationState) => void;
   // store
   rootIssueStore: IIssueRootStore;
+  result: IssueResultStore;
   issue: IIssueStore;
   reaction: IIssueReactionStore;
   attachment: IIssueAttachmentStore;
@@ -150,6 +152,7 @@ export class IssueDetail implements IIssueDetail {
   isSubIssuesModalOpen: string | null = null;
   attachmentDeleteModalId: string | null = null;
   // service type
+  readonly result = new IssueResultStore();
   serviceType: TIssueServiceType;
   // store
   rootIssueStore: IIssueRootStore;
@@ -220,6 +223,7 @@ export class IssueDetail implements IIssueDetail {
   // computed
   get isAnyModalOpen() {
     return (
+      !!this.result.prompt ||
       this.isCreateIssueModalOpen ||
       this.isIssueLinkModalOpen ||
       !!this.isParentIssueModalOpen ||
@@ -255,8 +259,8 @@ export class IssueDetail implements IIssueDetail {
     this.openWidgets = state;
     if (this.lastWidgetAction) this.lastWidgetAction = null;
   };
-  setLastWidgetAction = (action: TWorkItemWidgets) => {
-    this.openWidgets = [action];
+  setLastWidgetAction = (widget: TWorkItemWidgets) => {
+    this.openWidgets = [widget];
   };
   toggleOpenWidget = (state: TWorkItemWidgets) => {
     if (this.openWidgets && this.openWidgets.includes(state))

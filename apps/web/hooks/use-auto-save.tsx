@@ -7,7 +7,8 @@
 import { useEffect, useRef } from "react";
 import { debounce } from "lodash-es";
 
-const AUTO_SAVE_TIME = 30000;
+export const AUTO_SAVE_SECONDS = 30;
+const AUTO_SAVE_TIME = AUTO_SAVE_SECONDS * 1000;
 
 const useAutoSave = (handleSaveDescription: () => void) => {
   const intervalIdRef = useRef<any>(null);
@@ -18,7 +19,7 @@ const useAutoSave = (handleSaveDescription: () => void) => {
     handleSaveDescriptionRef.current = handleSaveDescription;
   }, [handleSaveDescription]);
 
-  // Set up the interval to run every 10 seconds
+  // Save periodically while the collaboration connection is unavailable.
   useEffect(() => {
     intervalIdRef.current = setInterval(() => {
       try {

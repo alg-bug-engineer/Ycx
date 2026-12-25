@@ -9,6 +9,7 @@ from rest_framework.response import Response
 
 from plane.app.permissions.project import ProjectAdminPermission
 from plane.app.views.base import BaseAPIView
+from plane.db.models import EmailNotificationLog, Issue
 from plane.license.models import InstanceConfiguration
 from plane.utils.assignment_mail import assignment_config, project_mail_key
 
@@ -28,6 +29,38 @@ class ProjectMailEndpoint(BaseAPIView):
     permission_classes = [ProjectAdminPermission]
 
     def get(self, request, slug, project_id):
+        if "history" in request.query_params:
+            page = serializers.IntegerField(min_value=1, max_value=1000000).run_validation(
+                request.query_params["history"]
+            )
+            issues = Issue.objects.filter(workspace__slug=slug, project_id=project_id)
+            logs = (
+                EmailNotificationLog.objects.filter(
+                    entity="assignment", entity_name="issue", entity_identifier__in=issues.values("id")
+                )
+                .select_related("receiver")
+                .order_by("-created_at", "-id")
+            )
+            offset = (page - 1) * 20
+            rows = list(logs[offset : offset + 21])
+            cards = issues.select_related("project").in_bulk([row.entity_identifier for row in rows])
+            results = []
+            for row in rows[:20]:
+                card = cards.get(row.entity_identifier)
+                if card:
+                    results.append(
+                        {
+                            "id": row.id,
+                            "card": f"{card.project.identifier}-{card.sequence_id}",
+                            "title": card.name,
+                            "recipient": row.receiver.display_name,
+                            "email": row.receiver.email,
+                            "created_at": row.created_at,
+                            "sent_at": row.sent_at,
+                            "status": "sent" if row.sent_at else "unsent" if row.processed_at else "pending",
+                        }
+                    )
+            return Response({"results": results, "more": len(rows) > 20})
         override = (
             InstanceConfiguration.objects.filter(key=project_mail_key(project_id))
             .values_list("value", flat=True)

@@ -5,6 +5,7 @@
 from django.urls import path
 
 from plane.license.api.views import (
+    AICredentialCheckEndpoint,
     EmailCredentialCheckEndpoint,
     InstanceAdminEndpoint,
     InstanceAdminSignInEndpoint,
@@ -60,6 +61,7 @@ urlpatterns = [
         SignUpScreenVisitedEndpoint.as_view(),
         name="instance-sign-up",
     ),
+    path("ai-credentials-check/", AICredentialCheckEndpoint.as_view(), name="ai-credential-check"),
     path(
         "email-credentials-check/",
         EmailCredentialCheckEndpoint.as_view(),

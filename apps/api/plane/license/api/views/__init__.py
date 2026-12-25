@@ -6,6 +6,7 @@ from .instance import InstanceEndpoint, SignUpScreenVisitedEndpoint
 
 
 from .configuration import (
+    AICredentialCheckEndpoint,
     EmailCredentialCheckEndpoint,
     InstanceConfigurationEndpoint,
     DisableEmailFeatureEndpoint,

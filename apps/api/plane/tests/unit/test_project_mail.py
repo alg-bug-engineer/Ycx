@@ -53,3 +53,30 @@ def test_profile_returns_chinese_even_for_legacy_account(create_user):
     assert serializer.is_valid()
     assert "language" not in serializer.validated_data
     assert serializer.data["language"] == "zh-CN"
+
+
+def test_assignment_history(api_client, create_user, workspace):
+    from django.utils import timezone
+    from plane.db.models import EmailNotificationLog, Issue
+
+    api_client.force_authenticate(create_user)
+    for code in ("AAA", "BBB"):
+        project = Project.objects.create(workspace=workspace, name=code, identifier=code)
+        issue = Issue.objects.create(workspace=workspace, project=project, name=code)
+        for status in ("sent", "pending", "unsent"):
+            EmailNotificationLog.objects.create(
+                entity="assignment",
+                entity_name="issue",
+                entity_identifier=issue.id,
+                triggered_by=create_user,
+                receiver=create_user,
+                processed_at=None if status == "pending" else timezone.now(),
+                sent_at=timezone.now() if status == "sent" else None,
+            )
+    url = f"/api/workspaces/{workspace.slug}/projects/{project.id}/assignment-email/?history="
+    ProjectMember.objects.create(project=project, member=create_user, role=20)
+    rows = api_client.get(url + "1").data["results"]
+    assert len(rows) == 3 and all(row["title"] == "BBB" for row in rows)
+    assert {row["status"] for row in rows} == {"sent", "pending", "unsent"}
+    assert api_client.get(url + "2").data["results"] == []
+    assert api_client.get(url + "0").status_code == 400

@@ -7,6 +7,7 @@
 import type { ReactNode, SyntheticEvent } from "react";
 import { useCallback, useMemo } from "react";
 import { xor } from "lodash-es";
+import { handleIssueUpdateError } from "@/helpers/issue-update-error";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // icons
@@ -155,7 +156,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
   );
 
   const handleState = async (stateId: string) => {
-    if (updateIssue) await updateIssue(issue.project_id, issue.id, { state_id: stateId });
+    if (updateIssue) await updateIssue(issue.project_id, issue.id, { state_id: stateId }).catch(handleIssueUpdateError);
   };
 
   const handlePriority = async (value: TIssuePriorities) => {

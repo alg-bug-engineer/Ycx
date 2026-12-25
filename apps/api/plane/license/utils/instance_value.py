@@ -17,8 +17,12 @@ from plane.license.utils.encryption import decrypt_data
 def get_configuration_value(keys):
     environment_list = []
     if settings.SKIP_ENV_VAR:
-        # Get the configurations
-        instance_configuration = InstanceConfiguration.objects.values("key", "value", "is_encrypted")
+        # Project mail and report configurations also live here. Fetch only
+        # the requested keys in one snapshot, even for large installations.
+        keys = list(keys)
+        instance_configuration = InstanceConfiguration.objects.filter(key__in=[key["key"] for key in keys]).values(
+            "key", "value", "is_encrypted"
+        )
 
         for key in keys:
             for item in instance_configuration:

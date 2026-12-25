@@ -23,7 +23,7 @@ from plane.utils.exception_logger import log_exception
 from .project import ProjectBaseModel
 from plane.utils.uuid import convert_uuid_to_integer
 from .description import Description
-from .state import StateGroup
+from .state import State, StateGroup
 
 
 def get_default_properties():
@@ -229,13 +229,12 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
         """Assign a default state when none is set."""
         if self.state is not None:
             return
-        try:
-            from plane.db.models import State
+        self.state = self.default_state_for(self.project_id)
 
-            default_state = State.objects.filter(~models.Q(is_triage=True), project=self.project, default=True).first()
-            self.state = default_state or State.objects.filter(~models.Q(is_triage=True), project=self.project).first()
-        except ImportError as e:
-            log_exception(e)
+    @staticmethod
+    def default_state_for(project_id):
+        states = State.objects.filter(project_id=project_id).exclude(is_triage=True)
+        return states.filter(default=True).first() or states.first()
 
     def _sync_completed_at(self, kwargs):
         """Update completed_at when state changes. Returns kwargs."""
@@ -827,13 +826,17 @@ class DeliveryEntry(models.Model):
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     day = models.DateField()
     minutes = models.PositiveIntegerField(null=True)
-    kind = models.CharField(max_length=10, choices=[("actual", "Actual"), ("estimate", "Estimate"), ("reason", "Reason")])
+    kind = models.CharField(
+        max_length=10, choices=[("actual", "Actual"), ("estimate", "Estimate"), ("reason", "Reason")]
+    )
     activity = models.OneToOneField(IssueActivity, null=True, on_delete=models.CASCADE)
     note = models.CharField(max_length=500, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=["issue", "author", "day"], condition=Q(kind="actual"), name="daily_card_time"),
+            models.UniqueConstraint(
+                fields=["issue", "author", "day"], condition=Q(kind="actual"), name="daily_card_time"
+            ),
             models.UniqueConstraint(fields=["issue"], condition=Q(kind="estimate"), name="card_time_estimate"),
         ]

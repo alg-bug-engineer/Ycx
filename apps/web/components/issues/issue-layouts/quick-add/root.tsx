@@ -17,6 +17,8 @@ import { setPromiseToast } from "@plane/blocks/toast";
 import type { IProject, TIssue, EIssueLayoutTypes } from "@plane/types";
 import { cn, createIssuePayload } from "@plane/utils";
 // local imports
+import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { useProjectState } from "@/hooks/store/use-project-state";
 import { QuickAddIssueFormRoot } from "./form";
 import { useCreateIssueToastActions } from "../../create-issue-toast-action-items";
 
@@ -65,6 +67,8 @@ export const QuickAddIssueRoot = observer(function QuickAddIssueRoot(props: TQui
   } = props;
   // i18n
   const { t } = useTranslation();
+  const { result } = useIssueDetail();
+  const { getStateById, getProjectDefaultStateId } = useProjectState();
   // router
   const { workspaceSlug, projectId } = useParams();
   // propel: toast actions cross the boundary as data, never as JSX
@@ -102,8 +106,6 @@ export const QuickAddIssueRoot = observer(function QuickAddIssueRoot(props: TQui
   const onSubmitHandler = async (formData: TIssue) => {
     if (isSubmitting || !workspaceSlug || !projectId) return;
 
-    reset({ ...defaultValues });
-
     const payload = createIssuePayload(projectId.toString(), {
       // oxlint-disable-next-line unicorn/no-useless-fallback-in-spread
       ...(prePopulatedData ?? {}),
@@ -111,7 +113,13 @@ export const QuickAddIssueRoot = observer(function QuickAddIssueRoot(props: TQui
     });
 
     if (quickAddCallback) {
-      const quickAddPromise = quickAddCallback(projectId.toString(), { ...payload });
+      const evidence = await result.forCreation(
+        payload,
+        getStateById(payload.state_id || getProjectDefaultStateId(projectId.toString()))
+      );
+      if (!evidence) return;
+      reset({ ...defaultValues });
+      const quickAddPromise = quickAddCallback(projectId.toString(), { ...payload, ...evidence });
       setPromiseToast<any>(quickAddPromise, {
         loading: isEpic ? t("epic.adding") : t("issue.adding"),
         success: {

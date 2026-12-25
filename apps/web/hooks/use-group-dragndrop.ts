@@ -11,6 +11,7 @@ import type { EIssuesStoreType, TIssue, TIssueGroupByOptions, TIssueOrderByOptio
 import type { GroupDropLocation } from "@/components/issues/issue-layouts/utils";
 import { handleGroupDragDrop } from "@/components/issues/issue-layouts/utils";
 import { ISSUE_FILTER_DEFAULT_DATA } from "@/store/issue/helpers/base-issues.store";
+import { handleIssueUpdateError } from "@/helpers/issue-update-error";
 import { useIssueDetail } from "./store/use-issue-detail";
 import { useIssues } from "./store/use-issues";
 import { useIssuesActions } from "./use-issues-actions";
@@ -65,13 +66,24 @@ export const useGroupIssuesDragNDrop = (
     const errorToastProps: SetToastProps = {
       type: "error",
       title: "错误！",
-      message: "Error while updating work item",
+      message: "更新卡片失败，请刷新后重试。",
     };
     const moduleKey = ISSUE_FILTER_DEFAULT_DATA["module"];
     const cycleKey = ISSUE_FILTER_DEFAULT_DATA["cycle"];
 
     const isModuleChanged = Object.keys(data).includes(moduleKey);
     const isCycleChanged = Object.keys(data).includes(cycleKey);
+
+    // A drop can move both the card's state and its cycle/module. Confirm before either change.
+    const payload = { ...data };
+    if (isCycleChanged) delete payload[cycleKey];
+    if (isModuleChanged) delete payload[moduleKey];
+    try {
+      if (updateIssue) await updateIssue(projectId, issueId, payload);
+    } catch (error) {
+      handleIssueUpdateError(error);
+      return;
+    }
 
     if (isCycleChanged && workspaceSlug) {
       if (data[cycleKey]) {
@@ -81,7 +93,6 @@ export const useGroupIssuesDragNDrop = (
       } else {
         removeCycleFromIssue(workspaceSlug.toString(), projectId, issueId).catch(() => setToast(errorToastProps));
       }
-      delete data[cycleKey];
     }
 
     if (isModuleChanged && workspaceSlug && issueUpdates[moduleKey]) {
@@ -92,10 +103,7 @@ export const useGroupIssuesDragNDrop = (
         issueUpdates[moduleKey].ADD,
         issueUpdates[moduleKey].REMOVE
       ).catch(() => setToast(errorToastProps));
-      delete data[moduleKey];
     }
-
-    updateIssue && updateIssue(projectId, issueId, data).catch(() => setToast(errorToastProps));
   };
 
   const handleOnDrop = async (source: GroupDropLocation, destination: GroupDropLocation) => {
@@ -120,7 +128,7 @@ export const useGroupIssuesDragNDrop = (
       setToast({
         title: "错误！",
         type: "error",
-        message: err?.detail ?? "Failed to perform this action",
+        message: err?.detail ?? "无法移动卡片，请刷新后重试。",
       });
     });
   };

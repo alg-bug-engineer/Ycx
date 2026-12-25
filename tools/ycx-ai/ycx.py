@@ -30,18 +30,20 @@ def credential():
     return key
 
 
-def api(path, payload=None):
+def api(path, payload=None, *, method=None):
     base = os.environ["PLANE_BASE_URL"].rstrip("/")
     slug = os.getenv("PLANE_WORKSPACE_SLUG", "ycx")
     key = credential()
     url = f"{base}/api/v1/users/me/" if path == "users/me/" else f"{base}/api/v1/workspaces/{slug}/{path}"
-    req = Request(url,
+    req = Request(url, method=method,
                   data=json.dumps(payload).encode() if payload else None,
                   headers={"X-API-Key": key, "Content-Type": "application/json"})
     try:
         with build_opener(ProxyHandler({}), DirectOnly()).open(req, timeout=8) as res:
             return json.load(res)
     except HTTPError as error:
+        if method == "PATCH" and error.code == 400:
+            raise ValueError("状态更新被拒绝，请核对最新状态、结果说明和本卡片已上传的附件 ID") from None
         raise ValueError(f"Plane HTTP {error.code}，请核对卡号及权限") from None
     except OSError:
         raise ValueError("无法访问 Plane，请检查内网或 VPN。写入超时请先回读。") from None
@@ -105,7 +107,8 @@ def get_task_context(identifier: str) -> dict:
     history = sorted((dict(time=c.get("created_at") or "", actor=c.get("actor"),
                            source=c.get("external_source"), text=plain(c.get("comment_html"))[:5000]) for c in comments),
                      key=lambda c: c["time"], reverse=True)
-    result = dict(identifier=key, title=item["name"], description=plain(item.get("description_html"))[:20000],
+    result = dict(identifier=key, project_id=item["project"], workitem_id=item["id"],
+                  title=item["name"], description=plain(item.get("description_html"))[:20000],
                   priority=item.get("priority"), due=item.get("target_date"), state=item.get("state"),
                   assignees=item.get("assignees", []), archived=bool(item.get("archived_at")),
                   latest_progress=next((c for c in history if c["source"] == "ycx-dev" and c["text"].startswith("【AI 交接】")), None),
@@ -113,17 +116,69 @@ def get_task_context(identifier: str) -> dict:
     for field, path in [("links", root+"links/"), ("states", f'projects/{item["project"]}/states/'),
                         ("members", f'projects/{item["project"]}/members/')]:
         try:
-            data = rows(api(path))
+            if field == "states":
+                data, partial = collect(path)
+                if partial:
+                    result["warnings"].append("状态未全部加载")
+            else:
+                data = rows(api(path))
             if field == "links":
                 result["links"] = [{"title": x.get("title"), "url": x.get("url")} for x in data[:25]]
             if field == "states":
                 result["state_name"] = next((x["name"] for x in data if x["id"] == item["state"]), None)
+                result["states"] = [{k: x.get(k) for k in ("id", "name", "group")} for x in data]
             if field == "members":
                 result["assignee_names"] = [x["display_name"] for x in data if x["id"] in result["assignees"]]
         except (ValueError, KeyError, TypeError):
             result["warnings"].append(f"{field} unavailable")
     result["missing"] = [key for key in ("description","assignees","links") if key in result and not result[key]]
     return result
+
+
+def set_card_state(identifier: str, state: str, result_text: str = "",
+                   result_attachment_id: str = "", publish: bool = False) -> dict:
+    """按卡号和项目状态名或 UUID 预览状态变更。完成或取消必须提供真实结果说明或本卡已上传附件 UUID。
+    用 get_task_context 查看状态，workitem_attachment list 查看附件。用户明确授权后才设 publish=true。
+    """
+    key, item, root = resolve(identifier)
+    if item.get("archived_at") or item.get("is_draft"):
+        raise ValueError("归档或草稿任务不能写入")
+    states, partial = collect(f'projects/{UUID(item["project"])}/states/')
+    matches = [s for s in states if state.strip() in (s["id"], s.get("name"))]
+    if partial or len(matches) != 1:
+        raise ValueError("请确认项目状态列表完整，并提供唯一的状态名或 UUID")
+    target = matches[0]
+    preview = dict(identifier=key, previous_state=item["state"], state=target["id"],
+                   state_name=target["name"], published=False)
+    if item["state"] == target["id"]:
+        return dict(preview, unchanged=True)
+    payload = {"state": target["id"]}
+    text = result_text.strip()
+    if not any(char.isprintable() and not char.isspace() for char in text):
+        text = ""
+    attachment = result_attachment_id.strip()
+    if target["group"] in ("completed", "cancelled"):
+        if not (text or attachment) or len(text) > 4000:
+            raise ValueError("关单请提供结果说明（最多 4000 字）或本卡片已上传的结果附件 ID")
+        if text:
+            payload["result_text"] = text
+        if attachment:
+            try:
+                attachment = str(UUID(attachment))
+            except ValueError:
+                raise ValueError("附件 ID 须为 UUID") from None
+            files = rows(api(root + "attachments/"))
+            if not any(f["id"] == attachment and f["is_uploaded"] and not f.get("is_deleted")
+                       and not f.get("is_archived") for f in files):
+                raise ValueError("请选择本卡片已上传的有效附件")
+            payload["result_attachment_id"] = attachment
+    elif text or attachment:
+        raise ValueError("仅在完成或取消卡片时填写结果")
+    if publish:
+        saved = api(root, payload, method="PATCH")
+        if saved.get("state") != target["id"]:
+            raise ValueError("返回状态与目标不符，请重新读取卡片")
+    return {**preview, **payload, "published": publish}
 
 
 def get_my_tasks(project: str = "YCX") -> dict:

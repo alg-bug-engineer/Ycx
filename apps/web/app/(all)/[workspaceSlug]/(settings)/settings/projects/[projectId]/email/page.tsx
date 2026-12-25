@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 import useSWR from "swr";
 import { Button } from "@makeplane/propel/components/button";
 import { Switch } from "@makeplane/propel/components/switch";
+import { Tab, Tabs, TabsList, TabsPanel } from "@makeplane/propel/components/tabs";
 import { MailOutline } from "@makeplane/propel/icons";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { setToast } from "@plane/blocks/toast";
@@ -16,6 +17,7 @@ import { PageHead } from "@/components/core/page-title";
 import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
 import { SettingsHeading } from "@/components/settings/heading";
 import { SettingsPageHeader } from "@/components/settings/page-header";
+import { DailyReports } from "@/components/settings/project/daily-reports";
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
 import { ProjectService } from "@/services/project/project.service";
@@ -23,6 +25,109 @@ import type { Route } from "./+types/page";
 
 type MailConfig = { enabled: boolean; subject: string; body: string; inherited: boolean };
 const service = new ProjectService();
+
+type MailRow = {
+  id: string;
+  card: string;
+  title: string;
+  recipient: string;
+  email: string;
+  created_at: string;
+  sent_at: string | null;
+  status: "sent" | "pending" | "unsent";
+};
+const dateTime = new Intl.DateTimeFormat("zh-CN", {
+  timeZone: "Asia/Shanghai",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: false,
+});
+function MailHistory({ url }: { url: string }) {
+  const [page, setPage] = useState(1);
+  const { data, error, isValidating, mutate } = useSWR<{ results: MailRow[]; more: boolean }>(
+    url + "?history=" + page,
+    async (key: string) => (await service.get(key)).data,
+    { refreshInterval: 30000 }
+  );
+  return (
+    <section className="space-y-3 border-t border-subtle pt-5">
+      <div className="flex items-center justify-between">
+        <h2 className="text-h5-semibold text-primary">邮件发送历史</h2>
+        <button type="button" className="text-accent-primary" disabled={isValidating} onClick={() => void mutate()}>
+          {isValidating ? "刷新中…" : "刷新"}
+        </button>
+      </div>
+      <p className="text-body-xs-regular text-secondary">
+        仅显示本项目已生成的负责人通知。已发送表示邮件服务器已接收，无法确认是否进入收件箱。时间为北京时间。
+      </p>
+      {error ? (
+        <p role="alert">历史记录加载失败，请刷新重试。</p>
+      ) : !data ? (
+        <p>正在加载…</p>
+      ) : !data.results.length ? (
+        <p>暂无发送记录</p>
+      ) : (
+        <div className="overflow-x-auto rounded-lg border border-subtle">
+          <table className="w-full text-left text-body-xs-regular">
+            <thead className="bg-layer-2 text-secondary">
+              <tr>
+                {["卡片", "收件人", "触发时间 / 发送时间", "状态"].map((t) => (
+                  <th key={t} className="p-3 whitespace-nowrap">
+                    {t}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {data.results.map((row) => (
+                <tr key={row.id} className="border-t border-subtle">
+                  <td className="p-3">
+                    <strong>{row.card}</strong>
+                    <div className="max-w-52 truncate text-secondary" title={row.title}>
+                      {row.title}
+                    </div>
+                  </td>
+                  <td className="p-3">
+                    {row.recipient}
+                    <div className="text-secondary">{row.email}</div>
+                  </td>
+                  <td className="p-3 whitespace-nowrap">
+                    {dateTime.format(new Date(row.created_at))}
+                    <div className="text-secondary">{row.sent_at ? dateTime.format(new Date(row.sent_at)) : "—"}</div>
+                  </td>
+                  <td className="p-3 whitespace-nowrap">
+                    {row.status === "sent" ? (
+                      <span className="text-green-600">已发送</span>
+                    ) : row.status === "pending" ? (
+                      "处理中"
+                    ) : (
+                      <span className="text-danger-primary">未发送</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {(page > 1 || data?.more) && (
+        <div className="flex justify-end gap-4">
+          <button disabled={page === 1} onClick={() => setPage(page - 1)}>
+            上一页
+          </button>
+          第 {page} 页
+          <button disabled={!data?.more} onClick={() => setPage(page + 1)}>
+            下一页
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
 
 function MailEditor({ url, name }: { url: string; name: string }) {
   const { data, error, mutate } = useSWR<MailConfig>(url, async (key: string) => (await service.get(key)).data);
@@ -129,6 +234,7 @@ function MailEditor({ url, name }: { url: string; name: string }) {
           />
         )}
       </div>
+      <MailHistory url={url} />
     </div>
   );
 }
@@ -140,7 +246,7 @@ function ProjectEmailPage({ params }: Route.ComponentProps) {
   const project = getProjectById(projectId);
   if (!allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT, workspaceSlug, projectId))
     return <NotAuthorizedView section="settings" isProjectView className="h-auto" />;
-  const url = `/api/workspaces/${workspaceSlug}/projects/${projectId}/assignment-email/`;
+  const url = `/api/workspaces/${workspaceSlug}/projects/${projectId}/`;
   return (
     <SettingsContentWrapper
       header={
@@ -155,7 +261,20 @@ function ProjectEmailPage({ params }: Route.ComponentProps) {
       }
     >
       <PageHead title={`${project?.name ?? "项目"} - 邮件通知`} />
-      <MailEditor key={url} url={url} name={project?.name ?? "当前项目"} />
+      <Tabs key={url} variant="underline" defaultValue="notifications">
+        <TabsList aria-label="邮件通知设置">
+          <Tab value="notifications" label="负责人通知" />
+          <Tab value="reports" label="开发日报" />
+        </TabsList>
+        <TabsPanel value="notifications" keepMounted>
+          <div className="pt-6">
+            <MailEditor url={url + "assignment-email/"} name={project?.name ?? "当前项目"} />
+          </div>
+        </TabsPanel>
+        <TabsPanel value="reports" keepMounted>
+          <DailyReports url={url + "daily-reports/"} />
+        </TabsPanel>
+      </Tabs>
     </SettingsContentWrapper>
   );
 }

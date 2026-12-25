@@ -27,6 +27,7 @@ from plane.db.models import (
     User,
     EstimatePoint,
 )
+from plane.utils.issue_result import RESULT_SOURCE, IssueResultMixin
 from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
@@ -43,7 +44,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 
 
-class IssueSerializer(BaseSerializer):
+class IssueSerializer(IssueResultMixin, BaseSerializer):
     """
     Comprehensive work item serializer with full relationship management.
 
@@ -179,7 +180,7 @@ class IssueSerializer(BaseSerializer):
         ):
             raise serializers.ValidationError("Estimate point is not valid please pass a valid estimate_point_id")
 
-        return data
+        return super().validate(data)
 
     def create(self, validated_data):
         assignees = validated_data.pop("assignees", None)
@@ -728,6 +729,11 @@ class IssueCommentCreateSerializer(BaseSerializer):
     Handles comment creation with JSON and HTML content support,
     access control, and external integration tracking.
     """
+
+    def validate_external_source(self, value):
+        if value == RESULT_SOURCE:
+            raise serializers.ValidationError("关单结果只能通过卡片状态变更提交。")
+        return value
 
     class Meta:
         model = IssueComment

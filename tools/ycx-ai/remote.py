@@ -15,7 +15,9 @@ import ycx
 
 port = int(os.getenv("YCX_MCP_PORT", "8765"))
 server = get_header_mcp()
-for tool in (ycx.get_my_tasks, ycx.get_task_context, ycx.save_progress, ycx.get_delivery, ycx.set_card_time):
+for tool in (
+    ycx.get_my_tasks, ycx.get_task_context, ycx.save_progress, ycx.get_delivery, ycx.set_card_time, ycx.set_card_state
+):
     server.tool()(tool)
 transport = server.http_app(path="/mcp", stateless_http=True, json_response=True)
 

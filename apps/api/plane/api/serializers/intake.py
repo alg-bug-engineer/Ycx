@@ -6,6 +6,7 @@
 from .base import BaseSerializer
 from .issue import IssueExpandSerializer
 from plane.db.models import IntakeIssue, Issue, State, StateGroup
+from plane.utils.issue_result import CLOSED_GROUPS
 from plane.utils.timezone_converter import snooze_day_start
 from rest_framework import serializers
 
@@ -141,6 +142,8 @@ class IntakeIssueUpdateSerializer(BaseSerializer):
                     workspace=intake_issue.workspace, project=intake_issue.project, default=True
                 ).first()
 
+                if default_state and default_state.group in CLOSED_GROUPS:
+                    raise serializers.ValidationError({"status": "请先将项目默认状态改为未关闭状态，再接收卡片。"})
                 if not default_state:
                     raise serializers.ValidationError(
                         {"status": "Cannot accept intake issue: No default state found for the project"}
@@ -164,7 +167,7 @@ class IntakeIssueUpdateSerializer(BaseSerializer):
                 default_state = State.objects.filter(
                     workspace=instance.workspace, project=instance.project, default=True
                 ).first()
-                if default_state:
+                if default_state and default_state.group not in CLOSED_GROUPS:
                     issue.state = default_state
                     issue.save()
         return instance

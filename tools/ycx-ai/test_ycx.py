@@ -95,3 +95,57 @@ class DeliveryTests(unittest.TestCase):
         api.assert_called_once_with("delivery/?card=YCX-3")
         ycx.set_card_time("YCX-3", 70, publish=True)
         api.assert_called_with("delivery/", dict(issue=ID, day="2026-12-23", kind="actual", minutes=70))
+
+
+class StateTests(unittest.TestCase):
+    def setUp(self):
+        self.card = dict(id=ID, project=ID, sequence_id=3, state="todo")
+        self.states = [
+            dict(id="todo", name="待办", group="unstarted"),
+            dict(id="doing", name="开发中", group="started"),
+            dict(id="done", name="已完成", group="completed"),
+            dict(id="stop", name="已取消", group="cancelled"),
+        ]
+        self.files = [dict(id=ID, is_uploaded=True)]
+        self.patches = []
+
+        def request(path, payload=None, *, method=None):
+            if path == "work-items/YCX-3/":
+                return self.card
+            if path == f"projects/{ID}/states/":
+                return self.states
+            if path.endswith("/attachments/"):
+                return self.files
+            self.assertEqual(method, "PATCH")
+            self.assertEqual(path, f"projects/{ID}/work-items/{ID}/")
+            self.patches.append(payload)
+            return {**self.card, **payload}
+
+        mock = patch.object(ycx, "api", side_effect=request)
+        mock.start()
+        self.addCleanup(mock.stop)
+
+    def test_only_explicit_publish_writes(self):
+        self.assertFalse(ycx.set_card_state("YCX-3", "开发中")["published"])
+        self.assertTrue(ycx.set_card_state("YCX-3", "todo", publish=True)["unchanged"])
+        self.assertFalse(ycx.set_card_state("YCX-3", "已完成", "测试通过")["published"])
+        self.assertEqual(self.patches, [])
+        ycx.set_card_state("YCX-3", "doing", publish=True)
+        ycx.set_card_state("YCX-3", "done", " 测试通过 ", publish=True)
+        ycx.set_card_state("YCX-3", "已取消", result_attachment_id=ID, publish=True)
+        self.assertEqual(self.patches, [
+            {"state": "doing"}, {"state": "done", "result_text": "测试通过"},
+            {"state": "stop", "result_attachment_id": ID},
+        ])
+
+    def test_invalid_results_and_unknown_states_cannot_write(self):
+        for state in ("done", "stop", "missing"):
+            with self.assertRaises(ValueError):
+                ycx.set_card_state("YCX-3", state, "  ", publish=True)
+        self.files[0]["is_uploaded"] = False
+        with self.assertRaises(ValueError):
+            ycx.set_card_state("YCX-3", "done", result_attachment_id=ID, publish=True)
+        self.card["archived_at"] = "2026-12-25"
+        with self.assertRaises(ValueError):
+            ycx.set_card_state("YCX-3", "doing", publish=True)
+        self.assertEqual(self.patches, [])

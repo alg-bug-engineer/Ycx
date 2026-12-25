@@ -25,6 +25,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { useIssuesActions } from "@/hooks/use-issues-actions";
 // services
+import { IssueResultCancelled } from "@/store/issue/issue-result.store";
 import { FileService } from "@/services/file.service";
 const fileService = new FileService();
 // local imports
@@ -351,6 +352,7 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
       });
       handleClose();
     } catch (error: any) {
+      if (error instanceof IssueResultCancelled) throw error;
       console.error(error);
       setToast({
         type: "error",

@@ -62,10 +62,10 @@ class Remote(unittest.IsolatedAsyncioTestCase):
             response = await self.rpc("first")
             names = {tool["name"] for tool in response.json()["result"]["tools"]}
             self.assertTrue(
-                {"workitem", "project", "member", "get_my_tasks", "set_card_time"}
+                {"workitem", "project", "member", "get_my_tasks", "set_card_time", "set_card_state"}
                 <= names
             )
-            self.assertEqual(len(names), 38)
+            self.assertEqual(len(names), 39)
 
             def delivery(path):
                 return {"rows": [{"caller": ycx.credential()}]}
