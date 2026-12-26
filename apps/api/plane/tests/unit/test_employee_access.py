@@ -11,7 +11,6 @@ from django.utils import timezone
 from plane.authentication.utils.redirection_path import get_redirection_path
 from plane.bgtasks.email_notification_task import is_assignment_email
 from plane.db.models import Profile, User, WorkspaceMember, UserNotificationPreference
-from plane.license.models import Instance, InstanceAdmin
 
 pytestmark = pytest.mark.unit
 
@@ -30,13 +29,14 @@ def test_assignment_requires_matching_recipient_and_added_assignee():
 
 @pytest.mark.django_db
 def test_employee_provisioning(session_client, workspace, create_user):
+    from plane.db.models import Project, ProjectMember
+
+    workspace.slug = "ycx"
+    workspace.save(update_fields=["slug"])
+    project = Project.objects.create(workspace=workspace, name="易出行", identifier="YCX")
+    wiki = Project.objects.create(workspace=workspace, name="团队 Wiki", identifier="WIKI")
     url = reverse("workspace-provision-employee", kwargs={"slug": workspace.slug})
     data = {"email": "Staff@Example.com", "password": "V7!qB2@k", "role": 20}
-    assert session_client.post(url, data, format="json").status_code == 403
-    instance = Instance.objects.create(
-        instance_name="Ycx", instance_id=str(uuid4()), current_version="1", last_checked_at=timezone.now()
-    )
-    InstanceAdmin.objects.create(user=create_user, instance=instance)
     membership = WorkspaceMember.objects.filter(workspace=workspace, member=create_user)
     membership.update(role=15)
     assert session_client.post(url, data, format="json").status_code == 403
@@ -49,6 +49,8 @@ def test_employee_provisioning(session_client, workspace, create_user):
     assert result.status_code == 201
     assert data["password"] not in result.content.decode()
     employee = User.objects.get(email="staff@example.com")
+    memberships = ProjectMember.objects.filter(member=employee, role=15, is_active=True)
+    assert set(memberships.values_list("project_id", flat=True)) == {project.pk, wiki.pk}
     assert employee.display_name == "张三"
     assert employee.check_password(data["password"])
     assert Profile.objects.get(user=employee).language == "zh-CN"
@@ -59,6 +61,54 @@ def test_employee_provisioning(session_client, workspace, create_user):
     assert session_client.post(url, duplicate, format="json").status_code == 409
     employee.refresh_from_db()
     assert employee.check_password(data["password"])
+
+
+@pytest.mark.django_db
+def test_promoted_admin_provisions_every_active_project(session_client, workspace):
+    from plane.db.models import Project, ProjectMember, ProjectUserProperty
+    from plane.tests.factories import UserFactory, WorkspaceFactory
+
+    admin = UserFactory()
+    assert admin != workspace.owner
+    membership = WorkspaceMember.objects.create(workspace=workspace, member=admin, role=15)
+    public = Project.objects.create(workspace=workspace, identifier="ROAD", name="道路")
+    private = Project.objects.create(workspace=workspace, identifier="OPS", name="私有", network=0)
+    Project.objects.create(workspace=workspace, identifier="OLD", name="归档", archived_at=timezone.now())
+    Project.objects.create(workspace=workspace, identifier="GONE", name="已删除", deleted_at=timezone.now())
+    Project.objects.create(workspace=WorkspaceFactory(), identifier="OTHER", name="其他工作区")
+    url = reverse("workspace-provision-employee", kwargs={"slug": workspace.slug})
+    data = {"email": "staff@example.com", "password": "V7!qB2@k", "role": 20}
+    session_client.force_authenticate(user=admin)
+    assert session_client.post(url, data, format="json").status_code == 403
+    WorkspaceMember.objects.filter(pk=membership.pk).update(role=20, is_active=False)
+    assert session_client.post(url, data, format="json").status_code == 403
+    WorkspaceMember.objects.filter(pk=membership.pk).update(is_active=True)
+    assert session_client.post(url, data, format="json").status_code == 201
+    employee = User.objects.get(email=data["email"])
+    assert WorkspaceMember.objects.get(member=employee, workspace=workspace).role == 15
+    rows = ProjectMember.objects.filter(member=employee)
+    assert set(rows.values_list("project_id", "role", "is_active")) == {(public.pk, 15, True), (private.pk, 15, True)}
+    props = ProjectUserProperty.objects.filter(user=employee)
+    assert set(props.values_list("project_id", flat=True)) == {public.pk, private.pk}
+    assert props.values("sort_order").distinct().order_by().count() == 2
+    assert session_client.post(url, data, format="json").status_code == 409
+    assert rows.count() == props.count() == 2
+
+
+@pytest.mark.django_db
+def test_employee_project_failure_rolls_back_account(session_client, workspace, monkeypatch):
+    from plane.db.models import Project, ProjectUserProperty
+
+    Project.objects.create(workspace=workspace, identifier="OPS", name="运维")
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("project settings failed")
+
+    monkeypatch.setattr(ProjectUserProperty.objects, "bulk_create", fail)
+    url = reverse("workspace-provision-employee", kwargs={"slug": workspace.slug})
+    data = {"email": "rollback@example.com", "password": "V7!qB2@k"}
+    assert session_client.post(url, data, format="json").status_code == 500
+    assert not User.objects.filter(email=data["email"]).exists()
 
 
 @pytest.mark.django_db

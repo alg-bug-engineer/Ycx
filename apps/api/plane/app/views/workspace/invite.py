@@ -32,8 +32,8 @@ from plane.app.views.base import BaseAPIView
 from plane.authentication.utils.workspace_project_join import can_claim_invites_by_email
 from plane.bgtasks.workspace_invitation_task import workspace_invitation
 from plane.authentication.utils.password import is_password_strong
-from plane.license.api.permissions import InstanceAdminPermission
 from plane.db.models import Profile, User, Workspace, WorkspaceMember, WorkspaceMemberInvite
+from plane.db.models.project import Project, ProjectMember, ProjectUserProperty
 from plane.utils.cache import invalidate_cache, invalidate_cache_directly
 from plane.utils.host import base_host
 from .. import BaseViewSet
@@ -63,14 +63,11 @@ class WorkspaceInvitationsViewset(BaseViewSet):
         return WorkSpaceMemberInviteSerializer if is_admin else WorkSpaceMemberInvitePublicSerializer
 
     def provision_employee(self, request, slug):
-        # A password controls a global account, so workspace privileges alone are insufficient.
-        if (
-            not InstanceAdminPermission().has_permission(request, self)
-            or not WorkspaceMember.objects.filter(
-                workspace__slug=slug, member=request.user, role=ROLE.ADMIN.value, is_active=True
-            ).exists()
-        ):
-            return Response({"error": "需要同时拥有实例和工作区管理员权限。"}, status=403)
+        admins = WorkspaceMember.objects.filter(
+            workspace__slug=slug, member=request.user, role=ROLE.ADMIN.value, is_active=True
+        )
+        if not admins.exists():
+            return Response({"error": "需要工作区管理员权限。"}, status=403)
 
         email = request.data.get("email")
         password = request.data.get("password")
@@ -93,6 +90,9 @@ class WorkspaceInvitationsViewset(BaseViewSet):
             return Response(conflict, status=409)
         try:
             with transaction.atomic():
+                # Serialize provisioning with demotion/removal, independently of workspace ownership.
+                if not admins.select_for_update(of=("self",)).filter(workspace=workspace).exists():
+                    return Response({"error": "需要工作区管理员权限。"}, status=403)
                 employee = User(
                     email=email,
                     username=uuid.uuid4().hex,
@@ -105,6 +105,32 @@ class WorkspaceInvitationsViewset(BaseViewSet):
                     user=employee, language="zh-CN", is_onboarded=True, last_workspace_id=workspace.id
                 )
                 WorkspaceMember.objects.create(workspace=workspace, member=employee, role=ROLE.MEMBER.value)
+                project_ids = list(
+                    Project.objects.filter(workspace=workspace, archived_at__isnull=True, deleted_at__isnull=True)
+                    .order_by("created_at", "pk")
+                    .values_list("pk", flat=True)
+                )
+                ProjectMember.objects.bulk_create(
+                    [
+                        ProjectMember(
+                            workspace=workspace, project_id=project_id, member=employee,
+                            role=ROLE.MEMBER.value, created_by=request.user,
+                        )
+                        for project_id in project_ids
+                    ],
+                    batch_size=250,
+                )
+                # bulk_create bypasses ProjectMember.save(), including its sidebar ordering.
+                ProjectUserProperty.objects.bulk_create(
+                    [
+                        ProjectUserProperty(
+                            workspace=workspace, project_id=project_id, user=employee,
+                            sort_order=65535 - index * 10000, created_by=request.user,
+                        )
+                        for index, project_id in enumerate(project_ids)
+                    ],
+                    batch_size=250,
+                )
                 WorkspaceMemberInvite.objects.filter(
                     workspace=workspace, email__iexact=email, responded_at__isnull=True
                 ).update(responded_at=timezone.now(), accepted=True)

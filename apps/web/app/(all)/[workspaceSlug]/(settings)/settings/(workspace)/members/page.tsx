@@ -6,7 +6,6 @@
 
 import { useState } from "react";
 import useSWR from "swr";
-import userService from "@/services/user.service";
 import { WorkspaceService } from "@/services/workspace.service";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { observer } from "mobx-react";
@@ -30,7 +29,7 @@ import { SendWorkspaceInvitationModal } from "@/components/workspace/members";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useWorkspace } from "@/hooks/store/use-workspace";
-import { useUserPermissions } from "@/hooks/store/user";
+import { useUser, useUserPermissions } from "@/hooks/store/user";
 // local imports
 import type { Route } from "./+types/page";
 import { MembersWorkspaceSettingsHeader } from "./header";
@@ -44,7 +43,14 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
   // router
   const { workspaceSlug } = params;
   // store hooks
-  const { workspaceUserInfo, allowPermissions } = useUserPermissions();
+  const { data: user } = useUser();
+  const { workspaceUserInfo, allowPermissions, fetchUserWorkspaceInfo } = useUserPermissions();
+  // A member may have been promoted in another session while this workspace stayed open.
+  useSWR(
+    user?.id ? ["workspace-member-settings-role", workspaceSlug, user.id] : null,
+    () => fetchUserWorkspaceInfo(workspaceSlug),
+    { revalidateOnMount: true, revalidateOnFocus: true, refreshInterval: 15000 }
+  );
   const {
     workspace: { workspaceMemberIds, fetchWorkspaceMembers, inviteMembersToWorkspace, filtersStore },
   } = useMember();
@@ -52,14 +58,15 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
   const { t } = useTranslation();
 
   // derived values
-  const canPerformWorkspaceAdminActions = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
+  const canPerformWorkspaceAdminActions = allowPermissions(
+    [EUserPermissions.ADMIN],
+    EUserPermissionsLevel.WORKSPACE,
+    workspaceSlug
+  );
   const canPerformWorkspaceMemberActions = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
-    EUserPermissionsLevel.WORKSPACE
-  );
-
-  const { data: admin } = useSWR(canPerformWorkspaceAdminActions ? "ycx-instance-admin" : null, () =>
-    userService.currentUserInstanceAdminStatus()
+    EUserPermissionsLevel.WORKSPACE,
+    workspaceSlug
   );
 
   const handleWorkspaceInvite = async (data: IWorkspaceBulkInviteFormData) => {
@@ -148,7 +155,7 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
                 handleUpdate={handleRoleFilterUpdate}
                 memberType="workspace"
               />
-              {canPerformWorkspaceAdminActions && admin?.is_instance_admin && (
+              {canPerformWorkspaceAdminActions && (
                 <Button
                   variant="secondary"
                   size="md"
@@ -169,7 +176,7 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
             </div>
           }
         />
-        {showEmployee && canPerformWorkspaceAdminActions && admin?.is_instance_admin && (
+        {showEmployee && canPerformWorkspaceAdminActions && (
           <form
             noValidate
             className="mb-5 flex flex-col gap-3 rounded-lg border border-subtle p-4"
@@ -197,7 +204,7 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
                 setShowEmployee(false);
                 setToast({
                   type: "success",
-                  title: "员工已加入工作区",
+                  title: "员工已加入工作区及全部未归档项目",
                   message: "请单独告知初始密码，并提醒员工登录后修改。",
                 });
                 void fetchWorkspaceMembers(workspaceSlug).catch(() =>
@@ -215,7 +222,7 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
             }}
           >
             <p className="text-body-sm-regular text-secondary">
-              新账号将以普通成员身份加入当前工作区，无需确认邀请。系统不会通过邮件发送密码。
+              新账号会以普通成员身份加入当前工作区及其所有未归档项目，包括私有项目。无需确认邀请，系统不会通过邮件发送密码。
             </p>
             <InputField
               size="lg"

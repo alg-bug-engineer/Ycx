@@ -238,7 +238,7 @@ export class BaseUserPermissionStore implements IBaseUserPermissionStore {
    */
   fetchUserWorkspaceInfo = async (workspaceSlug: string): Promise<IWorkspaceMemberMe> => {
     try {
-      this.loader = true;
+      if (!this.workspaceUserInfo[workspaceSlug]) this.loader = true;
       const response = await workspaceService.workspaceMemberMe(workspaceSlug);
       if (response) {
         runInAction(() => {
