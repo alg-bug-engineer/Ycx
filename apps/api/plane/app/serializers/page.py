@@ -44,6 +44,8 @@ class PageSerializer(BaseSerializer):
             "labels",
             "parent",
             "is_favorite",
+            "live_revision",
+            "sort_order",
             "is_locked",
             "archived_at",
             "workspace",
@@ -60,12 +62,14 @@ class PageSerializer(BaseSerializer):
         read_only_fields = [
             "workspace",
             "owned_by",
+            "sort_order",
             "is_locked",
             "archived_at",
             "created_at",
             "updated_at",
             "created_by",
             "updated_by",
+            "live_revision",
         ]
 
     def create(self, validated_data):

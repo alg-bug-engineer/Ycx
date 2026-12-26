@@ -6,6 +6,7 @@
 
 // component
 import { PagesListRoot } from "@/components/pages/list";
+import { useWikiShell } from "@/components/pages/list/wiki-shell-context";
 import { Outlet } from "react-router";
 import useSWR from "swr";
 import { AppHeader } from "@/components/core/app-header";
@@ -20,7 +21,8 @@ export default function ProjectPageDetailsLayout({ params }: Route.ComponentProp
   const { workspaceSlug, projectId } = params;
   const { fetchPagesList } = usePageStore(EPageStoreType.PROJECT);
   // fetching pages list
-  useSWR(`PROJECT_PAGES_${projectId}`, () => fetchPagesList(workspaceSlug, projectId));
+  const wiki = useWikiShell();
+  useSWR(wiki ? null : `PROJECT_PAGES_${projectId}`, () => fetchPagesList(workspaceSlug, projectId));
   return (
     <>
       <AppHeader header={<PageDetailsHeader />} />

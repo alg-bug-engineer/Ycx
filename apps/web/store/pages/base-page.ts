@@ -85,9 +85,11 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
   // page properties
   id: string | undefined;
   parent: string | null;
+  sort_order?: number;
   name: string | undefined;
   logo_props: TLogoProps | undefined;
   description_json: object | undefined;
+  live_revision?: string | null;
   description_html: string | undefined;
   color: string | undefined;
   label_ids: string[] | undefined;
@@ -123,9 +125,11 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
 
     this.id = page?.id || undefined;
     this.parent = page?.parent ?? null;
+    this.sort_order = page?.sort_order;
     this.name = page?.name;
     this.logo_props = page?.logo_props || undefined;
     this.description_json = page?.description_json || undefined;
+    this.live_revision = page?.live_revision;
     this.description_html = page?.description_html || undefined;
     this.color = page?.color || undefined;
     this.label_ids = page?.label_ids || undefined;
@@ -149,9 +153,11 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
       // page properties
       id: observable.ref,
       parent: observable.ref,
+      sort_order: observable.ref,
       name: observable.ref,
       logo_props: observable.ref,
       description_json: observable.ref,
+      live_revision: observable.ref,
       description_html: observable.ref,
       color: observable.ref,
       label_ids: observable,
@@ -227,6 +233,7 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
       id: this.id,
       name: this.name,
       description_json: this.description_json,
+      live_revision: this.live_revision,
       description_html: this.description_html,
       color: this.color,
       label_ids: this.label_ids,
@@ -278,6 +285,7 @@ export class BasePage extends ExtendedBasePage implements TBasePage {
       const result = await this.services.update(pageData);
       runInAction(() => {
         this.parent = result.parent ?? null;
+        if (result.sort_order !== undefined) this.sort_order = result.sort_order;
       });
       return result;
     }

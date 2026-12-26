@@ -18,6 +18,7 @@ interface TestProvider extends EventEmitter {
   configuration: {
     websocketProvider: {
       shouldConnect: boolean;
+      webSocket?: { readyState: number };
       disconnect: Mock;
       connect: Mock;
     };
@@ -25,7 +26,7 @@ interface TestProvider extends EventEmitter {
   destroy: Mock;
 }
 
-const testState = vi.hoisted(() => ({ providers: [] as TestProvider[] }));
+const testState = vi.hoisted(() => ({ providers: [] as TestProvider[], persisted: vi.fn() }));
 
 vi.mock("@hocuspocus/provider", async () => {
   const { EventEmitter } = await import("node:events");
@@ -51,6 +52,9 @@ vi.mock("@hocuspocus/provider", async () => {
 
 vi.mock("y-indexeddb", () => ({
   IndexeddbPersistence: class {
+    constructor(key: string) {
+      testState.persisted(key);
+    }
     on = vi.fn();
     off = vi.fn();
     destroy = vi.fn();
@@ -61,8 +65,8 @@ let root: Root;
 let container: HTMLDivElement;
 let session: ReturnType<typeof useYjsSetup>;
 
-function Harness({ docId }: { docId: string }) {
-  session = useYjsSetup({ docId, serverUrl: "ws://localhost/live", authToken: "test-token" });
+function Harness({ docId, cacheKey }: { docId: string; cacheKey?: string | null }) {
+  session = useYjsSetup({ docId, cacheKey, serverUrl: "ws://localhost/live", authToken: "test-token" });
   return null;
 }
 
@@ -95,6 +99,12 @@ describe("collaboration forced disconnection", () => {
       expect(session?.state.isServerDisconnected).toBe(true);
       expect(provider.configuration.websocketProvider.shouldConnect).toBe(false);
       expect(provider.configuration.websocketProvider.disconnect).toHaveBeenCalledOnce();
+      await act(() => {
+        window.dispatchEvent(new Event("online"));
+        window.dispatchEvent(new Event("focus"));
+      });
+      expect(provider.configuration.websocketProvider.connect).not.toHaveBeenCalled();
+      expect(provider.configuration.websocketProvider.shouldConnect).toBe(false);
     }
   );
 
@@ -131,4 +141,59 @@ describe("collaboration forced disconnection", () => {
     expect(session?.state.stage).toEqual({ kind: "reconnecting", attempt: 1 });
     expect(provider.configuration.websocketProvider.shouldConnect).toBe(true);
   });
+});
+
+it.each([WebSocket.OPEN, WebSocket.CONNECTING])(
+  "preserves the active socket (%s) on network recovery",
+  async (readyState) => {
+    const provider = testState.providers[0];
+    const ws = provider.configuration.websocketProvider;
+    ws.webSocket = { readyState };
+    await act(() => {
+      provider.emit("unsyncedChanges", { number: 1 });
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(ws.disconnect).not.toHaveBeenCalled();
+    expect(ws.connect).not.toHaveBeenCalled();
+    expect(session?.state.pendingChanges).toBe(true);
+  }
+);
+
+it("resumes a paused retry without dropping queued edits on network recovery", async () => {
+  const provider = testState.providers[0];
+  const ws = provider.configuration.websocketProvider;
+  await act(() => {
+    provider.emit("unsyncedChanges", { number: 1 });
+    for (let i = 0; i < 3; i++) provider.emit("close", { event: { code: 1006 } });
+  });
+  expect(ws.shouldConnect).toBe(false);
+  await act(() => {
+    window.dispatchEvent(new Event("online"));
+  });
+  expect(ws.shouldConnect).toBe(true);
+  expect(ws.disconnect).toHaveBeenCalledOnce();
+  expect(ws.connect).toHaveBeenCalledOnce();
+  expect(session?.state.stage.kind).toBe("connecting");
+  expect(session?.state.pendingChanges).toBe(true);
+});
+
+it("tracks changes still awaiting confirmation separately from the connection", async () => {
+  const provider = testState.providers[0];
+  await act(() => {
+    provider.emit("unsyncedChanges", { number: 2 });
+  });
+  expect(session?.state.pendingChanges).toBe(true);
+  await act(() => {
+    provider.emit("unsyncedChanges", { number: 0 });
+  });
+  expect(session?.state.pendingChanges).toBe(false);
+});
+
+it("does not replay the local editor cache into a read-only collaboration session", async () => {
+  testState.persisted.mockClear();
+  await act(() => root.render(createElement(Harness, { key: "read", docId: "wiki", cacheKey: null })));
+  expect(testState.persisted).not.toHaveBeenCalled();
+  expect(session?.state.isCacheReady).toBe(true);
+  await act(() => root.render(createElement(Harness, { key: "edit", docId: "wiki", cacheKey: "wiki:member" })));
+  expect(testState.persisted).toHaveBeenCalledWith("wiki:member");
 });

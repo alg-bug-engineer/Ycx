@@ -9,6 +9,8 @@ class ApiConfig(AppConfig):
     name = "plane.api"
 
     def ready(self):
+        import plane.bgtasks.wiki_review_task  # noqa: F401
+
         # Import authentication extensions to register them with drf-spectacular
         try:
             import plane.utils.openapi.auth  # noqa

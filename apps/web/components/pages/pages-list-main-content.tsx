@@ -20,6 +20,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
 // plane web hooks
 import { EPageStoreType, usePageStore } from "@/hooks/store";
+import { useWikiShell } from "./list/wiki-shell-context";
 
 type Props = {
   children: React.ReactNode;
@@ -43,8 +44,11 @@ export const PagesListMainContent = observer(function PagesListMainContent(props
   const router = useRouter();
   const { workspaceSlug } = useParams();
   // derived values
-  const pageIds = getCurrentProjectPageIdsByTab(pageType);
-  const filteredPageIds = getCurrentProjectFilteredPageIdsByTab(pageType);
+  const wiki = useWikiShell();
+  const pageIds = getCurrentProjectPageIdsByTab(pageType)?.filter((id) => !wiki || wiki.visibleIds.has(id));
+  const filteredPageIds = getCurrentProjectFilteredPageIdsByTab(pageType)?.filter(
+    (id) => !wiki || wiki.visibleIds.has(id)
+  );
   const canPerformEmptyStateActions = allowPermissions(
     [EUserProjectRoles.ADMIN, EUserProjectRoles.MEMBER],
     EUserPermissionsLevel.PROJECT
@@ -52,6 +56,10 @@ export const PagesListMainContent = observer(function PagesListMainContent(props
 
   // handle page create
   const handleCreatePage = async () => {
+    if (wiki) {
+      wiki.create(pageType === "private");
+      return;
+    }
     setIsCreatingPage(true);
 
     const payload: Partial<TPage> = {
@@ -61,7 +69,7 @@ export const PagesListMainContent = observer(function PagesListMainContent(props
     await createPage(payload)
       .then((res) => {
         const pageId = `/${workspaceSlug}/projects/${currentProjectDetails?.id}/pages/${res?.id}`;
-        router.push(pageId);
+        return router.push(pageId);
       })
       .catch((err) => {
         setToast({

@@ -88,8 +88,14 @@ export const onAuthenticate = async ({
   // first loader's fetch checks no one else: every connection must prove its own access to the page. The project
   // comes from the checked page, never from the socket.
   const access = await authorizePage(context, documentName);
-  connectionConfig.readOnly = access.read_only;
+  // A member with edit rights can deliberately open a passive subscription.
+  // A URL parameter can narrow the server's decision, never widen it.
+  connectionConfig.readOnly = access.read_only || requestParameters.get("readOnly") === "true";
   context.projectId = access.project_id;
+  context.pageId = access.pageId;
+  context.liveRevision = access.live_revision ?? "";
+  context.readOnly = connectionConfig.readOnly;
+  context.wiki = access.wiki === true;
 
   return authenticated;
 };
@@ -98,11 +104,9 @@ export const onAuthenticate = async ({
  * Checks the user's access to the page with their own cookie.
  * @returns the page's project, and whether the connection must be read-only
  */
-const authorizePage = async (
-  context: HocusPocusServerContext,
-  pageId: string
-): Promise<{ project_id: string; read_only: boolean }> => {
-  let access: { project_id: string; read_only?: boolean };
+export const authorizePage = async (context: HocusPocusServerContext, documentName: string) => {
+  const pageId = documentName.split(":", 1)[0] ?? "";
+  let access: { project_id: string; read_only?: boolean; live_revision?: string; wiki?: boolean };
   try {
     access = await new UserService().getPageAccess(context.cookie, context.workspaceSlug ?? "", pageId, "view");
   } catch (error) {
@@ -117,7 +121,13 @@ const authorizePage = async (
   if (typeof access.read_only !== "boolean") {
     throw new AppError("Page access unknown", { code: "AUTH_PAGE_ACCESS_UNKNOWN" });
   }
-  return { project_id: access.project_id, read_only: access.read_only };
+  // A stale offline Y.Doc must never sync into the replacement document.
+  // Compare the entire room name, including when the client omitted a revision.
+  const expectedName = access.live_revision ? `${pageId}:${access.live_revision}` : pageId;
+  if (documentName !== expectedName) {
+    throw new AppError("Page replaced. Refresh to open the current version.", { code: "AUTH_PAGE_REVISION_CHANGED" });
+  }
+  return { ...access, pageId, read_only: access.read_only };
 };
 
 export const handleAuthentication = async ({ cookie, userId }: { cookie: string; userId: string }) => {

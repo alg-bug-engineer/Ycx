@@ -19,7 +19,9 @@ import lightPagesAsset from "@/app/assets/empty-state/disabled-feature/pages-lig
 import { PageHead } from "@/components/core/page-title";
 import { DetailedEmptyState } from "@/components/empty-state/detailed-empty-state-root";
 import { PagesListRoot } from "@/components/pages/list/root";
+import { hasWikiNavigation, wikiName } from "@/components/pages/list/tree";
 import { PagesListView } from "@/components/pages/pages-list-view";
+import { WikiHub } from "@/components/pages/wiki-hub";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
@@ -72,6 +74,15 @@ function ProjectPagesPage({ params }: Route.ComponentProps) {
         />
       </div>
     );
+  if (hasWikiNavigation(project) && !type) {
+    const title = wikiName(project?.logo_props);
+    return (
+      <>
+        <PageHead title={title} />
+        <WikiHub key={projectId} workspaceSlug={workspaceSlug} projectId={projectId} title={title} />
+      </>
+    );
+  }
   return (
     <>
       <PageHead title={pageTitle} />

@@ -144,6 +144,9 @@ class APITokenLogMiddleware:
             return
 
         try:
+            # Retain the audit event without persisting private Wiki queries or HTML.
+            omit_content = getattr(response, "omit_api_log_content", False)
+            response_body = None if omit_content or getattr(response, "streaming", False) else response.content
             log_data = {
                 # Tokenize the (high-entropy) API key into a stable, non-reversible
                 # identifier so logs can be correlated to a token without ever
@@ -154,10 +157,10 @@ class APITokenLogMiddleware:
                 ).hexdigest(),
                 "path": request.path,
                 "method": request.method,
-                "query_params": request.META.get("QUERY_STRING", ""),
+                "query_params": "" if omit_content else request.META.get("QUERY_STRING", ""),
                 "headers": self._redacted_headers(request),
-                "body": self._safe_decode_body(request_body) if request_body else None,
-                "response_body": self._safe_decode_body(response.content) if not getattr(response,"streaming",False) and response.content else None,
+                "body": self._safe_decode_body(request_body) if request_body and not omit_content else None,
+                "response_body": self._safe_decode_body(response_body) if response_body else None,
                 "response_code": response.status_code,
                 "ip_address": get_client_ip(request=request),
                 "user_agent": request.META.get("HTTP_USER_AGENT", None),

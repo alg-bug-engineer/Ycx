@@ -9,7 +9,7 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE
 from plane.app.views.base import BaseAPIView
-from plane.db.models import Page, Project, ProjectPage
+from plane.db.models import Page, ProjectPage
 
 
 class PageLiveAccessEndpoint(BaseAPIView):
@@ -21,10 +21,8 @@ class PageLiveAccessEndpoint(BaseAPIView):
     private page, and guests only reach their own pages unless the project enables
     guest_view_all_features. A denial is always a 404 so it never confirms the page exists.
 
-    `?action=view` answers {project_id, read_only}; `?action=edit` answers {project_id} only for a
-    user who may change the page. Lock and archive are left to the editor: a read-only flag
-    would outlast an unlock. It reads the primary (BaseAPIView.use_read_replica is False), so a
-    revoked membership is never granted from a lagging replica.
+    Locked and archived pages remain readable. A restored page requires a new room
+    identified by live_revision, including when a disconnected editor reconnects.
     """
 
     def get(self, request, slug, page_id):
@@ -35,37 +33,57 @@ class PageLiveAccessEndpoint(BaseAPIView):
         links = ProjectPage.objects.filter(
             page_id=page_id,
             workspace__slug=slug,
+            workspace__deleted_at__isnull=True,
+            workspace__workspace_member__member=request.user,
+            workspace__workspace_member__is_active=True,
+            workspace__workspace_member__deleted_at__isnull=True,
             deleted_at__isnull=True,
+            page__workspace__slug=slug,
             page__deleted_at__isnull=True,
+            project__workspace__slug=slug,
             project__deleted_at__isnull=True,
+            project__archived_at__isnull=True,
+            project__page_view=True,
             project__project_projectmember__member=request.user,
             project__project_projectmember__is_active=True,
             project__project_projectmember__deleted_at__isnull=True,
-        ).values_list("project_id", "project__project_projectmember__role", "page__owned_by_id", "page__access")
+        ).values(
+            "project_id",
+            "project__identifier",
+            "project__project_projectmember__role",
+            "project__guest_view_all_features",
+            "page__owned_by_id",
+            "page__access",
+            "page__is_locked",
+            "page__archived_at",
+            "page__live_revision",
+        )
 
         read_only_link = None
-        for project_id, role, owner_id, access in links:
-            is_owner = owner_id == request.user.id
-            if not is_owner:
-                if access == Page.PRIVATE_ACCESS:
-                    continue
-                if (
-                    role == ROLE.GUEST.value
-                    and not Project.objects.filter(pk=project_id, guest_view_all_features=True).exists()
-                ):
-                    continue
-            # Guests may view pages they do not own but, like PATCH on the page, never edit them.
-            read_only = not is_owner and role == ROLE.GUEST.value
+        for link in links:
+            is_owner = link["page__owned_by_id"] == request.user.id
+            guest = link["project__project_projectmember__role"] == ROLE.GUEST.value
+            if not is_owner and (
+                link["page__access"] == Page.PRIVATE_ACCESS or (guest and not link["project__guest_view_all_features"])
+            ):
+                continue
+            read_only = (not is_owner and guest) or link["page__is_locked"] or link["page__archived_at"] is not None
+            payload = {"project_id": str(link["project_id"])}
+            if link["project__identifier"] == "WIKI":
+                payload["wiki"] = True
+            if link["page__live_revision"]:
+                payload["live_revision"] = str(link["page__live_revision"])
             if action == "edit":
                 if read_only:
                     continue
-                return Response({"project_id": str(project_id)})
+                return Response(payload)
+            payload["read_only"] = read_only
             if read_only:
                 # a page linked to several projects: keep looking for a link that allows editing
-                read_only_link = read_only_link or project_id
+                read_only_link = read_only_link or payload
                 continue
-            return Response({"project_id": str(project_id), "read_only": False})
+            return Response(payload)
 
         if read_only_link:
-            return Response({"project_id": str(read_only_link), "read_only": True})
+            return Response(read_only_link)
         return Response({"error": "Page not found"}, status=status.HTTP_404_NOT_FOUND)

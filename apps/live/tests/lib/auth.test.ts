@@ -5,6 +5,9 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Connection, connectedPayload, beforeHandleMessagePayload } from "@hocuspocus/server";
+import { OutgoingMessage } from "@hocuspocus/server";
+import { PageAccess } from "@/extensions/page-access";
 
 const { currentUser, getPageAccess } = vi.hoisted(() => ({ currentUser: vi.fn(), getPageAccess: vi.fn() }));
 vi.mock("@/services/user.service", () => ({
@@ -77,5 +80,58 @@ describe("onAuthenticate page authorization", () => {
     await expect(result).resolves.toEqual({ user: { id: "user-1", name: "U" } });
     expect(context.projectId).toBe("real-project");
     expect(connectionConfig.readOnly).toBe(true);
+    expect(context.readOnly).toBe(true);
+    expect(context.liveRevision).toBe("");
+  });
+
+  it("rejects old room names on reconnect and binds the new room to the existing page", async () => {
+    const revision = "22222222-2222-4222-8222-222222222222";
+    getPageAccess.mockResolvedValue({ project_id: "project", read_only: false, live_revision: revision });
+    await expect(connect().result).rejects.toMatchObject({ code: "AUTH_PAGE_REVISION_CHANGED" });
+    await expect(connect(`${PAGE_ID}:old`).result).rejects.toMatchObject({ code: "AUTH_PAGE_REVISION_CHANGED" });
+    const { result, context } = connect(`${PAGE_ID}:${revision}`);
+    await result;
+    expect(getPageAccess).toHaveBeenLastCalledWith("session=abc", "ws", PAGE_ID, "view");
+    expect(context.pageId).toBe(PAGE_ID);
+    expect(context.liveRevision).toBe(revision);
+  });
+});
+
+describe("PageAccess", () => {
+  const connection = (readOnly: boolean) => ({
+    document: { name: PAGE_ID },
+    readOnly,
+    context: { projectId: "project", cookie: "session=abc", workspaceSlug: "ws" },
+    close: vi.fn(),
+    onClose: vi.fn(),
+  });
+
+  it("closes passive subscriptions after revocation and clears the timer", async () => {
+    vi.useFakeTimers();
+    try {
+      const client = connection(true);
+      const guard = new PageAccess();
+      getPageAccess.mockResolvedValue({ project_id: "another-project", read_only: true });
+      await guard.connected({ connection: client as unknown as Connection } as connectedPayload);
+      await vi.advanceTimersByTimeAsync(10000);
+      expect(client.close).toHaveBeenCalledOnce();
+      client.onClose.mock.calls[0]?.[0]();
+      await vi.advanceTimersByTimeAsync(10000);
+      expect(client.close).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("blocks an update from an editor after a lock or a restore", async () => {
+    const guard = new PageAccess();
+    const payload = {
+      connection: connection(false) as unknown as Connection,
+      update: new OutgoingMessage(PAGE_ID).createSyncMessage().toUint8Array(),
+    } as beforeHandleMessagePayload;
+    getPageAccess.mockResolvedValueOnce({ project_id: "project", read_only: true });
+    await expect(guard.beforeHandleMessage(payload)).rejects.toThrow("Page access changed");
+    getPageAccess.mockResolvedValueOnce({ project_id: "project", read_only: false, live_revision: "new" });
+    await expect(guard.beforeHandleMessage(payload)).rejects.toMatchObject({ code: "AUTH_PAGE_REVISION_CHANGED" });
   });
 });

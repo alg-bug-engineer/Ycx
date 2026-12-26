@@ -21,6 +21,7 @@ import { Header } from "@plane/blocks/layout";
 import { EUserProjectRoles } from "@plane/types";
 // hooks
 import { wikiName } from "@/components/pages/list/tree";
+import { useWikiShell } from "@/components/pages/list/wiki-shell-context";
 import { useProject } from "@/hooks/store/use-project";
 // plane web imports
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
@@ -39,6 +40,7 @@ export const PagesListHeader = observer(function PagesListHeader() {
   // store hooks
   const { currentProjectDetails, loader, updateProject } = useProject();
   const name = wikiName(currentProjectDetails?.logo_props);
+  const wiki = useWikiShell();
   const [draft, setDraft] = useState<string | null>(null);
   const canRename = currentProjectDetails?.member_role === EUserProjectRoles.ADMIN;
   async function save() {
@@ -56,6 +58,10 @@ export const PagesListHeader = observer(function PagesListHeader() {
   const { canCurrentUserCreatePage, createPage } = usePageStore(EPageStoreType.PROJECT);
   // handle page create
   const handleCreatePage = async () => {
+    if (wiki) {
+      wiki.create(pageType === "private");
+      return;
+    }
     setIsCreatingPage(true);
 
     const payload: Partial<TPage> = {
@@ -82,11 +88,13 @@ export const PagesListHeader = observer(function PagesListHeader() {
     <Header>
       <Header.LeftItem>
         <Breadcrumbs isLoading={loader === "init-loader"}>
-          <CommonProjectBreadcrumbs
-            workspaceSlug={workspaceSlug?.toString()}
-            projectId={projectId?.toString()}
-            {...projectCrumb}
-          />
+          {!wiki && (
+            <CommonProjectBreadcrumbs
+              workspaceSlug={workspaceSlug?.toString()}
+              projectId={projectId?.toString()}
+              {...projectCrumb}
+            />
+          )}
           <Breadcrumbs.Item
             component={
               <div className="flex items-center gap-2">
@@ -137,7 +145,7 @@ export const PagesListHeader = observer(function PagesListHeader() {
           />
         </Breadcrumbs>
       </Header.LeftItem>
-      {canCurrentUserCreatePage && (
+      {(wiki ? wiki.canCreate : canCurrentUserCreatePage) && (
         <Header.RightItem>
           <Button
             variant="primary"

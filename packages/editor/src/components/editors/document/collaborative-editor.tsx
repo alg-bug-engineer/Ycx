@@ -145,7 +145,8 @@ function CollaborativeDocumentEditor(props: ICollaborativeDocumentEditorProps) {
 
   return (
     <CollaborationProvider
-      docId={id}
+      docId={realtimeConfig.room ?? id}
+      cacheKey={realtimeConfig.cacheKey}
       serverUrl={realtimeConfig.url}
       authToken={token}
       onStateChange={serverHandler?.onStateChange}

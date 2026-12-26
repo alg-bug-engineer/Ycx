@@ -15,6 +15,7 @@ print_header(){
     echo "    SITE_ADDRESS (default: ':80')"
     echo "    FILE_SIZE_LIMIT (default: 5242880)"
     echo "    APP_PROTOCOL (http or https)"
+    echo "    WIKI_PREVIEW_ORIGIN, WIKI_PREVIEW_ENABLED, WIKI_ANSWERS_ENABLED, WIKI_MAINTENANCE_ENABLED"
     echo ""
     echo "Required secrets (no default, set a unique value for each):"
     echo "    SECRET_KEY, LIVE_SERVER_SECRET_KEY"
@@ -202,6 +203,14 @@ update_env_file(){
     update_env_value "LIVE_SERVER_SECRET_KEY" "$LIVE_SERVER_SECRET_KEY"
 
     update_env_value "API_KEY_RATE_LIMIT" "${API_KEY_RATE_LIMIT:-60/minute}"
+
+    # Preserve plane.env values unless overridden at launch. In particular, "0" is meaningful.
+    local key
+    for key in WIKI_PREVIEW_ORIGIN WIKI_PREVIEW_ENABLED WIKI_ANSWERS_ENABLED WIKI_MAINTENANCE_ENABLED; do
+        if [ -n "${!key}" ]; then
+            update_env_value "$key" "${!key}"
+        fi
+    done
 
     echo "✅ Environment file updated"
     echo ""

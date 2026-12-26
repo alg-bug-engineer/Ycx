@@ -23,6 +23,8 @@ const isForcedCloseCode = (code: number | undefined): boolean => {
 
 type UseYjsSetupArgs = {
   docId: string;
+  /** Pass null for a transient, read-only session. */
+  cacheKey?: string | null;
   serverUrl: string;
   authToken: string;
   onStateChange?: (state: CollaborationState) => void;
@@ -33,9 +35,11 @@ type UseYjsSetupArgs = {
 
 const DEFAULT_MAX_RETRIES = 3;
 
-export const useYjsSetup = ({ docId, serverUrl, authToken, onStateChange }: UseYjsSetupArgs) => {
+export const useYjsSetup = ({ docId, cacheKey = docId, serverUrl, authToken, onStateChange }: UseYjsSetupArgs) => {
   // Current collaboration stage
   const [stage, setStage] = useState<CollabStage>({ kind: "initial" });
+
+  const [pendingChanges, setPendingChanges] = useState(false);
 
   // Cache readiness state
   const [hasCachedContent, setHasCachedContent] = useState(false);
@@ -196,79 +200,53 @@ export const useYjsSetup = ({ docId, serverUrl, authToken, onStateChange }: UseY
       }
     };
 
+    const unsynced = ({ number }: { number: number }) => setPendingChanges(number > 0);
+    setPendingChanges(false);
+    provider.on("unsyncedChanges", unsynced);
     provider.on("stateless", handleStateless);
     provider.on("close", handleClose);
 
     setYjsSession({ provider, ydoc: provider.document });
 
-    // Handle page visibility changes (sleep/wake, tab switching)
-    const handleVisibilityChange = (event?: Event) => {
-      if (isDisposedRef.current) return;
-
-      const isVisible = document.visibilityState === "visible";
-      const isFocus = event?.type === "focus";
-
-      if (isVisible || isFocus) {
-        // Throttle reconnection attempts to avoid double-firing (visibility + focus)
-        const now = Date.now();
-        if (now - lastReconnectTimeRef.current < 1000) {
-          return;
-        }
-
-        const wsProvider = provider.configuration.websocketProvider;
-        if (!wsProvider) return;
-
-        const ws = wsProvider.webSocket;
-        const isStale = ws?.readyState === WebSocket.CLOSED || ws?.readyState === WebSocket.CLOSING;
-
-        // If disconnected or stale, re-enable reconnection and force reconnect
-        if (isStale || stageRef.current.kind === "disconnected") {
-          lastReconnectTimeRef.current = now;
-
-          // Re-enable connection on tab focus (even if manually disconnected before sleep)
-          wsProvider.shouldConnect = true;
-
-          // Reset retry count for fresh reconnection attempt
-          retryCountRef.current = 0;
-
-          // Move to connecting state
-          const newStage = { kind: "connecting" as const };
-          stageRef.current = newStage;
-          setStage(newStage);
-
-          wsProvider.disconnect();
-          wsProvider.connect();
-        }
-      }
-    };
-
-    // Handle online/offline events
-    const handleOnline = () => {
-      if (isDisposedRef.current) return;
+    const resumeConnection = (event: Event) => {
+      if (isDisposedRef.current || forcedCloseSignalRef.current) return;
+      if (event.type === "visibilitychange" && document.visibilityState !== "visible") return;
+      const current = stageRef.current;
+      if (current.kind === "disconnected" && ["auth-failed", "forced-close"].includes(current.error.type)) return;
 
       const wsProvider = provider.configuration.websocketProvider;
-      if (wsProvider) {
-        wsProvider.shouldConnect = true;
-        wsProvider.disconnect();
-        wsProvider.connect();
-      }
+      const socket = wsProvider.webSocket;
+      // A network transition can leave the current socket alive. disconnect()
+      // would clear queued messages and make its later close look intentional.
+      if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
+      if (event.type !== "online" && !socket && current.kind !== "disconnected") return;
+      const now = Date.now();
+      if (event.type !== "online" && now - lastReconnectTimeRef.current < 1000) return;
+      lastReconnectTimeRef.current = now;
+      retryCountRef.current = 0;
+      const newStage = { kind: "connecting" as const };
+      stageRef.current = newStage;
+      setStage(newStage);
+      wsProvider.shouldConnect = true;
+      void wsProvider.connect();
     };
 
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    window.addEventListener("focus", handleVisibilityChange);
-    window.addEventListener("online", handleOnline);
+    document.addEventListener("visibilitychange", resumeConnection);
+    window.addEventListener("focus", resumeConnection);
+    window.addEventListener("online", resumeConnection);
 
     return () => {
       try {
+        provider.off("unsyncedChanges", unsynced);
         provider.off("stateless", handleStateless);
         provider.off("close", handleClose);
       } catch (error) {
         console.error(`Error unregistering close handler:`, error);
       }
 
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("focus", handleVisibilityChange);
-      window.removeEventListener("online", handleOnline);
+      document.removeEventListener("visibilitychange", resumeConnection);
+      window.removeEventListener("focus", resumeConnection);
+      window.removeEventListener("online", resumeConnection);
 
       permanentlyStopProvider();
     };
@@ -278,7 +256,12 @@ export const useYjsSetup = ({ docId, serverUrl, authToken, onStateChange }: UseY
   useEffect(() => {
     if (!yjsSession) return;
 
-    const idbPersistence = new IndexeddbPersistence(docId, yjsSession.provider.document);
+    if (cacheKey === null) {
+      setIsCacheReady(true);
+      setHasCachedContent(false);
+      return;
+    }
+    const idbPersistence = new IndexeddbPersistence(cacheKey, yjsSession.provider.document);
 
     const onIdbSynced = () => {
       const yFragment = idbPersistence.doc.getXmlFragment("default");
@@ -297,7 +280,7 @@ export const useYjsSetup = ({ docId, serverUrl, authToken, onStateChange }: UseY
         console.error(`Error destroying local provider:`, error);
       }
     };
-  }, [docId, yjsSession]);
+  }, [cacheKey, yjsSession]);
 
   // Observe Y.Doc content changes to update hasCachedContent (catches fallback scenario)
   useEffect(() => {
@@ -343,12 +326,13 @@ export const useYjsSetup = ({ docId, serverUrl, authToken, onStateChange }: UseY
 
     const state: CollaborationState = {
       stage,
+      pendingChanges,
       isServerSynced,
       isServerDisconnected,
     };
 
     stateChangeCallbackRef.current(state);
-  }, [stage]);
+  }, [stage, pendingChanges]);
 
   // Derived values for convenience
   const isServerSynced = stage.kind === "synced";
@@ -369,6 +353,7 @@ export const useYjsSetup = ({ docId, serverUrl, authToken, onStateChange }: UseY
     ydoc: yjsSession.ydoc,
     state: {
       stage,
+      pendingChanges,
       hasCachedContent,
       isCacheReady,
       isServerSynced,

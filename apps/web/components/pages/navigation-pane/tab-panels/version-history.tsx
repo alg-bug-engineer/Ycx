@@ -8,6 +8,7 @@ import { useCallback, useMemo } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useParams } from "react-router";
 import useSWR from "swr";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -22,6 +23,8 @@ import { cn, getFileURL, renderFormattedDate, renderFormattedTime } from "@plane
 import type { TPageRootHandlers } from "@/components/pages/editor/page-root";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
+import { useUser } from "@/hooks/store/user";
+import { versionKey, versionPolicy } from "../../version/cache";
 import { useQueryParams } from "@/hooks/use-query-params";
 // store
 import type { TPageInstance } from "@/store/pages/base-page";
@@ -104,17 +107,24 @@ export const PageNavigationPaneVersionHistoryPanel = observer(function PageNavig
   const activeVersion = searchParams.get(PAGE_NAVIGATION_PANE_VERSION_QUERY_PARAM);
   // derived values
   const { id } = page;
+  const { data: user } = useUser();
+  const { workspaceSlug, projectId } = useParams();
   // translation
   const { currentLocale, t } = useTranslation();
   // query params
   const { updateQueryParams } = useQueryParams();
   // fetch all versions
   const {
-    data: versionsList,
+    data: list,
     error: versionsListError,
     isValidating: isValidatingVersions,
     mutate: mutateVersionsList,
-  } = useSWR(id ? `PAGE_VERSIONS_LIST_${id}` : null, id ? () => versionHistory.fetchAllVersions(id) : null);
+  } = useSWR(
+    versionKey(workspaceSlug, projectId, user?.id, id),
+    id ? () => versionHistory.fetchAllVersions(id) : null,
+    versionPolicy
+  );
+  const versionsList = versionsListError || isValidatingVersions ? undefined : list;
 
   const getVersionLink = useCallback(
     (versionID?: string) =>

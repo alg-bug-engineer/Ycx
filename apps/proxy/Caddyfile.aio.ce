@@ -3,7 +3,19 @@
 	request_body @wiki_upload {
 		max_size 101MiB
 	}
-	@regular not path /api/v1/workspaces/*/projects/*/pages/*/wiki-files/
+	@wiki_application path /api/v1/workspaces/*/wiki-apps/preview/
+	request_body @wiki_application {
+		max_size 17MiB
+	}
+	# Reject known oversize uploads before forwarding any bytes. Otherwise a fast
+	# API rejection can race the streaming request and appear as a 502.
+	@wiki_too_large {
+		expression `{http.request.header.Content-Length} != "" && (
+			(path("/api/v1/workspaces/*/wiki-apps/preview/") && int({http.request.header.Content-Length}) > 17 * 1024 * 1024)
+			|| (path("/api/v1/workspaces/*/projects/*/pages/*/wiki-files/") && int({http.request.header.Content-Length}) > 101 * 1024 * 1024)
+		)`
+	}
+	@regular not path /api/v1/workspaces/*/projects/*/pages/*/wiki-files/ /api/v1/workspaces/*/wiki-apps/preview/
 	request_body @regular {
 		max_size {$FILE_SIZE_LIMIT}
 	}
@@ -16,6 +28,7 @@
         reverse_proxy localhost:3005
     }
 	handle /api/* {
+        respond @wiki_too_large 413
         reverse_proxy localhost:3004
     }
 

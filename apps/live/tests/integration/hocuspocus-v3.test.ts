@@ -61,14 +61,14 @@ describe.skipIf(!REDIS_URL)("Hocuspocus v3 with Plane's Redis extension and v2 d
   const urls: string[] = [];
   const stateless: string[][] = [[], []];
 
-  const connect = (index: number, name: string) => {
+  const connect = (index: number, name: string, readOnly = false) => {
     const document = new Y.Doc();
     documents.push(document);
     const provider = new HocuspocusProvider({
       url: urls[index],
       name,
       document,
-      token: "test-token",
+      token: readOnly ? "test-viewer" : "test-token",
       onStateless: ({ payload }) => stateless[index].push(payload),
     });
     providers.push(provider);
@@ -102,14 +102,17 @@ describe.skipIf(!REDIS_URL)("Hocuspocus v3 with Plane's Redis extension and v2 d
       extensions.push(redis);
       const server = new Hocuspocus({
         quiet: true,
-        onAuthenticate: () =>
-          Promise.resolve({
+        onAuthenticate: ({ token, connectionConfig }) => {
+          connectionConfig.readOnly = token === "test-viewer";
+          return Promise.resolve({
             documentType: "project_page",
             workspaceSlug: "w",
             projectId: "p",
             userId: "u",
             cookie: "c",
-          }),
+            readOnly: connectionConfig.readOnly,
+          });
+        },
         debounce: 20,
         maxDebounce: 100,
         extensions: [redis, new Database(), new TitleSyncExtension()],
@@ -163,9 +166,15 @@ describe.skipIf(!REDIS_URL)("Hocuspocus v3 with Plane's Redis extension and v2 d
     });
     await direct.transact((doc) => {
       const title = (doc.getXmlFragment("title").get(0) as Y.XmlElement).get(0) as Y.XmlText;
-      title.insert(title.length, " updated");
+      title.insert(title.length, " up");
     });
     await direct.disconnect();
+    // An in-process transaction has no editing socket. It replicates, but
+    // only an authenticated writer may persist the title to the page API.
+    await vi.waitFor(() => expect(first.document.getXmlFragment("title").toJSON()).toContain("🚀 up"));
+    expect(api.titles.has("v2-page")).toBe(false);
+    const title = (first.document.getXmlFragment("title").get(0) as Y.XmlElement).get(0) as Y.XmlText;
+    title.insert(title.length, "dated");
     await vi.waitFor(() => expect(second.document.getXmlFragment("title").toJSON()).toContain("updated"));
 
     await disconnectAll("v2-page");
@@ -189,12 +198,28 @@ describe.skipIf(!REDIS_URL)("Hocuspocus v3 with Plane's Redis extension and v2 d
     await disconnectAll("v2-page-without-title");
   });
 
-  it("converts an HTML-only page to Yjs on the server and saves it back", async () => {
-    const { document, provider } = connect(1, "html-only-page");
-    await vi.waitFor(() => expect(provider.isSynced).toBe(true), { timeout: 10_000 });
-    expect(document.getXmlFragment("default").toJSON()).toContain("<bold>HTML</bold>");
-    expect(document.getXmlFragment("title").toJSON()).toContain("HTML page");
-    expect(api.html.get("html-only-page")).toBe('<p class="editor-paragraph-block">Saved as <strong>HTML</strong></p>');
-    await disconnectAll("html-only-page");
+  it("bootstraps HTML identically across replicas and reconnects without saving until an editor writes", async () => {
+    const name = "html-only-page";
+    const first = connect(0, name, true);
+    await vi.waitFor(() => expect(first.provider.isSynced).toBe(true), { timeout: 10_000 });
+    const initial = Y.encodeStateAsUpdate(first.document);
+    expect(first.document.getXmlFragment("default").toJSON()).toContain("<bold>HTML</bold>");
+    expect(first.document.getXmlFragment("title").toJSON()).toContain("HTML page");
+    await disconnectAll(name);
+    expect(api.saved.has(name)).toBe(false);
+
+    const reader = connect(1, name, true);
+    const writer = connect(0, name);
+    await vi.waitFor(() => expect(reader.provider.isSynced && writer.provider.isSynced).toBe(true), {
+      timeout: 10_000,
+    });
+    expect(Y.encodeStateAsUpdate(reader.document)).toEqual(initial);
+    expect(Y.encodeStateAsUpdate(writer.document)).toEqual(initial);
+    expect(api.saved.has(name)).toBe(false);
+    const text = (writer.document.getXmlFragment("default").get(0) as Y.XmlElement).get(0) as Y.XmlText;
+    text.insert(0, "Changed: ");
+    await vi.waitFor(() => expect(reader.document.getXmlFragment("default").toJSON()).toContain("Changed: "));
+    await disconnectAll(name);
+    expect(api.html.get(name)).toBe('<p class="editor-paragraph-block">Changed: Saved as <strong>HTML</strong></p>');
   });
 });

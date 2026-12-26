@@ -13,6 +13,7 @@ import { usePageStore } from "@/hooks/store";
 // local imports
 import { PagesListHeaderRoot } from "./header";
 import { PagesListMainContent } from "./pages-list-main-content";
+import { useWikiShell } from "./list/wiki-shell-context";
 
 type TPageView = {
   children: React.ReactNode;
@@ -26,9 +27,10 @@ export const PagesListView = observer(function PagesListView(props: TPageView) {
   const { children, pageType, projectId, storeType, workspaceSlug } = props;
   // store hooks
   const { isAnyPageAvailable, fetchPagesList } = usePageStore(storeType);
+  const wiki = useWikiShell();
   // fetching pages list
   useSWR(
-    workspaceSlug && projectId && pageType ? `PROJECT_PAGES_${projectId}` : null,
+    !wiki && workspaceSlug && projectId && pageType ? `PROJECT_PAGES_${projectId}` : null,
     workspaceSlug && projectId && pageType ? () => fetchPagesList(workspaceSlug, projectId, pageType) : null
   );
 

@@ -646,3 +646,11 @@ if ENABLE_DRF_SPECTACULAR:
     REST_FRAMEWORK["DEFAULT_SCHEMA_CLASS"] = "drf_spectacular.openapi.AutoSchema"
     INSTALLED_APPS.append("drf_spectacular")
     from .openapi import SPECTACULAR_SETTINGS  # noqa: F401
+
+# Dedicated static host serving only wiki-runner.html, never Plane's API or cookies.
+WIKI_PREVIEW_ORIGIN = os.environ.get("WIKI_PREVIEW_ORIGIN", "").strip().rstrip("/")
+
+# Wiki features can be paused independently. Existing documents and keyword search remain available.
+WIKI_PREVIEW_ENABLED = os.environ.get("WIKI_PREVIEW_ENABLED", "1").lower() in ("true", "1", "yes")
+WIKI_ANSWERS_ENABLED = os.environ.get("WIKI_ANSWERS_ENABLED", "1").lower() in ("true", "1", "yes")
+WIKI_MAINTENANCE_ENABLED = os.environ.get("WIKI_MAINTENANCE_ENABLED", "0").lower() in ("true", "1", "yes")

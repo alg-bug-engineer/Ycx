@@ -4,7 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import type { WikiEditSession } from "../wiki-reader/edit-session";
 import { observer } from "mobx-react";
 // plane imports
 import { LIVE_BASE_PATH, LIVE_BASE_URL } from "@plane/constants";
@@ -34,6 +35,7 @@ import { usePageFilters } from "@/hooks/use-page-filters";
 import { useParseEditorContent } from "@/hooks/use-parse-editor-content";
 // plane web imports
 import type { TCustomEventHandlers } from "@/hooks/use-realtime-page-events";
+import { DocumentEditor } from "@/components/editor/document/editor";
 import { useRealtimePageEvents } from "@/hooks/use-realtime-page-events";
 import type { TExtendedEditorExtensionsConfig } from "@/hooks/pages";
 import type { EPageStoreType } from "@/hooks/store";
@@ -56,6 +58,11 @@ export type TEditorBodyHandlers = {
 };
 
 type Props = {
+  wiki?: boolean;
+  session?: WikiEditSession;
+  reading?: boolean;
+  readSession?: boolean;
+  showSnapshot?: boolean;
   config: TEditorBodyConfig;
   editorReady: boolean;
   editorForwardRef: React.RefObject<EditorRefApi | null>;
@@ -107,6 +114,8 @@ function buildRealtimeConfig(webhookConnectionParams: TWebhookConnectionQueryPar
 
 export const PageEditorBody = observer(function PageEditorBody(props: Props) {
   const {
+    wiki,
+    reading,
     config,
     editorForwardRef,
     handleEditorReady,
@@ -197,17 +206,31 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
     [editorRef, workspaceId, workspaceSlug]
   );
 
+  const readSession = props.readSession;
+  const revision = page.live_revision ?? "";
+  useLayoutEffect(() => {
+    if (readSession || !props.session) return;
+    // Capture only when the editing room is detached, before the child refs are reset.
+    // Do not serialize the document on each keystroke.
+    return props.session.bind(revision, () => {
+      const body = editorForwardRef.current?.getMarkDown() ?? "";
+      const heading = titleEditorRef.current?.getMarkDown() ?? "";
+      return [heading, body].filter(Boolean).join("\n\n");
+    });
+  }, [editorForwardRef, props.session, readSession, revision]);
   const serverHandler: TServerHandler = useMemo(
     () => ({
       onStateChange: (state) => {
-        // Pass full state to parent
-        onCollaborationStateChange?.(state);
+        // The provider counts local schema initialisation even when this connection
+        // cannot write. Only an editing session can have unacknowledged user edits.
+        const pendingChanges = !readSession && state.pendingChanges;
+        onCollaborationStateChange?.({ ...state, pendingChanges });
 
         // Map collaboration stage to UI syncing status
         // Stage → UI mapping: disconnected → error | synced → synced | all others → syncing
         if (state.stage.kind === "disconnected") {
           setSyncingStatus("error");
-        } else if (state.stage.kind === "synced") {
+        } else if (state.stage.kind === "synced" && !pendingChanges) {
           setSyncingStatus("synced");
         } else {
           // initial, connecting, awaiting-sync, reconnecting → show as syncing
@@ -215,10 +238,22 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
         }
       },
     }),
-    [setSyncingStatus, onCollaborationStateChange]
+    [setSyncingStatus, onCollaborationStateChange, readSession]
   );
 
-  const realtimeConfig = useMemo(() => buildRealtimeConfig(webhookConnectionParams), [webhookConnectionParams]);
+  const realtimeConfig = useMemo(() => {
+    const connection = buildRealtimeConfig(webhookConnectionParams);
+    if (!connection || !pageId) return;
+    const room = page.live_revision ? pageId + ":" + page.live_revision : pageId;
+    const url = new URL(connection.url);
+    if (readSession) url.searchParams.set("readOnly", "true");
+    return {
+      ...connection,
+      url: url.toString(),
+      room,
+      cacheKey: readSession ? null : wiki ? room + ":" + currentUser?.id : room,
+    };
+  }, [webhookConnectionParams, pageId, page.live_revision, currentUser?.id, wiki, readSession]);
 
   const userConfig = useMemo(
     () => ({
@@ -245,9 +280,15 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
       className="vertical-scrollbar relative scrollbar-md flex size-full flex-col overflow-x-hidden overflow-y-auto duration-200"
       variant={ERowVariant.HUGGING}
     >
-      <div id="page-content-container" className="relative w-full flex-shrink-0">
+      <div
+        id="page-content-container"
+        className={cn(
+          "relative w-full flex-shrink-0",
+          reading && "pt-6 max-md:[&_.table-wrapper_td]:min-w-28! max-md:[&_.table-wrapper_th]:min-w-28!"
+        )}
+      >
         {/* table of content */}
-        {!isNavigationPaneOpen && (
+        {!wiki && !isNavigationPaneOpen && (
           <div className="page-summary-container pointer-events-none absolute top-[64px] right-0 z-[5] h-full">
             <div className="pointer-events-auto sticky top-[72px]">
               <div className="group/page-toc relative px-page-x">
@@ -271,42 +312,66 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
         <div>
           <div className="page-header-container group/page-header">
             <div className={blockWidthClassName}>
-              <PageEditorHeaderRoot page={page} projectId={projectId} />
+              {!reading && <PageEditorHeaderRoot page={page} projectId={projectId} />}
             </div>
           </div>
-          <CollaborativeDocumentEditorWithRef
-            editable={isContentEditable}
-            id={pageId}
-            fileHandler={config.fileHandler}
-            handleEditorReady={handleEditorReady}
-            ref={editorForwardRef}
-            titleRef={titleEditorRef}
-            containerClassName="h-full p-0 pb-64"
-            displayConfig={displayConfig}
-            getEditorMetaData={getEditorMetaData}
-            mentionHandler={{
-              searchCallback: async (query) => {
-                const res = await fetchMentions(query);
-                if (!res) throw new Error("Failed in fetching mentions");
-                return res;
-              },
-              // oxlint-disable-next-line no-shadow
-              renderComponent: (props) => <EditorMentionsRoot {...props} />,
-              getMentionedEntityDetails: (id: string) => ({ display_name: getUserDetails(id)?.display_name ?? "" }),
-            }}
-            updatePageProperties={updatePageProperties}
-            realtimeConfig={realtimeConfig}
-            serverHandler={serverHandler}
-            user={userConfig}
-            disabledExtensions={documentEditorExtensions.disabled}
-            flaggedExtensions={documentEditorExtensions.flagged}
-            aiHandler={{
-              menu: getAIMenu,
-            }}
-            onAssetChange={updateAssetsList}
-            extendedEditorProps={extendedEditorProps}
-            isFetchingFallbackBinary={isFetchingFallbackBinary}
-          />
+          {props.showSnapshot && (
+            <article data-wiki-snapshot className={blockWidthClassName}>
+              <p role="status" className="mb-3 text-body-xs-medium text-secondary">
+                协作连接中断，当前显示最近获取的只读快照。
+              </p>
+              <h1 className="mb-5 text-h3-semibold">{page.name}</h1>
+              <DocumentEditor
+                editable={false}
+                id={pageId + "-snapshot"}
+                value={page.description_html || "<p></p>"}
+                displayConfig={displayConfig}
+                containerClassName="p-0 pb-64 border-none"
+                projectId={projectId}
+                workspaceSlug={workspaceSlug}
+                workspaceId={workspaceId}
+              />
+            </article>
+          )}
+          <div className={props.showSnapshot ? "hidden" : "contents"}>
+            <CollaborativeDocumentEditorWithRef
+              editable={!reading && isContentEditable}
+              id={pageId}
+              fileHandler={config.fileHandler}
+              handleEditorReady={handleEditorReady}
+              ref={editorForwardRef}
+              titleRef={titleEditorRef}
+              containerClassName="h-full p-0 pb-64"
+              displayConfig={displayConfig}
+              getEditorMetaData={getEditorMetaData}
+              mentionHandler={{
+                searchCallback: async (query) => {
+                  const res = await fetchMentions(query);
+                  if (!res) throw new Error("Failed in fetching mentions");
+                  return res;
+                },
+                // oxlint-disable-next-line no-shadow
+                renderComponent: (props) => <EditorMentionsRoot {...props} />,
+                getMentionedEntityDetails: (id: string) => ({ display_name: getUserDetails(id)?.display_name ?? "" }),
+              }}
+              updatePageProperties={(...args) => {
+                // Live persists collaborative titles. Remote transactions must not trigger a second PATCH.
+                if (wiki && args[1] === "property_updated") return;
+                updatePageProperties(...args);
+              }}
+              realtimeConfig={realtimeConfig}
+              serverHandler={serverHandler}
+              user={userConfig}
+              disabledExtensions={documentEditorExtensions.disabled}
+              flaggedExtensions={documentEditorExtensions.flagged}
+              aiHandler={{
+                menu: getAIMenu,
+              }}
+              onAssetChange={updateAssetsList}
+              extendedEditorProps={extendedEditorProps}
+              isFetchingFallbackBinary={isFetchingFallbackBinary}
+            />
+          </div>
         </div>
       </div>
     </Row>

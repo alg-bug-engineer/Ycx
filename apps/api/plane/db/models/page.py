@@ -31,6 +31,9 @@ class Page(BaseModel):
     name = models.TextField(blank=True)
     description_json = models.JSONField(default=dict, blank=True)
     description_binary = models.BinaryField(null=True)
+    # Out-of-band replacements start a fresh collaboration room. A null
+    # revision preserves the original page UUID room until its first reset.
+    live_revision = models.UUIDField(null=True, editable=False)
     description_html = models.TextField(blank=True, default="<p></p>")
     description_stripped = models.TextField(blank=True, null=True)
     owned_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="pages")

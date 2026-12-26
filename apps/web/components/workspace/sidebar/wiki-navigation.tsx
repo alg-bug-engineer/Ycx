@@ -7,9 +7,9 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import useSWR from "swr";
-import { AddOutline, FolderOutline, PagesOutline } from "@makeplane/propel/icons";
+import { AddOutline, FolderOutline, HomeOutline, PagesOutline } from "@makeplane/propel/icons";
 import { EPageAccess } from "@plane/constants";
 import { setToast } from "@plane/blocks/toast";
 import { EPageStoreType, usePageStore } from "@/hooks/store";
@@ -20,6 +20,7 @@ export const WikiNavigation = observer(function WikiNavigation({ workspaceSlug, 
   const store = usePageStore(EPageStoreType.PROJECT);
   const router = useRouter();
   const pathname = usePathname().replace(/\/$/, "");
+  const listType = useSearchParams().get("type");
   const base = `/${workspaceSlug}/projects/${projectId}/pages`;
   const [draft, setDraft] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -55,7 +56,21 @@ export const WikiNavigation = observer(function WikiNavigation({ workspaceSlug, 
     "flex min-h-8 min-w-0 items-center gap-2 rounded px-2 text-sm text-secondary hover:bg-layer-2 aria-[current=page]:bg-layer-3 aria-[current=page]:text-primary";
   return (
     <>
-      <Link className={row} href={base} onClick={onOpen} aria-current={pathname === base ? "page" : undefined}>
+      <Link
+        className={row}
+        href={base}
+        onClick={onOpen}
+        aria-current={pathname === base && !listType ? "page" : undefined}
+      >
+        <HomeOutline className="size-4" />
+        知识库首页
+      </Link>
+      <Link
+        className={row}
+        href={base + "?type=public"}
+        onClick={onOpen}
+        aria-current={pathname === base && listType ? "page" : undefined}
+      >
         <PagesOutline className="size-4" />
         全部文档
       </Link>

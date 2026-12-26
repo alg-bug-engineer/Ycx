@@ -8,6 +8,8 @@ import { observer } from "mobx-react";
 import { GlobeOutline, InfoOutline, LockOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
+import { Button } from "@makeplane/propel/components/button";
+import { useWikiShell } from "./wiki-shell-context";
 import { Icon } from "@makeplane/propel/components/icon";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { FavoriteStar } from "@plane/blocks/common";
@@ -32,6 +34,7 @@ export const BlockItemAction = observer(function BlockItemAction(props: Props) {
   const { page, parentRef, storeType } = props;
   // store hooks
   const { getUserDetails } = useMember();
+  const wiki = useWikiShell();
   // page operations
   const { pageOperations } = usePageOperations({
     page,
@@ -42,6 +45,19 @@ export const BlockItemAction = observer(function BlockItemAction(props: Props) {
 
   return (
     <>
+      {wiki?.canCreate && page.archived_at && page.canCurrentUserArchivePage && (
+        <Button
+          size="sm"
+          stretch="auto"
+          variant="secondary"
+          label="恢复"
+          onClick={(event) => {
+            event.stopPropagation();
+            event.preventDefault();
+            pageOperations.toggleArchive();
+          }}
+        />
+      )}
       {/* page access */}
       <div className="grid size-(--control-height-sm) cursor-default place-items-center text-icon-secondary [--node-size:var(--control-glyph-sm)]">
         <Tooltip label={access === 0 ? "公开" : "私有"}>

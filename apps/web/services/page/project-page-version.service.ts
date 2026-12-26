@@ -37,10 +37,16 @@ export class ProjectPageVersionService extends APIService {
       });
   }
 
-  async restoreVersion(workspaceSlug: string, projectId: string, pageId: string, versionId: string): Promise<void> {
-    return this.post(
-      `/api/workspaces/${workspaceSlug}/projects/${projectId}/pages/${pageId}/versions/${versionId}/restore/`
-    )
+  async restoreVersion(
+    workspaceSlug: string,
+    projectId: string,
+    pageId: string,
+    versionId: string,
+    expected: string
+  ): Promise<void> {
+    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/pages/${pageId}/versions/${versionId}/`, {
+      expected_updated_at: expected,
+    })
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

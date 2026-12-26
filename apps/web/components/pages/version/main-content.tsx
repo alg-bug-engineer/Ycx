@@ -6,10 +6,14 @@
 
 import { useState } from "react";
 import { observer } from "mobx-react";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
+import { useParams } from "react-router";
+import { useUser } from "@/hooks/store/user";
+import { versionKey, versionPolicy } from "./cache";
 import { ShowOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Badge } from "@makeplane/propel/components/badge";
+import { VersionChanges } from "../wiki-reader/version-changes";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
@@ -27,7 +31,9 @@ type Props = {
   editorComponent: React.FC<TVersionEditorProps>;
   fetchVersionDetails: (pageId: string, versionId: string) => Promise<TPageVersion | undefined>;
   handleClose: () => void;
-  handleRestore: (descriptionHTML: string) => Promise<void>;
+  currentHTML: string;
+  currentUpdatedAt: string;
+  handleRestore: (versionId: string, expected: string) => Promise<void>;
   pageId: string;
   restoreEnabled: boolean;
   storeType: EPageStoreType;
@@ -49,46 +55,64 @@ export const PageVersionsMainContent = observer(function PageVersionsMainContent
   // translation
   const { t } = useTranslation();
   const [isRetrying, setIsRetrying] = useState(false);
+  const { data: user } = useUser();
+  const { workspaceSlug, projectId } = useParams();
+  const { mutate } = useSWRConfig();
 
   const {
-    data: versionDetails,
+    data: details,
+    isValidating,
     error: versionDetailsError,
     mutate: mutateVersionDetails,
   } = useSWR(
-    pageId && activeVersion ? `PAGE_VERSION_${activeVersion}` : null,
-    pageId && activeVersion ? () => fetchVersionDetails(pageId, activeVersion) : null
+    activeVersion ? versionKey(workspaceSlug, projectId, user?.id, pageId, activeVersion) : null,
+    pageId && activeVersion ? () => fetchVersionDetails(pageId, activeVersion) : null,
+    versionPolicy
   );
+  const versionDetails = versionDetailsError || isValidating ? undefined : details;
 
+  const [baseline, setBaseline] = useState(() => ({ html: props.currentHTML, updatedAt: props.currentUpdatedAt }));
+  const changed = baseline.updatedAt !== props.currentUpdatedAt;
   const handleRestoreVersion = async () => {
-    if (!restoreEnabled) return;
+    if (!restoreEnabled || !versionDetails || !activeVersion || changed) return;
     setIsRestoring(true);
-    await handleRestore(versionDetails?.description_html ?? "<p></p>")
-      .then(() => {
-        setToast({
-          type: "success",
-          title: t("page_navigation_pane.tabs.version_history.restore_success"),
-        });
-        handleClose();
-      })
-      .catch(() =>
-        setToast({
-          type: "error",
-          title: t("page_navigation_pane.tabs.version_history.restore_failed"),
-        })
-      )
-      .finally(() => setIsRestoring(false));
+    try {
+      await handleRestore(activeVersion, baseline.updatedAt);
+      const listKey = versionKey(workspaceSlug, projectId, user?.id, pageId);
+      if (listKey) void mutate(listKey);
+      setToast({ type: "success", title: t("page_navigation_pane.tabs.version_history.restore_success") });
+      handleClose();
+    } catch (cause) {
+      const detail = cause && typeof cause === "object" && "error" in cause ? cause.error : undefined;
+      setToast({
+        type: "error",
+        title: typeof detail === "string" ? detail : t("page_navigation_pane.tabs.version_history.restore_failed"),
+      });
+    } finally {
+      setIsRestoring(false);
+    }
   };
 
   const handleRetry = async () => {
     setIsRetrying(true);
-    await mutateVersionDetails();
-    setIsRetrying(false);
+    try {
+      await mutateVersionDetails();
+    } finally {
+      setIsRetrying(false);
+    }
   };
 
   const VersionEditor = editorComponent;
 
   return (
     <div className="flex flex-grow flex-col overflow-hidden">
+      <button
+        type="button"
+        className="self-start px-5 py-2 text-body-sm-medium text-accent-primary md:hidden"
+        onClick={handleClose}
+      >
+        返回版本列表
+      </button>
       {versionDetailsError ? (
         <EmptyStateCompact
           assetKey="unknown"
@@ -106,7 +130,7 @@ export const PageVersionsMainContent = observer(function PageVersionsMainContent
         />
       ) : (
         <>
-          <div className="flex min-h-14 items-center justify-between gap-2 border-y border-subtle px-5 py-3">
+          <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-y border-subtle px-5 py-3">
             <div className="flex items-center gap-4">
               <h6 className="text-body-sm-medium text-primary">
                 {versionDetails
@@ -129,11 +153,27 @@ export const PageVersionsMainContent = observer(function PageVersionsMainContent
                   isRestoring ? t("page_navigation_pane.tabs.version_history.restoring") : t("common.actions.restore")
                 }
                 onClick={() => void handleRestoreVersion()}
+                disabled={!versionDetails || changed || !baseline.updatedAt}
                 loading={isRestoring}
               />
             )}
           </div>
           <div className="vertical-scrollbar scrollbar-sm h-full overflow-y-scroll pt-8">
+            {changed && (
+              <p role="alert" className="px-5 pb-4 text-body-sm-medium text-danger-primary">
+                当前文档已更新，请核对改动。
+                <button
+                  type="button"
+                  className="ml-3 text-accent-primary"
+                  onClick={() => setBaseline({ html: props.currentHTML, updatedAt: props.currentUpdatedAt })}
+                >
+                  重新比对
+                </button>
+              </p>
+            )}
+            {activeVersion && versionDetails && (
+              <VersionChanges before={baseline.html} after={versionDetails.description_html ?? ""} />
+            )}
             <VersionEditor activeVersion={activeVersion} storeType={storeType} versionDetails={versionDetails} />
           </div>
         </>

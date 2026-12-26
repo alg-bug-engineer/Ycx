@@ -11,6 +11,7 @@ import { Header, Row } from "@plane/blocks/layout";
 import { cn } from "@plane/utils";
 // components
 import { TabNavigationRoot } from "@/components/navigation/tab-navigation-root";
+import { useWikiShell } from "@/components/pages/list/wiki-shell-context";
 import { AppSidebarToggleButton } from "@/components/sidebar/sidebar-toggle-button";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
@@ -25,12 +26,13 @@ function ProjectLayout({ params }: Route.ComponentProps) {
   const { workspaceSlug, projectId } = params;
   // store hooks
   const { sidebarCollapsed } = useAppTheme();
+  const wiki = useWikiShell();
   // preferences
   const { preferences: projectPreferences } = useProjectNavigationPreferences();
 
   return (
     <>
-      {projectPreferences.navigationMode === "TABBED" && (
+      {!wiki && projectPreferences.navigationMode === "TABBED" && (
         <div className="z-20">
           <Row className="flex h-header w-full items-center gap-2 border-b border-subtle bg-surface-1">
             <div className="flex h-full w-full items-center gap-2 divide-x divide-subtle">

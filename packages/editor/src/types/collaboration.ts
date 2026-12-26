@@ -34,6 +34,7 @@ export type CollabStage =
  */
 export type CollaborationState = {
   stage: CollabStage;
+  pendingChanges?: boolean;
   isServerSynced: boolean;
   isServerDisconnected: boolean;
 };

@@ -18,6 +18,12 @@ import type { EPageStoreType } from "@/hooks/store";
 // store
 import type { TPageInstance } from "@/store/pages/base-page";
 // ui
+import { API_BASE_URL } from "@plane/constants";
+import { WikiFiles } from "../wiki-files";
+import { WikiReader } from "../wiki-reader";
+import { PendingEdits } from "../wiki-reader/edit-protection";
+import type { WikiEditSession } from "../wiki-reader/edit-session";
+import { usePageStore } from "@/hooks/store";
 import { Banner } from "@makeplane/propel/components/banner";
 // local imports
 import { PageNavigationPaneRoot } from "../navigation-pane";
@@ -32,13 +38,15 @@ export type TPageRootHandlers = {
   fetchAllVersions: (pageId: string) => Promise<TPageVersion[] | undefined>;
   fetchDescriptionBinary: () => Promise<ArrayBuffer>;
   fetchVersionDetails: (pageId: string, versionId: string) => Promise<TPageVersion | undefined>;
-  restoreVersion: (pageId: string, versionId: string) => Promise<void>;
+  restoreVersion: (pageId: string, versionId: string, expected: string) => Promise<void>;
   updateDescription: (document: TDocumentPayload) => Promise<void>;
 } & TEditorBodyHandlers;
 
 export type TPageRootConfig = TEditorBodyConfig;
 
 type TPageRootProps = {
+  wiki?: boolean;
+  session?: WikiEditSession;
   config: TPageRootConfig;
   handlers: TPageRootHandlers;
   page: TPageInstance;
@@ -51,6 +59,8 @@ type TPageRootProps = {
 
 export const PageRoot = observer(function PageRoot(props: TPageRootProps) {
   const {
+    wiki = false,
+    session,
     config,
     handlers,
     page,
@@ -70,15 +80,46 @@ export const PageRoot = observer(function PageRoot(props: TPageRootProps) {
   const editorRef = useRef<EditorRefApi>(null);
   // derived values
   const {
-    isContentEditable,
     editor: { setEditorRef },
   } = page;
+  const store = usePageStore(storeType);
+  const revision = page.live_revision ?? "";
+  const conflict = session?.changed(revision);
+  const protectedEdits = !!session && session.pendingRevision !== null;
+  const isContentEditable = page.isContentEditable && (!wiki || store.canCurrentUserCreatePage);
+  const surface = useRef<HTMLDivElement>(null);
+  const [editing, setEditing] = useState(
+    () => wiki && !conflict && new URLSearchParams(window.location.search).get("edit") === "1"
+  );
+  const disconnected = collaborationState?.stage.kind === "disconnected";
+  const readSession = wiki && (!editing || !isContentEditable || !!conflict);
+  const readOnly = readSession || (wiki && disconnected);
+  const showSnapshot =
+    readSession &&
+    collaborationState?.stage.kind === "disconnected" &&
+    ["max-retries", "network-error"].includes(collaborationState.stage.error.type);
+  const accessLost =
+    wiki &&
+    collaborationState?.stage.kind === "disconnected" &&
+    ["forced-close", "auth-failed"].includes(collaborationState.stage.error.type);
+  useEffect(() => {
+    if (!isContentEditable || conflict) setEditing(false);
+  }, [isContentEditable, conflict]);
+  const handleCollaboration = useCallback(
+    (state: CollaborationState) => {
+      if (!readSession) session?.update(revision, state);
+      setCollaborationState(state);
+    },
+    [readSession, revision, session]
+  );
+  // A Wiki reader must never send its snapshot back to the server on disconnect.
+  // The live client replays pending edits on reconnection using the same Y.Doc.
   // page fallback
   const { isFetchingFallbackBinary } = usePageFallback({
     editorRef,
     fetchPageDescription: handlers.fetchDescriptionBinary,
     page,
-    collaborationState,
+    collaborationState: wiki ? null : collaborationState,
     updatePageDescription: handlers.updateDescription,
   });
 
@@ -95,7 +136,7 @@ export const PageRoot = observer(function PageRoot(props: TPageRootProps) {
   useEffect(() => {
     const timer = setTimeout(() => setEditorRef(editorRef.current), 0);
     return () => clearTimeout(timer);
-  }, [isContentEditable, setEditorRef]);
+  }, [isContentEditable, readOnly, editorReady, setEditorRef]);
 
   // Get extensions and navigation logic from hook
   const {
@@ -139,11 +180,12 @@ export const PageRoot = observer(function PageRoot(props: TPageRootProps) {
   });
 
   const handleRestoreVersion = useCallback(
-    async (descriptionHTML: string) => {
-      editorRef.current?.clearEditor();
-      editorRef.current?.setEditorValue(descriptionHTML);
+    async (versionId: string, expected: string) => {
+      if (!page.id || !expected || protectedEdits || collaborationState?.pendingChanges) throw Error("文档仍在同步");
+      await handlers.restoreVersion(page.id, versionId, expected);
+      setEditing(false);
     },
-    [editorRef]
+    [page.id, handlers, protectedEdits, collaborationState?.pendingChanges]
   );
 
   // reset editor ref on unmount
@@ -154,6 +196,16 @@ export const PageRoot = observer(function PageRoot(props: TPageRootProps) {
     [setEditorRef]
   );
 
+  if (accessLost)
+    return (
+      <div role="alert" className="m-auto p-8 text-body-sm-regular">
+        <p>协作会话已结束，请重新核对权限和文档版本。</p>
+        {protectedEdits && <p>有修改未同步。已停止写入并隐藏内容，请保留本机站点数据，恢复权限后再打开原文档。</p>}
+        <button type="button" className="mt-3 text-accent-primary" onClick={() => window.location.reload()}>
+          重新加载文档
+        </button>
+      </div>
+    );
   return (
     <div className="relative flex size-full overflow-hidden transition-all duration-300 ease-in-out">
       <div className="flex size-full flex-col overflow-hidden">
@@ -162,20 +214,69 @@ export const PageRoot = observer(function PageRoot(props: TPageRootProps) {
           fetchVersionDetails={handlers.fetchVersionDetails}
           handleRestore={handleRestoreVersion}
           pageId={page.id ?? ""}
-          restoreEnabled={isContentEditable}
+          currentHTML={page.description_html ?? ""}
+          currentUpdatedAt={page.updated_at ? String(page.updated_at) : ""}
+          restoreEnabled={
+            isContentEditable && !protectedEdits && !collaborationState?.pendingChanges && (!wiki || !editing)
+          }
           storeType={storeType}
         />
         {showContentTooLargeBanner && (
           <Banner placement="page" variant="warning" title={t("page_content_limit_banner.message")} />
         )}
-        {/* positioning context for the floating navigation pane button when the toolbar is hidden */}
-        <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden">
-          <PageEditorToolbarRoot
-            handleOpenNavigationPane={handleOpenNavigationPane}
-            isNavigationPaneOpen={isNavigationPaneOpen}
-            page={page}
+        {session &&
+          protectedEdits &&
+          (readOnly || (collaborationState?.isServerSynced && !collaborationState.pendingChanges)) && (
+            <PendingEdits
+              session={session}
+              revision={revision}
+              locked={!!page.is_locked}
+              archived={!!page.archived_at}
+              editable={isContentEditable}
+              disconnected={disconnected}
+              verifying={!readOnly}
+            />
+          )}
+        {wiki && page.id && (
+          <WikiReader
+            workspaceSlug={workspaceSlug}
+            pageId={page.id}
+            surface={surface}
+            editable={isContentEditable && !conflict}
+            resume={protectedEdits && !conflict}
+            reading={readOnly}
+            setEditing={setEditing}
+            state={collaborationState}
+            paneOpen={isNavigationPaneOpen}
+            onPane={isNavigationPaneOpen ? handleCloseNavigationPane : handleOpenNavigationPane}
+            ready={editorReady || showSnapshot}
           />
+        )}
+        {projectId && page.id && (
+          <WikiFiles
+            key={page.id}
+            locked={readOnly || !isContentEditable}
+            base={
+              API_BASE_URL + `/api/v1/workspaces/${workspaceSlug}/projects/${projectId}/pages/${page.id}/wiki-files/`
+            }
+          />
+        )}
+        {/* positioning context for the floating navigation pane button when the toolbar is hidden */}
+        <div ref={surface} className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden">
+          {!readOnly && (
+            <PageEditorToolbarRoot
+              handleOpenNavigationPane={handleOpenNavigationPane}
+              isNavigationPaneOpen={isNavigationPaneOpen}
+              page={page}
+            />
+          )}
           <PageEditorBody
+            key={JSON.stringify([page.id, page.live_revision, readSession])}
+            session={session}
+            wiki={wiki}
+            reading={readOnly}
+            readSession={readSession}
+            showSnapshot={showSnapshot}
             config={config}
             customRealtimeEventHandlers={mergedCustomEventHandlers}
             editorReady={editorReady}
@@ -191,7 +292,7 @@ export const PageRoot = observer(function PageRoot(props: TPageRootProps) {
             workspaceSlug={workspaceSlug}
             extendedEditorProps={extendedEditorProps}
             isFetchingFallbackBinary={isFetchingFallbackBinary}
-            onCollaborationStateChange={setCollaborationState}
+            onCollaborationStateChange={handleCollaboration}
           />
         </div>
       </div>

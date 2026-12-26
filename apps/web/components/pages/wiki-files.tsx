@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { API_BASE_URL } from "@plane/constants";
 import { useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 
@@ -19,12 +20,12 @@ function Preview({ file, url }: { file: Attachment; url: string }) {
     let objectUrl = "";
     async function load() {
       try {
-        const res = await fetch(url, { signal: controller.signal });
+        const res = await fetch(url, { credentials: "include", signal: controller.signal });
         if (!res.ok) throw Error();
         if (file.type === "application/pdf") {
           const data = await res.blob();
           if (!controller.signal.aborted) {
-            objectUrl = URL.createObjectURL(data);
+            objectUrl = URL.createObjectURL(new Blob([data], { type: "application/pdf" }));
             setPdf(objectUrl);
           }
         } else setText(await res.text());
@@ -40,10 +41,12 @@ function Preview({ file, url }: { file: Attachment; url: string }) {
   }, [file.type, url]);
   if (error) return <p>预览失败，请下载后查看。</p>;
   if (file.type.startsWith("video/"))
+    // oxlint-disable-next-line jsx-a11y/media-has-caption -- Uploaded clips do not provide a caption track.
     return <video className="max-h-[68vh] w-full" controls preload="metadata" src={url} />;
   if (file.type.startsWith("image/"))
     return <img alt={file.name} className="mx-auto max-h-[68vh] max-w-full object-contain" src={url} />;
   if (file.type === "application/pdf")
+    // oxlint-disable-next-line react/iframe-missing-sandbox -- Native PDF viewers require an unsandboxed PDF-only blob.
     return pdf ? <iframe title={file.name} className="h-[68vh] w-full" src={pdf} /> : <p>正在加载文档…</p>;
   if (/\.html?$/i.test(file.name))
     return (
@@ -84,7 +87,7 @@ export function WikiFiles({ base, locked }: { base: string; locked: boolean }) {
     const controller = new AbortController();
     async function list() {
       try {
-        const res = await fetch(base, { signal: controller.signal });
+        const res = await fetch(base, { credentials: "include", signal: controller.signal });
         if (!res.ok) throw Error();
         setFiles(await res.json());
       } catch {
@@ -102,12 +105,17 @@ export function WikiFiles({ base, locked }: { base: string; locked: boolean }) {
     }
     setBusy(true);
     try {
-      const csrf = await fetch("/auth/get-csrf-token/");
+      const csrf = await fetch(API_BASE_URL + "/auth/get-csrf-token/", { credentials: "include" });
       if (!csrf.ok) throw Error();
       const { csrf_token } = await csrf.json();
       const body = new FormData();
       body.append("file", file);
-      const res = await fetch(base, { method: "POST", body, headers: { "X-CSRFToken": csrf_token } });
+      const res = await fetch(base, {
+        method: "POST",
+        credentials: "include",
+        body,
+        headers: { "X-CSRFToken": csrf_token },
+      });
       if (!res.ok) throw Error();
       const added: Attachment = await res.json();
       setFiles((old) => [added, ...old]);
@@ -117,6 +125,7 @@ export function WikiFiles({ base, locked }: { base: string; locked: boolean }) {
       setBusy(false);
     }
   }
+  if (locked && !files.length && !error) return null;
   return (
     <section
       aria-label="文档附件"

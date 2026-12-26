@@ -7,6 +7,10 @@
 import type { ReactNode } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "react-router";
+import { Icon } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
+import { LeftSidePaneOutline } from "@makeplane/propel/icons";
+import { useWikiShell } from "@/components/pages/list/wiki-shell-context";
 // components
 import { AppSidebarToggleButton } from "@/components/sidebar/sidebar-toggle-button";
 // hooks
@@ -21,13 +25,23 @@ export const ExtendedAppHeader = observer(function ExtendedAppHeader(props: { he
   const { preferences: projectPreferences } = useProjectNavigationPreferences();
   // store hooks
   const { sidebarCollapsed } = useAppTheme();
+  const wiki = useWikiShell();
   // derived values
   const shouldShowSidebarToggleButton = projectPreferences.navigationMode === "ACCORDION" || (!projectId && !workItem);
 
   return (
     <>
-      {sidebarCollapsed && shouldShowSidebarToggleButton && <AppSidebarToggleButton />}
-      <div className="w-full">{header}</div>
+      {wiki?.collapsed && (
+        <IconButton
+          aria-label="展开知识库目录"
+          variant="ghost"
+          size="lg"
+          icon={<Icon icon={LeftSidePaneOutline} />}
+          onClick={wiki.toggle}
+        />
+      )}
+      {!wiki && sidebarCollapsed && shouldShowSidebarToggleButton && <AppSidebarToggleButton />}
+      <div className="w-full min-w-0">{header}</div>
     </>
   );
 });

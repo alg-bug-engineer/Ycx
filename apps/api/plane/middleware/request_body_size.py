@@ -20,13 +20,16 @@ class RequestBodySizeLimitMiddleware:
         if (
             request.method == "POST"
             and request.content_type == "multipart/form-data"
-            and request.path_info.endswith("/wiki-files/")
+            and request.path_info.endswith(("/wiki-files/", "/wiki-apps/preview/"))
         ):
             try:
-                if resolve(request.path_info).url_name == "wiki-files":
+                endpoint = resolve(request.path_info).url_name
+                if endpoint in {"wiki-files", "wiki-app-preview"}:
+                    # Allow multipart headers without increasing the global request limit.
+                    limit = 16 if endpoint == "wiki-app-preview" else 100
                     length = request.META.get("CONTENT_LENGTH", "")
-                    if not length.isdecimal() or int(length) > 101 * 1024 * 1024:
-                        return JsonResponse({"error": "单次上传最大 100 MB。"}, status=413)
+                    if not length.isdecimal() or int(length) > (limit + 1) * 1024 * 1024:
+                        return JsonResponse({"error": f"单次上传最大 {limit} MiB。"}, status=413)
                     request.wiki_upload = True
                     return self.get_response(request)
             except Resolver404:

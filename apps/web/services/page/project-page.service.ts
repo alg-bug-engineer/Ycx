@@ -37,7 +37,10 @@ export class ProjectPageService extends APIService {
     })
       .then((response) => response?.data)
       .catch((error) => {
-        throw error?.response?.data;
+        throw Object.assign(new Error("Page unavailable"), {
+          status: error?.response?.status,
+          data: error?.response?.data,
+        });
       });
   }
 

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>知识应用</title>
+  </head>
+  <body>
+    <script>
+      // The bootstrap is inert outside an opaque-origin sandbox. No data is in its URL.
+      (() => {
+        if (self === parent || self.origin !== "null" || !/^#[a-f0-9]{32}$/.test(location.hash)) return;
+        const channel = new MessageChannel();
+        const port = channel.port1;
+        const policy = document.querySelector("meta[http-equiv]").outerHTML;
+        const nonce = location.hash.slice(1);
+        port.onmessage = ({ data }) => {
+          port.onmessage = null;
+          if (typeof data?.html !== "string" || typeof data.anchor !== "string") return;
+          try {
+            history.replaceState(null, "", "#" + data.anchor);
+            document.open();
+            document.write(
+              '<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer">' + policy
+            );
+            document.write(data.html.replace(/^\s*<!doctype[^>]*>/i, ""));
+            document.close();
+          } catch {
+            port.postMessage({ type: "failed" });
+            return;
+          }
+          function heading() {
+            try {
+              const node = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+              return node && /^H[1-6]$/.test(node.tagName) ? node : null;
+            } catch {
+              return null;
+            }
+          }
+          function notify() {
+            const section = heading();
+            const id = section ? "section:" + section.id : new URLSearchParams(location.hash.slice(1)).get("id");
+            port.postMessage({ type: "location", term: id && id.length <= 255 ? id : "" });
+          }
+          window.addEventListener("hashchange", notify);
+          window.addEventListener("popstate", notify);
+          document.addEventListener(
+            "click",
+            (event) => {
+              const link = event.target.closest?.("a[href],area[href]");
+              if (link && !link.getAttribute("href").trim().startsWith("#")) {
+                event.preventDefault();
+                if (event.isTrusted) port.postMessage({ type: "blocked" });
+              }
+              if (event.isTrusted && event.target.closest?.('[data-a="share"]')) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                port.postMessage({ type: "share" });
+              }
+              requestAnimationFrame(notify);
+            },
+            true
+          );
+          document.addEventListener(
+            "keydown",
+            (event) => {
+              if (event.key === "Escape" && !document.querySelector("dialog[open]"))
+                port.postMessage({ type: "close" });
+              requestAnimationFrame(notify);
+            },
+            true
+          );
+          heading()?.scrollIntoView();
+          notify();
+        };
+        parent.postMessage({ type: "wiki:ready", nonce }, "*", [channel.port2]);
+      })();
+    </script>
+  </body>
+</html>

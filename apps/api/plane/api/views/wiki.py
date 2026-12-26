@@ -19,8 +19,9 @@ from plane.api.middleware.api_authentication import APIKeyAuthentication
 from plane.api.views.base import BaseAPIView
 from plane.app.permissions import ProjectPagePermission
 from plane.app.serializers.page import PageDetailSerializer, PageSerializer
-from plane.db.models import APIToken, FileAsset, Page, PageVersion, Project, ProjectMember, WorkspaceMember
+from plane.db.models import APIToken, FileAsset, Page, Project, ProjectMember, WorkspaceMember
 from plane.settings.storage import S3Storage
+from plane.utils.page_versions import snapshot_page
 
 
 class WikiInput(serializers.Serializer):
@@ -109,14 +110,8 @@ class WikiPages(BaseAPIView):
         serializer = PageDetailSerializer(page, data=data.validated_data, partial=True)
         serializer.is_valid(raise_exception=True)
         if "description_html" in data.validated_data or "name" in data.validated_data:
-            PageVersion.objects.create(
-                page=page,
-                workspace_id=page.workspace_id,
-                owned_by=request.user,
-                description_html=page.description_html,
-                description_json=page.description_json,
-                description_binary=page.description_binary,
-            )
+            snapshot_page(page, request.user.pk, force=True)
+            page.live_revision = uuid4()
             # The collaborative editor builds a fresh Yjs document from the HTML on next open.
             page.description_binary = None
             page.description_json = {}

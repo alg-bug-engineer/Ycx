@@ -22,7 +22,9 @@ import { PageVersionsMainContent } from "./main-content";
 type Props = {
   editorComponent: React.FC<TVersionEditorProps>;
   fetchVersionDetails: (pageId: string, versionId: string) => Promise<TPageVersion | undefined>;
-  handleRestore: (descriptionHTML: string) => Promise<void>;
+  currentHTML: string;
+  currentUpdatedAt: string;
+  handleRestore: (versionId: string, expected: string) => Promise<void>;
   pageId: string;
   restoreEnabled: boolean;
   storeType: EPageStoreType;
@@ -49,25 +51,31 @@ export const PageVersionsOverlay = observer(function PageVersionsOverlay(props: 
   return (
     <div
       className={cn(
-        "pointer-events-none absolute inset-0 z-[16] flex h-full overflow-hidden bg-surface-1 opacity-0 transition-opacity",
+        "pointer-events-none absolute inset-0 z-[16] flex h-full overflow-hidden bg-surface-1 opacity-0 transition-opacity max-md:!w-full",
         {
           "pointer-events-auto opacity-100": isOpen,
         }
       )}
+      aria-hidden={!isOpen}
       style={{
         width: `calc(100% - ${PAGE_NAVIGATION_PANE_WIDTH}px)`,
       }}
     >
-      <PageVersionsMainContent
-        activeVersion={activeVersion}
-        editorComponent={editorComponent}
-        fetchVersionDetails={fetchVersionDetails}
-        handleClose={handleClose}
-        handleRestore={handleRestore}
-        pageId={pageId}
-        restoreEnabled={restoreEnabled}
-        storeType={storeType}
-      />
+      {isOpen && (
+        <PageVersionsMainContent
+          key={activeVersion ?? "closed"}
+          currentHTML={props.currentHTML}
+          currentUpdatedAt={props.currentUpdatedAt}
+          activeVersion={activeVersion}
+          editorComponent={editorComponent}
+          fetchVersionDetails={fetchVersionDetails}
+          handleClose={handleClose}
+          handleRestore={handleRestore}
+          pageId={pageId}
+          restoreEnabled={restoreEnabled}
+          storeType={storeType}
+        />
+      )}
     </div>
   );
 });

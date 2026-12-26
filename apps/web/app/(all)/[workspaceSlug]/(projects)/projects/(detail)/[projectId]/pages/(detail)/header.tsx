@@ -22,7 +22,8 @@ import { PageSyncingBadge } from "@/components/pages/header/syncing-badge";
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
 import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
 // hooks
-import { wikiName } from "@/components/pages/list/tree";
+import { directory, wikiName } from "@/components/pages/list/tree";
+import { useWikiShell } from "@/components/pages/list/wiki-shell-context";
 import { useProject } from "@/hooks/store/use-project";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { EPageStoreType, usePage, usePageStore } from "@/hooks/store";
@@ -42,13 +43,15 @@ export const PageDetailsHeader = observer(function PageDetailsHeader() {
   const projectCrumb = useProjectCrumbProps(workspaceSlug?.toString(), projectId?.toString());
   // store hooks
   const { loader, currentProjectDetails } = useProject();
+  const wiki = useWikiShell();
   const { getPageById, getCurrentProjectPageIds } = usePageStore(storeType);
   const page = usePage({
     pageId: pageId?.toString() ?? "",
     storeType,
   });
   // derived values
-  const projectPageIds = getCurrentProjectPageIds(projectId?.toString());
+  const projectPageIds = wiki ? wiki.nodes.map((item) => item.id) : getCurrentProjectPageIds(projectId?.toString());
+  const parents = wiki && pageId ? directory(wiki.nodes).ancestors(String(pageId)) : [];
 
   const switcherOptions = projectPageIds
     .map<BreadcrumbNavigationItem | undefined>((id) => {
@@ -74,11 +77,13 @@ export const PageDetailsHeader = observer(function PageDetailsHeader() {
       <Header.LeftItem>
         <div>
           <Breadcrumbs isLoading={loader === "init-loader"}>
-            <CommonProjectBreadcrumbs
-              workspaceSlug={workspaceSlug?.toString()}
-              projectId={projectId?.toString()}
-              {...projectCrumb}
-            />
+            {!wiki && (
+              <CommonProjectBreadcrumbs
+                workspaceSlug={workspaceSlug?.toString()}
+                projectId={projectId?.toString()}
+                {...projectCrumb}
+              />
+            )}
             <Breadcrumbs.Item
               component={
                 <BreadcrumbLink
@@ -89,6 +94,24 @@ export const PageDetailsHeader = observer(function PageDetailsHeader() {
               }
             />
 
+            {wiki && page.archived_at && (
+              <Breadcrumbs.Item
+                component={
+                  <BreadcrumbLink label="回收站" href={`/${workspaceSlug}/projects/${projectId}/pages?type=archived`} />
+                }
+              />
+            )}
+            {parents.map((parent) => (
+              <Breadcrumbs.Item
+                key={parent.id}
+                component={
+                  <BreadcrumbLink
+                    label={parent.name}
+                    href={`/${workspaceSlug}/projects/${projectId}/pages/${parent.id}`}
+                  />
+                }
+              />
+            ))}
             <Breadcrumbs.Item
               component={
                 <BreadcrumbNavigationSelect
@@ -111,7 +134,7 @@ export const PageDetailsHeader = observer(function PageDetailsHeader() {
         </div>
       </Header.LeftItem>
       <Header.RightItem>
-        <PageSyncingBadge syncStatus={page.isSyncingWithServer} />
+        {currentProjectDetails?.identifier !== "WIKI" && <PageSyncingBadge syncStatus={page.isSyncingWithServer} />}
         <PageHeaderActions page={page} storeType={storeType} />
       </Header.RightItem>
     </Header>

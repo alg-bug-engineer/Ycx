@@ -3,9 +3,9 @@
 # See the LICENSE file for details.
 
 # Python imports
-import json
+import uuid
 from datetime import datetime
-from django.core.serializers.json import DjangoJSONEncoder
+from hashlib import sha256
 
 # Django imports
 from django.db import transaction, connection
@@ -44,6 +44,7 @@ from plane.db.models import (
     ProjectMember,
     ProjectPage,
     Project,
+    WorkspaceMember,
     UserRecentVisit,
 )
 from plane.utils.error_codes import ERROR_CODES
@@ -51,8 +52,9 @@ from plane.utils.order_queryset import PAGE_ORDER_BY_ALLOWLIST, sanitize_order_b
 
 # Local imports
 from ..base import BaseAPIView, BaseViewSet
-from plane.bgtasks.page_transaction_task import page_transaction
-from plane.bgtasks.page_version_task import track_page_version
+from .placement import lock_directory, placement
+from plane.bgtasks.page_transaction_task import COMPONENT_MAP, page_transaction
+from plane.utils.page_versions import snapshot_page
 from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.bgtasks.copy_s3_object import copy_s3_objects_of_description_and_assets
 from plane.app.permissions import ProjectPagePermission
@@ -141,7 +143,9 @@ class PageViewSet(BaseViewSet):
             .distinct()
         )
 
+    @transaction.atomic
     def create(self, request, slug, project_id):
+        project = lock_directory(project_id, slug, request.user)
         serializer = PageSerializer(
             data=request.data,
             context={
@@ -154,7 +158,7 @@ class PageViewSet(BaseViewSet):
         )
 
         if serializer.is_valid():
-            serializer.save()
+            serializer.save(sort_order=placement(project, request.user, request.data, serializer.validated_data))
             # capture the page transaction
             page_transaction.delay(
                 new_description_html=request.data.get("description_html", "<p></p>"),
@@ -168,62 +172,43 @@ class PageViewSet(BaseViewSet):
 
     @transaction.atomic
     def partial_update(self, request, slug, project_id, page_id):
-        try:
-            page = Page.objects.get(
-                pk=page_id,
-                workspace__slug=slug,
-                projects__id=project_id,
-                project_pages__deleted_at__isnull=True,
+        moving = "parent" in request.data or "before_id" in request.data
+        project = lock_directory(project_id, slug, request.user) if moving else None
+        page = (
+            Page.objects.select_for_update(of=("self",))
+            .filter(
+                pk=page_id, workspace__slug=slug, project_pages__project_id=project_id, project_pages__deleted_at=None
             )
-
-            if page.is_locked:
-                return Response({"error": "Page is locked"}, status=status.HTTP_400_BAD_REQUEST)
-
-            if "parent" in request.data:
-                if page.access != Page.PUBLIC_ACCESS and page.owned_by_id != request.user.id:
-                    return Response(status=403)
-                Project.objects.select_for_update().get(pk=project_id)
-                ancestor = request.data["parent"]
-                seen = {str(page.id)}
-                while ancestor is not None:
-                    if str(ancestor) in seen:
-                        return Response({"error": "Circular page hierarchy"}, status=400)
-                    seen.add(str(ancestor))
-                    candidate = Page.objects.get(
-                        pk=ancestor, workspace__slug=slug, projects__id=project_id,
-                        project_pages__deleted_at__isnull=True, archived_at__isnull=True,
-                        access=page.access,
-                    )
-                    if candidate.access != Page.PUBLIC_ACCESS and candidate.owned_by_id != request.user.id:
-                        return Response(status=403)
-                    ancestor = candidate.parent_id
-
-            # Only update access if the page owner is the requesting  user
-            if page.access != request.data.get("access", page.access) and page.owned_by_id != request.user.id:
-                return Response(
-                    {"error": "Access cannot be updated since this page is owned by someone else"},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-
-            serializer = PageDetailSerializer(page, data=request.data, partial=True)
-            page_description = page.description_html
-            if serializer.is_valid():
-                serializer.save()
-                # capture the page transaction
-                if request.data.get("description_html"):
-                    page_transaction.delay(
-                        new_description_html=request.data.get("description_html", "<p></p>"),
-                        old_description_html=page_description,
-                        page_id=page_id,
-                    )
-
-                return Response(serializer.data, status=status.HTTP_200_OK)
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        except Page.DoesNotExist:
-            return Response(
-                {"error": "Access cannot be updated since this page is owned by someone else"},
-                status=status.HTTP_400_BAD_REQUEST,
+            .filter(Q(owned_by=request.user) | Q(access=Page.PUBLIC_ACCESS))
+            .first()
+        )
+        if not page:
+            return Response(status=404)
+        if page.is_locked or page.archived_at:
+            return Response({"error": "文档已锁定或归档。"}, status=400)
+        revision = request.headers.get("X-Plane-Live-Revision")
+        changes_content = "description_html" in request.data
+        if (revision is not None or changes_content) and (revision or "") != str(page.live_revision or ""):
+            return Response({"error": "正文版本已变化，请重新打开文档。"}, status=409)
+        serializer = PageDetailSerializer(page, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        if page.access != serializer.validated_data.get("access", page.access) and page.owned_by_id != request.user.id:
+            return Response({"error": "只有文档所有者可以修改可见范围。"}, status=400)
+        changes = {}
+        if moving:
+            changes["sort_order"] = placement(project, request.user, request.data, serializer.validated_data, page)
+        previous = page.description_html
+        if changes_content:
+            snapshot_page(page, request.user.pk, force=True)
+            changes.update(description_binary=None, description_json={}, live_revision=uuid.uuid4())
+        serializer.save(**changes)
+        if changes_content:
+            page_transaction.delay(
+                new_description_html=page.description_html,
+                old_description_html=previous,
+                page_id=page_id,
             )
+        return Response(serializer.data)
 
     def retrieve(self, request, slug, project_id, page_id=None):
         page = self.get_queryset().filter(pk=page_id).first()
@@ -257,7 +242,7 @@ class PageViewSet(BaseViewSet):
         )
 
         page.is_locked = True
-        page.save()
+        page.save(update_fields=["is_locked", "updated_at", "updated_by"])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def unlock(self, request, slug, project_id, page_id):
@@ -269,7 +254,7 @@ class PageViewSet(BaseViewSet):
         )
 
         page.is_locked = False
-        page.save()
+        page.save(update_fields=["is_locked", "updated_at", "updated_by"])
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -290,7 +275,7 @@ class PageViewSet(BaseViewSet):
             )
 
         page.access = access
-        page.save()
+        page.save(update_fields=["access", "updated_at", "updated_by"])
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def list(self, request, slug, project_id):
@@ -509,9 +494,12 @@ class PagesDescriptionViewSet(BaseViewSet):
             Q(owned_by=self.request.user) | Q(access=0),
             pk=page_id,
             workspace__slug=slug,
-            projects__id=project_id,
+            project_pages__project_id=project_id,
             project_pages__deleted_at__isnull=True,
         )
+        revision = request.headers.get("X-Plane-Live-Revision")
+        if revision is not None and revision != str(page.live_revision or ""):
+            return Response({"error": "页面已恢复，请重新打开文档。"}, status=status.HTTP_409_CONFLICT)
         binary_data = page.description_binary
 
         def stream_data():
@@ -522,16 +510,34 @@ class PagesDescriptionViewSet(BaseViewSet):
 
         response = StreamingHttpResponse(stream_data(), content_type="application/octet-stream")
         response["Content-Disposition"] = 'attachment; filename="page_description.bin"'
+        response["Cache-Control"] = "private, no-store"
         return response
 
+    @transaction.atomic
     def partial_update(self, request, slug, project_id, page_id):
-        page = Page.objects.get(
+        expected = request.headers.get("X-Plane-Live-Base")
+        if expected is not None:
+            # Serialize a Wiki commit with both membership revocations. Use
+            # the same workspace -> project -> page order as Wiki reviews.
+            membership = {"member": request.user, "workspace__slug": slug, "is_active": True}
+            workspace_member = WorkspaceMember.objects.filter(**membership)
+            project_member = ProjectMember.objects.filter(**membership, project_id=project_id)
+            if not all(
+                query.select_for_update(of=("self",), no_key=True).exists()
+                for query in (workspace_member, project_member)
+            ):
+                return Response(status=status.HTTP_403_FORBIDDEN)
+        page = Page.objects.select_for_update(of=("self",)).get(
             Q(owned_by=self.request.user) | Q(access=0),
             pk=page_id,
             workspace__slug=slug,
-            projects__id=project_id,
+            project_pages__project_id=project_id,
             project_pages__deleted_at__isnull=True,
         )
+        # The request may have waited behind a restore or an access change.
+        self.check_permissions(request)
+        if request.headers.get("X-Plane-Live-Revision", "") != str(page.live_revision or ""):
+            return Response({"error": "页面已恢复，请重新打开文档。"}, status=status.HTTP_409_CONFLICT)
 
         if page.is_locked:
             return Response(
@@ -551,34 +557,37 @@ class PagesDescriptionViewSet(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Store the old description_html before saving (needed for both tasks)
+        # A second Live replica may have committed a different Yjs update in
+        # this same room. Never replace its binary with an older snapshot.
+        if expected is not None:
+            if expected != sha256(page.description_binary or b"").hexdigest():
+                return Response({"error": "协作内容已变化，请先合并最新修改。"}, status=412)
+            if "name" in request.data:
+                title = PageDetailSerializer(page, data={"name": request.data["name"]}, partial=True)
+                title.is_valid(raise_exception=True)
+                page.name = title.validated_data["name"]
+
         old_description_html = page.description_html
-
-        # Serialize the existing instance
-        existing_instance = json.dumps({"description_html": old_description_html}, cls=DjangoJSONEncoder)
-
-        # Use serializer for validation and update
         serializer = PageBinaryUpdateSerializer(page, data=request.data, partial=True)
-        if serializer.is_valid():
-            serializer.save()
-
-            # Capture the page transaction
-            if request.data.get("description_html"):
-                page_transaction.delay(
-                    new_description_html=request.data.get("description_html", "<p></p>"),
+        serializer.is_valid(raise_exception=True)
+        if serializer.validated_data.get("description_html", old_description_html) != old_description_html:
+            snapshot_page(page, request.user.pk)
+        serializer.save()
+        # Plain typing cannot change mention or embed logs. Avoid queuing a
+        # worker task on every short Wiki batch if neither version has any.
+        if page.description_html != old_description_html and (
+            expected is None
+            or any(tag in old_description_html or tag in page.description_html for tag in COMPONENT_MAP)
+        ):
+            transaction.on_commit(
+                lambda: page_transaction.delay(
+                    new_description_html=page.description_html,
                     old_description_html=old_description_html,
                     page_id=page_id,
-                )
-
-            # Run background tasks
-            track_page_version.delay(
-                page_id=page_id,
-                existing_instance=existing_instance,
-                user_id=request.user.id,
+                ),
+                robust=True,
             )
-            return Response({"message": "Updated successfully"})
-        else:
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"message": "Updated successfully"})
 
 
 class PageDuplicateEndpoint(BaseAPIView):

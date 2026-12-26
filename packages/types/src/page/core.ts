@@ -9,6 +9,8 @@ import type { EPageAccess } from "../enums";
 import type { TPageExtended } from "./extended";
 
 export type TPage = {
+  live_revision?: string | null;
+  sort_order?: number;
   access: EPageAccess | undefined;
   archived_at: string | null | undefined;
   color: string | undefined;

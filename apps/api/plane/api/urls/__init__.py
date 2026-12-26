@@ -5,6 +5,9 @@
 from django.urls import path
 from plane.app.views.delivery import DeliveryView
 from plane.api.views.wiki import WikiFiles, WikiPages
+from plane.api.views.wiki_apps import WikiApps, WikiAsk, WikiContent, WikiHome, WikiImport, WikiPublish
+from plane.api.views.wiki_comments import WikiComments
+from plane.api.views.wiki_reviews import WikiReviewAction, WikiReviews, WikiReviewScan
 from .asset import urlpatterns as asset_patterns
 from .cycle import urlpatterns as cycle_patterns
 from .intake import urlpatterns as intake_patterns
@@ -45,4 +48,19 @@ files = "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/w
 urlpatterns += [
     path(files, WikiFiles.as_view(), name="wiki-files"),
     path(files + "<uuid:file_id>/", WikiFiles.as_view(http_method_names=["get", "head"])),
+]
+
+apps = "workspaces/<str:slug>/wiki-apps/"
+urlpatterns += [
+    path(apps, WikiApps.as_view()),
+    path(apps + "home/", WikiHome.as_view()),
+    path(apps + "preview/", WikiImport.as_view(), name="wiki-app-preview"),
+    path(apps + "publish/", WikiPublish.as_view()),
+    path(apps + "drafts/<uuid:version>/", WikiContent.as_view()),
+    path(apps + "<uuid:app_id>/", WikiContent.as_view()),
+    path(apps + "pages/<uuid:page_id>/comments/", WikiComments.as_view()),
+    path(apps + "ask/", WikiAsk.as_view()),
+    path(apps + "reviews/", WikiReviews.as_view()),
+    path(apps + "reviews/scan/", WikiReviewScan.as_view()),
+    path(apps + "reviews/<uuid:pk>/", WikiReviewAction.as_view()),
 ]

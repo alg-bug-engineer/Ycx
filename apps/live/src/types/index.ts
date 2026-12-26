@@ -28,6 +28,10 @@ export type TDocumentTypes = "project_page";
 // Additional Hocuspocus types that are not exported from the main package
 export type HocusPocusServerContext = {
   projectId: string | null;
+  pageId?: string;
+  liveRevision?: string;
+  readOnly?: boolean;
+  wiki?: boolean;
   cookie: string;
   documentType: TDocumentTypes;
   workspaceSlug: string | null;

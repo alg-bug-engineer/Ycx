@@ -9,8 +9,8 @@ import { Connection } from "@hocuspocus/server";
 import type { Extension, Hocuspocus, Document } from "@hocuspocus/server";
 import { getSchema } from "@tiptap/core";
 import type { JSONContent } from "@tiptap/core";
-import { prosemirrorJSONToYDoc } from "@tiptap/y-tiptap";
-import type * as Y from "yjs";
+import { prosemirrorJSONToYXmlFragment } from "@tiptap/y-tiptap";
+import * as Y from "yjs";
 // editor extensions
 import {
   TITLE_EDITOR_EXTENSIONS,
@@ -20,6 +20,7 @@ import {
 } from "@plane/editor/server";
 import { logger } from "@plane/logger";
 import { AppError } from "@/lib/errors";
+import { initialClientId } from "@/lib/yjs/initial-client";
 import { REDIS_TRANSACTION_ORIGIN } from "@/lib/yjs/redis-origin";
 // helpers
 import { getPageService } from "@/services/page/handler";
@@ -56,12 +57,15 @@ export class TitleSyncExtension implements Extension {
       // in the yjs binary
       if (document.isEmpty("title")) {
         const service = getPageService(context.documentType, context);
-        const pageDetails = await service.fetchDetails(documentName);
+        const pageDetails = await service.fetchDetails(context.pageId ?? documentName);
         const title = pageDetails.name;
         if (title == null) return;
         const titleJson = (generateTitleProsemirrorJson as (text: string) => JSONContent)(title);
-        const titleField = prosemirrorJSONToYDoc(titleSchema, titleJson, "title");
+        const titleField = new Y.Doc();
+        titleField.clientID = initialClientId(documentName, "title");
+        prosemirrorJSONToYXmlFragment(titleSchema, titleJson, titleField.getXmlFragment("title"));
         document.merge(titleField);
+        titleField.destroy();
       }
     } catch (error) {
       const appError = new AppError(error, {
@@ -141,7 +145,8 @@ export class TitleSyncExtension implements Extension {
     // saved by the replica the editing client is connected to; any other origin has no credential and is not saved.
     const origin: unknown = events[0]?.transaction.origin;
     if (origin instanceof Connection) {
-      manager?.scheduleUpdate(title, origin.context as HocusPocusServerContext);
+      const context = origin.context as HocusPocusServerContext;
+      if (!context.wiki) manager?.scheduleUpdate(title, context);
     } else if (origin !== REDIS_TRANSACTION_ORIGIN) {
       logger.warn(`TitleSync: not saving title for ${documentName}; unrecognised transaction origin`);
     }

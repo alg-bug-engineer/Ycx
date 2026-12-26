@@ -38,6 +38,7 @@ import { useProjectState } from "@/hooks/store/use-project-state";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { matchesMembership, verifyMembership } from "./workspace-membership";
 
 interface IWorkspaceAuthWrapper {
   children: ReactNode;
@@ -57,7 +58,7 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
   } = useMember();
   const { workspaces, fetchSidebarNavigationPreferences, fetchProjectNavigationPreferences } = useWorkspace();
   const { isMobile } = usePlatformOS();
-  const { loader, workspaceInfoBySlug, fetchUserWorkspaceInfo, fetchUserProjectPermissions, allowPermissions } =
+  const { workspaceInfoBySlug, fetchUserWorkspaceInfo, fetchUserProjectPermissions, allowPermissions } =
     useUserPermissions();
   const { fetchWorkspaceStates } = useProjectState();
   // derived values
@@ -68,14 +69,20 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
   const allWorkspaces = workspaces ? Object.values(workspaces) : undefined;
   const currentWorkspace =
     (allWorkspaces && allWorkspaces.find((workspace) => workspace?.slug === workspaceSlug)) || undefined;
-  const currentWorkspaceInfo = workspaceSlug && workspaceInfoBySlug(workspaceSlug.toString());
+  const currentWorkspaceInfo = workspaceSlug ? workspaceInfoBySlug(workspaceSlug.toString()) : undefined;
 
-  // fetching user workspace information
-  useSWR(
-    workspaceSlug && currentWorkspace ? WORKSPACE_MEMBER_ME_INFORMATION(workspaceSlug.toString()) : null,
-    workspaceSlug && currentWorkspace ? () => fetchUserWorkspaceInfo(workspaceSlug.toString()) : null,
-    { revalidateIfStale: false, revalidateOnFocus: false }
+  // A background membership check must not unmount the active editor.
+  const { data: verified, isLoading: checkingMembership } = useSWR(
+    workspaceSlug && currentWorkspace && currentUser?.id
+      ? [WORKSPACE_MEMBER_ME_INFORMATION(workspaceSlug.toString()), currentWorkspace.id, currentUser.id]
+      : null,
+    workspaceSlug && currentWorkspace && currentUser?.id
+      ? () =>
+          verifyMembership(() => fetchUserWorkspaceInfo(workspaceSlug.toString()), currentUser.id, currentWorkspace.id)
+      : null,
+    { revalidateOnMount: true, revalidateOnFocus: false, keepPreviousData: false }
   );
+  const member = verified && matchesMembership(currentWorkspaceInfo, currentUser?.id, currentWorkspace?.id);
   useSWR(
     workspaceSlug && currentWorkspace ? WORKSPACE_PROJECTS_ROLES_INFORMATION(workspaceSlug.toString()) : null,
     workspaceSlug && currentWorkspace ? () => fetchUserProjectPermissions(workspaceSlug.toString()) : null,
@@ -136,7 +143,7 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
   };
 
   // if list of workspaces are not there then we have to render the spinner
-  if (isParentLoading || allWorkspaces === undefined || loader) {
+  if (isParentLoading || allWorkspaces === undefined || (checkingMembership && !member)) {
     return (
       <div className="grid h-full place-items-center rounded-lg border border-subtle p-4">
         <div className="flex flex-col items-center gap-3 text-center">
@@ -147,7 +154,7 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
   }
 
   // if workspaces are there and we are trying to access the workspace that we are not part of then show the existing workspaces
-  if (currentWorkspace === undefined && !currentWorkspaceInfo) {
+  if (currentWorkspace === undefined) {
     return (
       <div className="relative flex h-full w-full flex-col items-center justify-center bg-surface-2">
         <div className="relative container mx-auto flex h-full w-full flex-col overflow-hidden overflow-y-auto px-5 py-14 md:px-0">
@@ -219,7 +226,7 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
   }
 
   // while user does not have access to view that workspace
-  if (currentWorkspaceInfo === undefined) {
+  if (!member) {
     return (
       <div className={`h-screen w-full overflow-hidden bg-surface-1`}>
         <div className="grid h-full place-items-center p-4">

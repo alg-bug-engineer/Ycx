@@ -78,6 +78,14 @@ class ProjectPagePermission(BasePermission):
             ProjectMember.objects.filter(
                 member=request.user,
                 workspace__slug=slug,
+                workspace__deleted_at__isnull=True,
+                workspace__workspace_member__member=request.user,
+                workspace__workspace_member__is_active=True,
+                workspace__workspace_member__deleted_at__isnull=True,
+                project__workspace__slug=slug,
+                project__deleted_at__isnull=True,
+                project__archived_at__isnull=True,
+                project__page_view=True,
                 is_active=True,
                 project_id=project_id,
             )

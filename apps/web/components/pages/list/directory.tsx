@@ -17,13 +17,24 @@ type Props = {
   entries: Entry[];
   current?: string;
   base: string;
+  indexHref: string;
   create?: (parent?: string) => Promise<void>;
   move: (id: string, parent: string | null) => Promise<void>;
   listRow?: (id: string) => React.ReactNode;
   children?: React.ReactNode;
 };
 
-export function DocumentDirectory({ entries, current, base, create, move, listRow, children, actions }: Props) {
+export function DocumentDirectory({
+  entries,
+  current,
+  base,
+  indexHref,
+  create,
+  move,
+  listRow,
+  children,
+  actions,
+}: Props) {
   const [query, setQuery] = useState("");
   const [closed, setClosed] = useState(new Set<string>());
   const [hidden, setHidden] = useState(false);
@@ -218,7 +229,7 @@ export function DocumentDirectory({ entries, current, base, create, move, listRo
       {mobile && <button type="button" className="wiki-shade" aria-label="关闭目录" onClick={() => setMobile(false)} />}
       <nav className="wiki-nav" ref={nav} aria-label="文档目录">
         <header>
-          <Link to={base}>文档目录</Link>
+          <Link to={indexHref}>文档目录</Link>
           {create && (
             <button type="button" title="新建顶层文档" disabled={busy} onClick={() => void run(() => create())}>
               <AddOutline className="size-4" />

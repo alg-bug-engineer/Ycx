@@ -5,7 +5,8 @@
  */
 
 import { useLayoutEffect, useRef } from "react";
-import { removalTarget } from "./tree";
+import { hasWikiNavigation, removalTarget } from "./tree";
+import { useWikiShell } from "./wiki-shell-context";
 import { observer } from "mobx-react";
 import { useParams, useNavigate } from "react-router";
 import { setToast } from "@plane/blocks/toast";
@@ -13,6 +14,7 @@ import { EPageAccess } from "@plane/constants";
 import type { TPageNavigationTabs } from "@plane/types";
 import { ListLayout } from "@/components/core/list";
 import { EPageStoreType, usePageStore } from "@/hooks/store";
+import { useProject } from "@/hooks/store/use-project";
 import { PageListBlock } from "./block";
 import { PageActions } from "../dropdowns";
 import { DocumentDirectory } from "./directory";
@@ -26,6 +28,8 @@ export const PagesListRoot = observer(function PagesListRoot({
   const { workspaceSlug, projectId, pageId } = useParams();
   const navigate = useNavigate();
   const store = usePageStore(storeType);
+  const { currentProjectDetails } = useProject();
+  const wiki = useWikiShell();
   const current = pageId ? store.getPageById(pageId) : undefined;
   const previous = useRef<{
     base: string;
@@ -47,8 +51,10 @@ export const PagesListRoot = observer(function PagesListRoot({
     pageType ??
     removed?.tab ??
     (current?.archived_at ? "archived" : current?.access === EPageAccess.PRIVATE ? "private" : "public");
-  const ids =
+  const indexHref = hasWikiNavigation(currentProjectDetails) ? base + "?type=" + tab : base;
+  const storedIds =
     (pageType ? store.getCurrentProjectFilteredPageIdsByTab(tab) : store.getCurrentProjectPageIdsByTab(tab)) ?? [];
+  const ids = wiki ? storedIds.filter((id) => wiki.visibleIds.has(id)) : storedIds;
   const entries = ids.flatMap((id) => {
     const page = store.getPageById(id);
     return page
@@ -65,12 +71,23 @@ export const PagesListRoot = observer(function PagesListRoot({
   useLayoutEffect(() => {
     if (removed) {
       const target = removalTarget(removed.entries, removed.id, new Set(ids));
-      const list = removed.tab === "public" ? base : base + "?type=" + removed.tab;
+      const list = removed.tab === "public" ? indexHref : base + "?type=" + removed.tab;
       void navigate(target ? base + "/" + target : list, { replace: true });
       return;
     }
-    previous.current = !pageType && pageId && current ? { base, id: pageId, tab, entries } : null;
+    const sorted = wiki && tab !== "archived" ? wiki.nodes.filter((page) => page.access === current?.access) : entries;
+    previous.current = !pageType && pageId && current ? { base, id: pageId, tab, entries: sorted } : null;
   });
+  if (wiki && pageType) {
+    return (
+      <ListLayout>
+        {ids.map((id) => (
+          <PageListBlock key={id} pageId={id} storeType={storeType} />
+        ))}
+      </ListLayout>
+    );
+  }
+  if (wiki) return <div className="relative h-full min-h-0 min-w-0 overflow-hidden">{children}</div>;
   async function create(parent?: string) {
     try {
       const page = await store.createPage({
@@ -99,6 +116,7 @@ export const PagesListRoot = observer(function PagesListRoot({
       entries={entries}
       current={pageId}
       base={base}
+      indexHref={indexHref}
       create={store.canCurrentUserCreatePage && tab !== "archived" ? create : undefined}
       move={move}
       actions={(id) => {

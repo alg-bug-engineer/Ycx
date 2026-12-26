@@ -7,7 +7,11 @@
 import { Buffer } from "buffer";
 import type { Extensions, JSONContent } from "@tiptap/core";
 import { getSchema } from "@tiptap/core";
-import { prosemirrorJSONToYDoc, yXmlFragmentToProseMirrorRootNode } from "@tiptap/y-tiptap";
+import {
+  prosemirrorJSONToYDoc,
+  prosemirrorJSONToYXmlFragment,
+  yXmlFragmentToProseMirrorRootNode,
+} from "@tiptap/y-tiptap";
 import * as Y from "yjs";
 // extensions
 import type { TDocumentPayload } from "@plane/types";
@@ -108,25 +112,30 @@ export const createDocumentCodecs = ({ generateHTML, generateJSON }: HTMLCodec) 
    * @description this function generates the binary equivalent of html content for the document editor
    * @param {string} descriptionHTML - The HTML content to convert
    * @param {string} [title] - Optional title to append to the document
+   * @param {number} [initialClientId] - Stable ID for an immutable initial state shared across live replicas.
    * @returns {Uint8Array}
    */
-  const getBinaryDataFromDocumentEditorHTMLString = (descriptionHTML: string, title?: string): Uint8Array => {
+  const getBinaryDataFromDocumentEditorHTMLString = (
+    descriptionHTML: string,
+    title?: string,
+    initialClientId?: number
+  ): Uint8Array => {
     // convert HTML to JSON
     const contentJSON = generateJSON(descriptionHTML ?? "<p></p>", DOCUMENT_EDITOR_EXTENSIONS);
     // convert JSON to Y.Doc format
-    const transformedData = prosemirrorJSONToYDoc(documentEditorSchema, contentJSON, "default");
+    const transformedData = new Y.Doc();
+    if (initialClientId !== undefined) transformedData.clientID = initialClientId;
+    prosemirrorJSONToYXmlFragment(documentEditorSchema, contentJSON, transformedData.getXmlFragment("default"));
 
     // If title is provided, merge it into the document
     if (title != null) {
       const titleJSON = generateTitleProsemirrorJson(title);
-      const titleField = prosemirrorJSONToYDoc(documentEditorSchema, titleJSON, "title");
-      // Encode the title YDoc to updates and apply them to the main document
-      const titleUpdates = Y.encodeStateAsUpdate(titleField);
-      Y.applyUpdate(transformedData, titleUpdates);
+      prosemirrorJSONToYXmlFragment(documentEditorSchema, titleJSON, transformedData.getXmlFragment("title"));
     }
 
     // convert Y.Doc to Uint8Array format
     const encodedData = Y.encodeStateAsUpdate(transformedData);
+    transformedData.destroy();
     return encodedData;
   };
 

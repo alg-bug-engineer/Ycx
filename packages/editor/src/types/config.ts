@@ -46,6 +46,9 @@ export type TUserDetails = {
 };
 
 export type TRealtimeConfig = {
+  room?: string;
+  /** Pass null for a transient, read-only session. */
+  cacheKey?: string | null;
   url: string;
 };
 

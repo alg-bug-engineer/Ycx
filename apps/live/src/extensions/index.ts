@@ -7,11 +7,13 @@
 import { Database } from "./database";
 import { ForceCloseHandler } from "./force-close-handler";
 import { Logger } from "./logger";
+import { PageAccess } from "./page-access";
 import { Redis } from "./redis";
 import { TitleSyncExtension } from "./title-sync";
 
 export const getExtensions = () => [
   new Logger(),
+  new PageAccess(),
   new Database(),
   new Redis(),
   new TitleSyncExtension(),

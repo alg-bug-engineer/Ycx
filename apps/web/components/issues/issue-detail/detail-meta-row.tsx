@@ -11,11 +11,14 @@ import { DateSelect } from "@plane/blocks/property-select";
 import { useTranslation } from "@plane/i18n";
 import { getDate, getIssueDueDateClassName, renderFormattedPayloadDate } from "@plane/utils";
 // components
+import { WikiAsk } from "@/components/pages/wiki-app";
+import { hasWikiNavigation } from "@/components/pages/list/tree";
 import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { PrioritySelect } from "@/components/dropdowns/priority/priority-select";
 import { StateSelect } from "@/components/dropdowns/state/state-select";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
 // local imports
@@ -45,6 +48,7 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
     issue: { getIssueById },
   } = useIssueDetail();
   const { getStateById } = useProjectState();
+  const { joinedProjectIds, getProjectById } = useProject();
   const { data: userProfile } = useUserProfile();
   // derived values
   const issue = getIssueById(issueId);
@@ -147,6 +151,9 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
           />
         </div>
       </div>
+      {joinedProjectIds.some((id) => hasWikiNavigation(getProjectById(id))) && (
+        <WikiAsk workspaceSlug={workspaceSlug} issueId={issueId} />
+      )}
     </div>
   );
 });

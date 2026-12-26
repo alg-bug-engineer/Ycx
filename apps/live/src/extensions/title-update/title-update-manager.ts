@@ -54,7 +54,7 @@ export class TitleUpdateManager {
     }
 
     try {
-      await service.updatePageProperties(this.documentName, {
+      await service.updatePageProperties(context.pageId ?? this.documentName, {
         data: { name: title },
         abortSignal: signal,
       });

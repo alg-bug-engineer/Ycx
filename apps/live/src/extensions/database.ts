@@ -14,6 +14,7 @@ import type { TDocumentPayload } from "@plane/types";
 import { logger } from "@plane/logger";
 // lib
 import { AppError } from "@/lib/errors";
+import { initialClientId } from "@/lib/yjs/initial-client";
 // services
 import { getPageService } from "@/services/page/handler";
 // type
@@ -22,39 +23,25 @@ import { ForceCloseReason, CloseCode } from "@/types/admin-commands";
 import { broadcastError } from "@/utils/broadcast-error";
 // force close utility
 import { forceCloseDocumentAcrossServers } from "./force-close-handler";
+import { WikiCommits, wikiCommits } from "./wiki-commits";
 
-const fetchDocument = async ({ context, documentName: pageId, instance }: FetchPayloadWithContext) => {
+const fetchDocument = async ({ context, documentName: pageId, document, instance }: FetchPayloadWithContext) => {
   try {
     const service = getPageService(context.documentType, context);
     // fetch details
-    const response = (await service.fetchDescriptionBinary(pageId)) as Buffer;
+    const response = (await service.fetchDescriptionBinary(context.pageId ?? pageId)) as Buffer;
     const binaryData = new Uint8Array(response);
+    if (context.wiki) wikiCommits.set(document, new WikiCommits(binaryData, getPageService));
     // if binary data is empty, convert HTML to binary data
     if (binaryData.byteLength === 0) {
-      const pageDetails = await service.fetchDetails(pageId);
-      const convertedBinaryData = getBinaryDataFromDocumentEditorHTMLString(
+      const pageDetails = await service.fetchDetails(context.pageId ?? pageId);
+      // Bootstrap in memory only. A reader may be the first client in this
+      // room, and merely opening a page must not create a new version.
+      return getBinaryDataFromDocumentEditorHTMLString(
         pageDetails.description_html ?? "<p></p>",
-        pageDetails.name
+        pageDetails.name,
+        initialClientId(pageId, "body")
       );
-      if (convertedBinaryData) {
-        // save the converted binary data back to the database
-        try {
-          const { contentBinaryEncoded, contentHTML, contentJSON } = getAllDocumentFormatsFromDocumentEditorBinaryData(
-            convertedBinaryData,
-            true
-          );
-          const payload: TDocumentPayload = {
-            description_binary: contentBinaryEncoded,
-            description_html: contentHTML,
-            description_json: contentJSON,
-          };
-          await service.updateDescriptionBinary(pageId, payload);
-        } catch (e) {
-          const error = new AppError(e);
-          logger.error("Failed to save binary after first conversion from html:", error);
-        }
-        return convertedBinaryData;
-      }
     }
     // return binary data
     return binaryData;
@@ -75,6 +62,9 @@ const storeDocument = async ({
   documentName: pageId,
   instance,
 }: StorePayloadWithContext) => {
+  // Wiki edits were already committed before being applied to the live room.
+  // A second, debounced save could overwrite a newer version from another replica.
+  if (context.readOnly || context.wiki) return;
   try {
     const service = getPageService(context.documentType, context);
     // convert binary data to all formats
@@ -88,10 +78,16 @@ const storeDocument = async ({
       description_html: contentHTML,
       description_json: contentJSON,
     };
-    await service.updateDescriptionBinary(pageId, payload);
+    await service.updateDescriptionBinary(context.pageId ?? pageId, payload);
   } catch (error) {
     const appError = new AppError(error, { context: { pageId } });
     logger.error("Error in updating document:", appError);
+    if (appError.statusCode && [400, 401, 403, 404, 409].includes(appError.statusCode)) {
+      // The DB rejected this room. Its pending saves must never be replayed
+      // against the new revision, even during the final disconnect flush.
+      instance.closeConnections(pageId);
+      return;
+    }
 
     // Check error types
     const isContentTooLarge = appError.statusCode === 413;
